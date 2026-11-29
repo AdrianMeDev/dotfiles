@@ -41,7 +41,7 @@ Arguments:
 
 1. Take the first `[ ]` step (or the requested one) and announce it: **"Step n/N: <commit message>"**.
 2. Re-read the files involved – the user may have changed code since planning. If `.agent/GLOSSARY.md` exists, read it and use its terms in code and names; term conflicts go to `.agent/notes.md`.
-3. Implement **only** what this step describes, following the project's conventions, test-first per the `tdd` skill: see the test fail, make it pass minimally, then refactor. No test possible → name the manual check.
+3. Implement **only** what this step describes, following the project's conventions, test-first per the `tdd` skill: see the test fail (keep the failing output for the report), make it pass minimally, then refactor. No test possible → name the manual check.
 4. If the plan turns out to be wrong or the step is too big: **stop**, explain why, and propose an updated plan (split the step, reorder, add a step). Change the plan only after the user agrees. Never silently expand the scope. Findings that must survive `/clear` (open points, decisions, surprises) go to `.agent/notes.md` in the format from `agent-workspace`.
 
 ## 4. Verify
@@ -49,23 +49,14 @@ Arguments:
 Run the step's **Verify** command plus quick checks that fit (lint, type check, related tests).
 Fix failures that belong to this step. If it still fails after two attempts: stop and report the error, your diagnosis and the options.
 
-## 5. Stop for the commit
+## 5. Self-check, then stop for the commit
 
-1. Mark the step `[~] (on <short hash of current HEAD>)` in the plan file, so the next run can tell whether a commit happened.
-2. Report, compactly (at most ~25 lines – this report is all the main session keeps):
-   - **Step n/N done:** `<commit message>`
-   - **Changed:** each file with one line on what changed
-   - **How it works:** 2–4 sentences, with `file:line` for the key places (for a full explanation: `/explain`)
-   - **Checks:** each command → passed / failed
-   - **Review:** `git diff` or Zed `<space> g g`
-   - **Commit:**
-     ```
-     git add -A
-     git commit -m "<message – adjusted if the implementation differs from the plan>"
-     ```
-   - **Next:** "After committing, run `/next` for step n+1: `<next commit message>`." Statusline or footer near or over ~150k tokens → add: run `/clear` first.
-3. **Do not run `git commit` or `git push` yourself** unless the user explicitly asks for it in this turn.
-4. **Stop. Do not start the next step.**
+1. **Self-check** before reporting: compare `git diff` with the step's **Done when** and with the step's **Changes** (anything extra or missing?). Pick the Review first places with the `blast-radius` skill.
+2. Mark the step `[~] (on <short hash of current HEAD>)` in the plan file, so the next run can tell whether a commit happened.
+3. Report in the format of `REPORT-FORMAT.md` (next to this file, ~30 lines – this report is all the main session keeps). Step has `Risk: high` → also suggest `/impact HEAD` after the commit.
+   Statusline or footer near or over ~150k tokens → tell the user to run `/clear` before the next step.
+4. **Do not run `git commit` or `git push` yourself** unless the user explicitly asks for it in this turn.
+5. **Stop. Do not start the next step.**
 
 ## 6. After the last step
 

@@ -272,6 +272,22 @@ class AgentsTests(unittest.TestCase):
             for root in (self.claude, self.pi):
                 self.assertIn('`tdd` skill', (root / 'skills' / name / 'SKILL.md').read_text())
 
+    def test_next_and_fix_report_review_focus_learn_and_red_test(self):
+        self.run_agents()
+        next_text = (SRC / 'skills/next/SKILL.md').read_text()
+        self.assertLessEqual(len(next_text.splitlines()), 80)
+        self.assertIn('/impact HEAD', next_text)
+        self.assertIn('`REPORT-FORMAT.md`', next_text)
+        report = (SRC / 'skills/next/REPORT-FORMAT.md').read_text()
+        fix_text = (SRC / 'skills/fix/SKILL.md').read_text()
+        for text in (next_text, report, fix_text):
+            self.assertIn('`blast-radius`', text)
+        for text in (report, fix_text):
+            for phrase in ('Review first', 'Learn', 'Red test', 'Self-check', 'file:line', '/explain'):
+                self.assertIn(phrase, text)
+        for root in (self.claude, self.pi):
+            self.assertTrue((root / 'skills/next/REPORT-FORMAT.md').is_file())
+
     def test_inspect_skill_rendered_for_both_tools(self):
         self.run_agents()
         source = SRC / 'skills/inspect'

@@ -1,0 +1,19 @@
+# Report format
+
+Compact, about 30 lines, in the user's language. Terms per `.agent/GLOSSARY.md`.
+
+- **Step n/N done:** `<commit message>`
+- **Changed:** each file with one line on what changed
+- **Review first:** at most 3 places, highest Blast Radius first (`blast-radius` skill): `file:line` – criterion. If wrong: <one line>. Nothing matches → "No high-risk places."
+- **Learn:** at most 3 concepts or patterns that are new in this step: `file:line` – one line each. Full explanation: `/explain`. Nothing new → omit.
+- **Red test:** the failing output from before the implementation (test name and the key error line). No test possible → name the manual check instead.
+- **Self-check:** result of the diff vs. **Done when** comparison; name deviations.
+- **Checks:** each command -> passed / failed
+- **Review:** `git diff` or Zed `<space> g g`
+- **Commit:**
+  ```
+  git add -A
+  git commit -m "<message - adjusted if the implementation differs from the plan>"
+  ```
+- **Impact:** only for `Risk: high` – after committing run `/impact HEAD`.
+- **Next:** "After committing, run `/next` for step n+1: `<next commit message>`." Statusline or footer near or over ~150k tokens -> add: run `/clear` first.

@@ -25,18 +25,24 @@ Never touch `.agent/plan.md`.
 ## 3. Fix, test first
 
 1. Search the cause (`rg`, symbols), read only the relevant parts. Understand the cause before changing code; no symptom workarounds.
-2. Follow the `tdd` skill: write a failing regression test that reproduces the problem and see it fail. No test setup possible → say so and name the manual check instead.
+2. Follow the `tdd` skill: write a failing regression test that reproduces the problem and see it fail (keep the output for the report). No test setup possible → say so and name the manual check instead.
 3. Apply the minimal fix, then refactor only within the fix's scope while green. No formatting changes elsewhere, no new dependencies.
 4. Run the test again, then the related tests and lint.
 5. Still failing after two attempts → stop and report error, diagnosis and options.
 
 Findings that must survive `/clear` go to `.agent/notes.md` (format in `agent-workspace`).
 
-## 4. Stop for the commit
+## 4. Self-check, then stop for the commit
 
-Report compactly (at most ~20 lines):
+Self-check first: compare `git diff` with the acceptance criteria and the boundaries; name anything extra or missing. Pick the review places with the `blast-radius` skill.
+
+Report compactly (about 30 lines):
 - **Fix done:** one line on the problem and the cause
 - **Changed:** each file with one line, test first
+- **Review first:** at most 3 places, highest Blast Radius first: `file:line` – criterion. If wrong: <one line>. Nothing matches → "No high-risk places."
+- **Learn:** at most 3 new concepts: `file:line` – one line each; full explanation: `/explain`. Nothing new → omit.
+- **Red test:** the failing output from before the fix (test name, key error line); no test possible → the manual check
+- **Self-check:** result, deviations named
 - **Checks:** each command → passed / failed
 - **Review:** `git diff` or Zed `<space> g g`
 - **Commit** (Conventional Commits, English):
