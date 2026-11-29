@@ -120,6 +120,11 @@ class AgentsTests(unittest.TestCase):
         self.assertIn('user-invocable: false', (self.claude / 'skills/blast-radius/SKILL.md').read_text())
         self.assertNotIn('user-invocable', (self.pi / 'skills/blast-radius/SKILL.md').read_text())
 
+    def test_plan_commits_template_has_risk_and_blast_radius_pointer(self):
+        text = (SRC / 'skills/plan-commits/SKILL.md').read_text()
+        for phrase in ('- **Risk:** low|medium|high', '`blast-radius`', 'without a Risk field'):
+            self.assertIn(phrase, text)
+
     def test_writing_for_agents_skill_rendered_for_both_tools(self):
         self.run_agents()
         text = (SRC / 'skills/writing-for-agents/SKILL.md').read_text()
