@@ -291,6 +291,32 @@ class AgentsTests(unittest.TestCase):
         self.assertIn('`inspect` skill', prompt)
         self.assertFalse((self.pi / 'prompts/review.md').exists())
 
+    def test_impact_skill_is_read_only_and_rendered_for_both_tools(self):
+        self.run_agents()
+        source = SRC / 'skills/impact'
+        text = (source / 'SKILL.md').read_text()
+        self.assertLessEqual(len(text.splitlines()), 80)
+        for phrase in ('gh pr diff', 'gh pr view', '.agent/reviews/', 'impact-', '`blast-radius`',
+                       'rg', 'read-only', 'Never run `git commit`'):
+            self.assertIn(phrase, text)
+        for write in ('gh pr comment', 'gh pr review', 'gh pr create', 'gh pr merge', 'gh api'):
+            self.assertNotIn(write, text)
+        for name in ('SKILL.md', 'REPORT-FORMAT.md'):
+            for root in (self.claude, self.pi):
+                self.assertTrue((root / 'skills/impact' / name).is_file(), name)
+        claude = (self.claude / 'skills/impact/SKILL.md').read_text()
+        for line in ('model: sonnet', 'context: fork'):
+            self.assertIn(line, claude)
+        for key in ('context:', 'model:'):
+            self.assertNotIn(key, (self.pi / 'skills/impact/SKILL.md').read_text())
+        self.assertIn('`impact` skill', (self.pi / 'prompts/impact.md').read_text())
+        self.assertIn('`/impact', (SRC / 'skills/flow/SKILL.md').read_text())
+        self.assertIn('/impact <base>', (SRC / 'skills/inspect/SKILL.md').read_text())
+        self.assertIn('impact', (SRC / 'skills/agent-workspace/SKILL.md').read_text())
+        perms = json.loads((SRC / 'claude/settings.json').read_text())['permissions']
+        for rule in ('Bash(gh pr diff *)', 'Bash(gh pr view *)'):
+            self.assertIn(rule, perms['allow'])
+
     def test_plan_roadmap_asks_in_grill_rounds(self):
         text = (SRC / 'skills/plan-roadmap/SKILL.md').read_text()
         self.assertIn('`grill`', text)

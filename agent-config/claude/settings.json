@@ -21,6 +21,8 @@
       "Bash(git branch *)",
       "Bash(git blame *)",
       "Bash(rg *)",
+      "Bash(gh pr diff *)",
+      "Bash(gh pr view *)",
       "Bash(npm run *)",
       "Bash(npm test *)",
       "Bash(npx ng build *)",

@@ -28,6 +28,7 @@ Take the first row that fits the concern:
 | Small, clear bug or correction | `/refine fix` -> `/fix` (task already precise: `/fix` directly) |
 | Hard or unclear bug, cause unknown | `/diagnose` -> `/fix` |
 | Review code, a diff or a milestone | `/inspect` |
+| What a change or colleague's PR touches, where to look first | `/impact <ref\|PR-number>` |
 | Improve skills, checks or control files after a milestone | `/retro` |
 | Understand a change, plan step or file | `/explain` |
 | Understand a whole project | `/explain-project` |

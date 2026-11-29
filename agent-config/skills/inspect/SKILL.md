@@ -41,4 +41,4 @@ Write `.agent/reviews/<YYYY-MM-DD>-<slug>.md` in the format of `REPORT-FORMAT.md
 
 ## 5. Stop
 
-Offer follow-ups, do not start them: small corrections via `/fix`, larger ones via `/plan-commits`. **Never run `git commit` or `git push`.**
+Offer follow-ups, do not start them: small corrections via `/fix`, larger ones via `/plan-commits`; a reading order and risk places for the same range via `/impact <base>`. **Never run `git commit` or `git push`.**
