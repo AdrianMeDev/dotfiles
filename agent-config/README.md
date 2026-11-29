@@ -30,6 +30,7 @@ agent-config/
 │   ├── next/               genau einen Schritt umsetzen, dann für Commit stoppen
 │   ├── fix/                kleine Korrektur: Test zuerst, ein Commit-Vorschlag, Stopp
 │   ├── diagnose/           schwerer Fehler: rote Feedback-Schleife → Hypothesen → Fix + Regressionstest, Befund in notes.md
+│   ├── blast-radius/       Referenz: Kriterien für Blast Radius und Review-Fokus (kein Befehl)
 │   ├── tdd/                Referenz: rot-grün-refactor, gute/schlechte Tests (kein Befehl; MIT-Hinweis in NOTICE.md)
 │   ├── inspect/            Review auf zwei Achsen (Standards, Spec) → .agent/reviews/ (+ STANDARDS.md, REPORT-FORMAT.md)
 │   ├── retro/              Retrospektive: priorisierte Verbesserungen mit Zielpfad → .agent/retro/ (+ REPORT-FORMAT.md)

@@ -108,6 +108,18 @@ class AgentsTests(unittest.TestCase):
         self.assertIn('user-invocable: false', (self.claude / 'skills/tdd/SKILL.md').read_text())
         self.assertNotIn('user-invocable', (self.pi / 'skills/tdd/SKILL.md').read_text())
 
+    def test_blast_radius_skill_rendered_for_both_tools(self):
+        self.run_agents()
+        text = (SRC / 'skills/blast-radius/SKILL.md').read_text()
+        self.assertLessEqual(len(text.splitlines()), 60)
+        for phrase in ('what happens if this is wrong', 'Auth', 'Migrations', 'Public API', 'rg', 'Config', 'Concurrency',
+                       'Money', 'Swallowed errors', 'at most **3 places**', 'low', 'medium', 'high'):
+            self.assertIn(phrase, text)
+        for root in (self.claude, self.pi):
+            self.assertTrue((root / 'skills/blast-radius/SKILL.md').is_file())
+        self.assertIn('user-invocable: false', (self.claude / 'skills/blast-radius/SKILL.md').read_text())
+        self.assertNotIn('user-invocable', (self.pi / 'skills/blast-radius/SKILL.md').read_text())
+
     def test_writing_for_agents_skill_rendered_for_both_tools(self):
         self.run_agents()
         text = (SRC / 'skills/writing-for-agents/SKILL.md').read_text()

@@ -157,7 +157,7 @@ Anmeldung bei Claude einmalig mit `claude`. Die Befehle aus `agent-config/` gelt
 | `/explain-project`| In ein Projekt einsteigen                   | Projektüberblick im Chat                 |
 
 Ablauf: `/grill` -> `/plan-roadmap` -> `/plan-commits` -> `/next` (prüfen, selbst committen) -> `/inspect` -> `/retro`.
-Referenz-Skills ohne Befehl: `agent-workspace`, `tdd`, `writing-for-agents`.
+Referenz-Skills ohne Befehl: `agent-workspace`, `blast-radius`, `tdd`, `writing-for-agents`.
 
 
 ## Vim-Grundlagen für Zed und Neovim
