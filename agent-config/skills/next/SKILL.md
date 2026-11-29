@@ -1,6 +1,6 @@
 ---
 name: next
-description: Implements exactly the next open step of the commit plan in .agent/plan.md, verifies it, then stops so the user can review and commit before continuing. Use when the user runs /next or says "next step", "continue with the plan", "weiter" or "nächster Schritt". Optional arguments - a step number to jump to, or "skip" to skip the current step.
+description: Implements exactly the next open step of the commit plan in .agent/plan.md, verifies it, then stops so the user can review and commit before continuing. Use when the user runs /next or says "next step", "continue with the plan", "weiter" or "nächster Schritt". Optional arguments - a step number to jump to, "skip" to skip the current step, or "coach" / "hint" / "solution" for coach mode.
 ---
 
 # Execute the next plan step
@@ -15,6 +15,8 @@ Read `.agent/plan.md` (fallback for old projects: `.agent-plan.md` in the reposi
 No file, or no open steps? Say so, suggest `/plan-commits <task>`, and stop.
 
 ## 2. Gate: is the previous step committed?
+
+If a step is marked `[c]` (coach mode, the user is implementing it): follow `COACH.md` (next to this file) – no new step starts, and uncommitted changes are expected, not a stop.
 
 If a step is marked `[~]` (implemented, waiting for commit):
 
@@ -35,7 +37,8 @@ The user can override the gate explicitly (e.g. "continue without commit"). Then
 
 Arguments:
 - a number → work on that step instead of the first open one (ask if earlier steps are still open);
-- `skip` → mark the first open step `[-]`, log the reason, and stop.
+- `skip` → mark the first open step `[-]`, log the reason, and stop;
+- `coach` → the user writes the code of the first open step; `hint` / `solution` → help for the `[c]` step. All in `COACH.md`; `coach` on a `[~]` step still hits the gate above.
 
 ## 3. Implement exactly one step
 

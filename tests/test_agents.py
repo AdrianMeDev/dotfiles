@@ -288,6 +288,23 @@ class AgentsTests(unittest.TestCase):
         for root in (self.claude, self.pi):
             self.assertTrue((root / 'skills/next/REPORT-FORMAT.md').is_file())
 
+    def test_next_coach_mode_and_marker(self):
+        self.run_agents()
+        next_text = (SRC / 'skills/next/SKILL.md').read_text()
+        self.assertLessEqual(len(next_text.splitlines()), 80)
+        for phrase in ('`COACH.md`', '`[c]`', 'coach', 'hint', 'solution'):
+            self.assertIn(phrase, next_text)
+        coach = (SRC / 'skills/next/COACH.md').read_text()
+        for phrase in ('[c]', 'Must fix', 'Could improve', '/next hint', '/next solution',
+                       'Never rewrite', 'red test', 'Log'):
+            self.assertIn(phrase, coach)
+        for rel in ('skills/plan-commits/SKILL.md', 'skills/agent-workspace/SKILL.md'):
+            self.assertIn('`[c]`', (SRC / rel).read_text())
+        self.assertIn('/next coach', (SRC / 'skills/flow/SKILL.md').read_text())
+        self.assertIn('coach', (SRC / 'pi/prompts/next.md').read_text())
+        for root in (self.claude, self.pi):
+            self.assertTrue((root / 'skills/next/COACH.md').is_file())
+
     def test_inspect_skill_rendered_for_both_tools(self):
         self.run_agents()
         source = SRC / 'skills/inspect'

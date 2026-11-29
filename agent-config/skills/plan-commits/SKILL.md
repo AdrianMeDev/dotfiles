@@ -88,7 +88,7 @@ Milestone: <M2 – name (<roadmap path>, tracked|local)> or "none"
 
 `next` only reads the Risk field when present; plans without a Risk field stay valid.
 
-Status markers: `[ ]` open · `[~]` implemented, waiting for commit · `[x]` committed (followed by ` – <short hash>`) · `[-]` skipped.
+Status markers: `[ ]` open · `[c]` coach mode, the user is implementing · `[~]` implemented, waiting for commit · `[x]` committed (followed by ` – <short hash>`) · `[-]` skipped.
 
 ## 6. Present and stop
 

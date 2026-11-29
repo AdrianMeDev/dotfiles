@@ -13,7 +13,7 @@ All agent-generated files live under `.agent/` in the project root and stay loca
 
 ```
 .agent/
-  plan.md        commit plan (plan-commits), executed by next
+  plan.md        commit plan (plan-commits), executed by next; status `[ ]` `[c]` coach `[~]` waits for commit `[x]` `[-]`
   ROADMAP.md     roadmap (plan-roadmap)
   notes.md       findings that must survive /clear
   GLOSSARY.md    domain terms (grill)
