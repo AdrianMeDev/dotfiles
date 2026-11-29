@@ -148,6 +148,7 @@ Anmeldung bei Claude einmalig mit `claude`. Die Befehle aus `agent-config/` gelt
 | `/plan-roadmap`   | Großes Vorhaben                             | `.agent/ROADMAP.md`                      |
 | `/plan-commits`   | Aufgabe mit mehreren Commits                | `.agent/plan.md` (ein Schritt = ein Commit) |
 | `/next`           | Nächsten Plan-Schritt umsetzen              | Änderung plus Commit-Vorschlag, dann Stopp |
+| `/next coach`     | Schritt selbst implementieren lernen        | Roter Test und Hinweise, `/next` gibt Feedback |
 | `/refine`         | Grobe Aufgabe präzisieren (z. B. `fix`)     | Wiederverwendbarer Prompt               |
 | `/fix`            | Kleine, klare Korrektur                     | Test zuerst, dann Fix                    |
 | `/diagnose`       | Schwerer oder unklarer Fehler               | Ursache und Reproduktion                 |
@@ -157,7 +158,7 @@ Anmeldung bei Claude einmalig mit `claude`. Die Befehle aus `agent-config/` gelt
 | `/explain`        | Code oder letzte Änderung verstehen         | Erklärung im Chat                        |
 | `/explain-project`| In ein Projekt einsteigen                   | Projektüberblick im Chat                 |
 
-Ablauf: `/grill` -> `/plan-roadmap` -> `/plan-commits` -> `/next` (prüfen, selbst committen) -> `/inspect` -> `/retro`.
+Ablauf: `/grill` -> `/plan-roadmap` -> `/plan-commits` -> `/next` (prüfen, selbst committen; bei `Risk: high` `/impact HEAD`) -> `/inspect` -> `/retro`. Fremder PR: `/impact <PR-nr>`.
 Referenz-Skills ohne Befehl: `agent-workspace`, `blast-radius`, `tdd`, `writing-for-agents`.
 
 

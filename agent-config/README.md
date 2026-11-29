@@ -17,7 +17,7 @@ agent-config/
 │   ├── themes/             tokyo-night.json (Tokyo Night)
 │   └── prompts/            /flow /grill /refine /plan-roadmap /plan-commits /next /fix /diagnose /inspect /impact /retro /explain /explain-project /commit
 ├── claude/                 → ~/.claude/
-│   ├── settings.json       Modell, Theme (dark-ansi), Vim, Erklär-Stil, Berechtigungen, Statusline
+│   ├── settings.json       Modell, Theme (dark-ansi), Vim, Berechtigungen, Statusline
 │   ├── statusline.sh       Statusline: Modell, Kontext %, Tokens/150k (Bash ohne jq, nur Claude Code)
 │   └── CLAUDE.md           globale Anweisungen (Arbeit)
 ├── skills/                 → in beide Tools (Englisch, antworten in deiner Sprache)
@@ -154,6 +154,29 @@ Drei Ebenen, jede mit eigener Datei:
 - Die Roadmap bleibt bewusst kurz (unter ~150 Zeilen), weil sie bei jedem Meilenstein wieder gelesen
   wird. Details gehören in `.agent/plan.md`.
 
+### Workflow nach Aufgabengröße
+
+`/refine <ziel>` ist bei jeder Größe optional und schärft vorab den Prompt.
+
+| Größe | Kette |
+|---|---|
+| Kleine Korrektur | `/fix` → committen |
+| Kleine bis mittlere Umsetzung | `/plan-commits` → `/next` → committen → … → `/inspect` |
+| Großes Feature | `/grill` → `/plan-roadmap` → je Meilenstein `/plan-commits` → `/next` … → `/inspect` → `/retro` |
+| Selbst lernen | `/next coach` (du schreibst den Code, Agent liefert roten Test, Hinweise, Feedback) |
+
+### Wie tief prüfen?
+
+`/next` und `/fix` nennen im Bericht **Review first** (max. 3 Stellen nach Blast Radius) und **Learn**.
+
+| Anlass | Prüftiefe |
+|---|---|
+| Normaler Schritt | `git diff`, zuerst die Stellen aus Review first |
+| Schritt mit `Risk: high` | zusätzlich `/impact HEAD` (Aufrufer, Tests, Lesereihenfolge) |
+| Plan komplett | `/inspect <base>` gegen Standards und Spec |
+| Fremder PR | `/impact <PR-nr>` (nur lesend) |
+| Code nicht verstanden | `/explain`, oder `/next coach` und selbst schreiben |
+
 ### `/refine` und `/fix`
 
 ```
@@ -230,7 +253,7 @@ Drei Ebenen, jede mit eigener Datei:
 - **Der Plan liegt in `.agent/plan.md`** im Projekt – lesbar und von Hand änderbar.
   `.agent/` steht in `info/exclude` (`git rev-parse --git-path info/exclude`), landet also nie im Repo. Dadurch überlebt
   er auch eine neue Session oder einen Wechsel zwischen pi und Claude Code.
-  Status: `[ ]` offen · `[~]` umgesetzt, wartet auf Commit · `[x]` committet · `[-]` übersprungen.
+  Status: `[ ]` offen · `[c]` Coach-Modus, du implementierst · `[~]` umgesetzt, wartet auf Commit · `[x]` committet · `[-]` übersprungen.
 - **Commit-Sperre:** Liegt ein Schritt fertig, aber noch nicht committet vor, startet `/next`
   nichts Neues, sondern zeigt dir die Commit-Befehle. Der Agent committet nie selbst.
 - **Varianten:** `/next 4` springt zu Schritt 4 · `/next skip` überspringt den aktuellen ·
