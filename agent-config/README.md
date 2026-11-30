@@ -5,7 +5,7 @@
 | Einsatz | private Projekte | Arbeit |
 | Modell | lokal über Ollama (nichts verlässt den Rechner) | Claude (`sonnet`, bei Bedarf `/model opus`) |
 | Sicherheit | **fragt nicht vor Befehlen** – Regeln stehen nur als Anweisung in `AGENTS.md` | Berechtigungsregeln: erlauben / nachfragen / verbieten |
-| Befehle (gleich in beiden) | `/flow` `/grill` `/refine` `/plan-roadmap` `/plan-commits` `/next` `/fix` `/diagnose` `/inspect` `/retro` `/explain` `/explain-project` | `/flow` `/grill` `/refine` `/plan-roadmap` `/plan-commits` `/next` `/fix` `/diagnose` `/inspect` `/retro` `/explain` `/explain-project` |
+| Befehle (gleich in beiden) | `/flow` `/grill` `/refine` `/plan-roadmap` `/plan-commits` `/next` `/fix` `/diagnose` `/inspect` `/impact` `/retro` `/explain` `/explain-project` | `/flow` `/grill` `/refine` `/plan-roadmap` `/plan-commits` `/next` `/fix` `/diagnose` `/inspect` `/impact` `/retro` `/explain` `/explain-project` |
 | In Zed | `<space> a p` | `<space> a c` |
 
 ```
@@ -15,9 +15,9 @@ agent-config/
 │   ├── models.json         Ollama-Modelle (Kontext, Tokens)
 │   ├── AGENTS.md           globale Anweisungen (privat)
 │   ├── themes/             tokyo-night.json (Tokyo Night)
-│   └── prompts/            /flow /grill /refine /plan-roadmap /plan-commits /next /fix /diagnose /inspect /retro /explain /explain-project /commit
+│   └── prompts/            /flow /grill /refine /plan-roadmap /plan-commits /next /fix /diagnose /inspect /impact /retro /explain /explain-project /commit
 ├── claude/                 → ~/.claude/
-│   ├── settings.json       Modell, Theme (dark-ansi), Vim, Erklär-Stil, Berechtigungen, Statusline
+│   ├── settings.json       Modell, Theme (dark-ansi), Vim, Berechtigungen, Statusline
 │   ├── statusline.sh       Statusline: Modell, Kontext %, Tokens/150k (Bash ohne jq, nur Claude Code)
 │   └── CLAUDE.md           globale Anweisungen (Arbeit)
 ├── skills/                 → in beide Tools (Englisch, antworten in deiner Sprache)
@@ -30,8 +30,10 @@ agent-config/
 │   ├── next/               genau einen Schritt umsetzen, dann für Commit stoppen
 │   ├── fix/                kleine Korrektur: Test zuerst, ein Commit-Vorschlag, Stopp
 │   ├── diagnose/           schwerer Fehler: rote Feedback-Schleife → Hypothesen → Fix + Regressionstest, Befund in notes.md
+│   ├── blast-radius/       Referenz: Kriterien für Blast Radius und Review-Fokus (kein Befehl)
 │   ├── tdd/                Referenz: rot-grün-refactor, gute/schlechte Tests (kein Befehl; MIT-Hinweis in NOTICE.md)
-│   ├── inspect/            Review auf zwei Achsen (Standards, Spec) → .agent/reviews/ (+ STANDARDS.md, REPORT-FORMAT.md)
+│   ├── inspect/            Review auf drei Achsen (Standards, Spec, Security) → .agent/reviews/ (+ STANDARDS.md, REPORT-FORMAT.md)
+│   ├── impact/             Review-Leitfaden für Diff oder PR: Aufrufer, Tests, Review-Fokus, Lesereihenfolge → .agent/reviews/ (nur lesend)
 │   ├── retro/              Retrospektive: priorisierte Verbesserungen mit Zielpfad → .agent/retro/ (+ REPORT-FORMAT.md)
 │   ├── writing-for-agents/ Referenz: Regeln für Skills und CLAUDE.md/AGENTS.md (kein Befehl; MIT-Hinweis in NOTICE.md)
 │   ├── explain/            Implementiertes verständlich erklären
@@ -118,7 +120,8 @@ Drei Ebenen, jede mit eigener Datei:
 | Prompt schärfen (optional) | `/refine <roadmap\|commits\|fix> <text>` | `.agent/prompts/<slug>.md` | Ziel, Kontext, Akzeptanzkriterien, Grenzen, Glossarbegriffe |
 | Kleine Korrektur | `/fix <prompt-pfad\|text>` | Code + dein Commit | Test zuerst, minimaler Fix, ein Commit, Stopp |
 | Schwerer Fehler | `/diagnose <prompt-pfad\|text>` | Code + dein Commit, Befund in `.agent/notes.md` | rote Feedback-Schleife, Hypothesen, Fix + Regressionstest, Stopp |
-| Prüfen | `/inspect [base] [prompt-pfad]` | `.agent/reviews/<datum>-<slug>.md` | getrennt: Standards und Spec, keine Codeänderung |
+| Prüfen | `/inspect [base] [prompt-pfad]` | `.agent/reviews/<datum>-<slug>.md` | getrennt: Standards, Spec und Security; Befunde mit Id und `Fix: small\|plan`, keine Codeänderung |
+| Einordnen | `/impact [ref\|PR-nr]` | `.agent/reviews/<datum>-impact-<slug>.md` | Aufrufer, Tests, Review-Fokus, Lesereihenfolge; nur lesend, auch für fremde PRs |
 | Verbessern | `/retro [meilenstein\|sitzung]` | `.agent/retro/<datum>-<slug>.md` | priorisierte Vorschläge mit Zielpfad, ändert nichts selbst |
 
 ```
@@ -129,7 +132,8 @@ Drei Ebenen, jede mit eigener Datei:
 /clear
 /next → committen → /next → committen → …
    letzter Schritt: Meilenstein wird in der Roadmap auf [x] gesetzt (im selben Commit)
-/inspect <base>      → Review gegen Standards und Spec (Base-Hash steht im Plan)
+/inspect <base>      → Review gegen Standards, Spec und Security (Base-Hash steht im Plan)
+/fix .agent/reviews/<datei>.md#SE1   → ein Befund mit `Fix: small`, Test zuerst (größere Befunde: /plan-commits)
 /clear
 /plan-commits        → M1 …
 ```
@@ -150,6 +154,30 @@ Drei Ebenen, jede mit eigener Datei:
   am teuersten sind. Das gilt nur für die Antwort auf den Aufruf; danach geht es mit Sonnet weiter.
 - Die Roadmap bleibt bewusst kurz (unter ~150 Zeilen), weil sie bei jedem Meilenstein wieder gelesen
   wird. Details gehören in `.agent/plan.md`.
+
+### Workflow nach Aufgabengröße
+
+`/refine <ziel>` ist bei jeder Größe optional und schärft vorab den Prompt.
+
+| Größe | Kette |
+|---|---|
+| Kleine Korrektur | `/fix` → committen |
+| Kleine bis mittlere Umsetzung | `/plan-commits` → `/next` → committen → … → `/inspect` |
+| Großes Feature | `/grill` → `/plan-roadmap` → je Meilenstein `/plan-commits` → `/next` … → `/inspect` → `/retro` |
+| Selbst lernen | `/next coach` (du schreibst den Code, Agent liefert roten Test, Hinweise, Feedback) |
+
+### Wie tief prüfen?
+
+`/next` und `/fix` nennen im Bericht **Review first** (max. 3 Stellen nach Blast Radius) und **Learn**.
+
+| Anlass | Prüftiefe |
+|---|---|
+| Normaler Schritt | `git diff`, zuerst die Stellen aus Review first |
+| Schritt mit `Risk: high` | zusätzlich `/impact HEAD` (Aufrufer, Tests, Lesereihenfolge) |
+| Plan komplett | `/inspect <base>` gegen Standards, Spec und Security |
+| Befund aus `/inspect` | `Fix: small` → `/fix <bericht>#<id>`; `Fix: plan` → `/plan-commits` |
+| Fremder PR | `/impact <PR-nr>` (nur lesend) |
+| Code nicht verstanden | `/explain`, oder `/next coach` und selbst schreiben |
 
 ### `/refine` und `/fix`
 
@@ -188,12 +216,15 @@ Drei Ebenen, jede mit eigener Datei:
 
 - Fixpunkt: `git merge-base <base> HEAD`; ohne Argument der `Base:`-Hash aus `.agent/plan.md`, sonst `main`.
   Ungecommittete Änderungen werden einbezogen und als solche gekennzeichnet.
-- **Zwei Achsen, getrennt:** *Standards* (`CLAUDE.md`/`AGENTS.md`, `.editorconfig`, Linter, Code-Stil, Glossar,
+- **Drei Achsen, getrennt:** *Standards* (`CLAUDE.md`/`AGENTS.md`, `.editorconfig`, Linter, Code-Stil, Glossar,
   Smell-Liste in `skills/inspect/STANDARDS.md`) und *Spec* (Prompt-Datei, sonst Plan-Schritte + Meilenstein, sonst
-  Roadmap; ohne Quelle steht „no spec found“). Claude Code startet pro Achse einen frischen Subagenten (parallel,
+  Roadmap; ohne Quelle steht „no spec found“) und *Security* (Checkliste in `skills/inspect/SECURITY.md`). Claude Code startet pro Achse einen frischen Subagenten (parallel,
   läuft im Hauptgespräch, nicht im Fork); pi prüft die Achsen nacheinander.
 - Der Bericht liegt unter `.agent/reviews/<datum>-<slug>.md` (Format: `skills/inspect/REPORT-FORMAT.md`), die
   Abschnitte werden nicht vermischt. `/inspect` ändert keinen Code und führt keine Git-Schreibaktion aus.
+- Jeder Befund hat eine Id (`ST<n>` Standards, `SP<n>` Spec, `SE<n>` Security) und `Fix: small` (ein Commit, keine
+  Entwurfsentscheidung) oder `Fix: plan`. `/fix <bericht>#<id>` setzt genau einen `small`-Befund um (ein Befund, ein Commit;
+  stoppt bei veraltetem Bericht und fragt bei `critical` Security vorher); `plan`-Befunde gehen an `/plan-commits`.
 - `/next` schlägt `/inspect` nach dem letzten Schritt vor. Der Name `inspect` vermeidet den Konflikt mit dem
   eingebauten `/review` von Claude Code.
 
@@ -227,7 +258,7 @@ Drei Ebenen, jede mit eigener Datei:
 - **Der Plan liegt in `.agent/plan.md`** im Projekt – lesbar und von Hand änderbar.
   `.agent/` steht in `info/exclude` (`git rev-parse --git-path info/exclude`), landet also nie im Repo. Dadurch überlebt
   er auch eine neue Session oder einen Wechsel zwischen pi und Claude Code.
-  Status: `[ ]` offen · `[~]` umgesetzt, wartet auf Commit · `[x]` committet · `[-]` übersprungen.
+  Status: `[ ]` offen · `[c]` Coach-Modus, du implementierst · `[~]` umgesetzt, wartet auf Commit · `[x]` committet · `[-]` übersprungen.
 - **Commit-Sperre:** Liegt ein Schritt fertig, aber noch nicht committet vor, startet `/next`
   nichts Neues, sondern zeigt dir die Commit-Befehle. Der Agent committet nie selbst.
 - **Varianten:** `/next 4` springt zu Schritt 4 · `/next skip` überspringt den aktuellen ·

@@ -108,6 +108,23 @@ class AgentsTests(unittest.TestCase):
         self.assertIn('user-invocable: false', (self.claude / 'skills/tdd/SKILL.md').read_text())
         self.assertNotIn('user-invocable', (self.pi / 'skills/tdd/SKILL.md').read_text())
 
+    def test_blast_radius_skill_rendered_for_both_tools(self):
+        self.run_agents()
+        text = (SRC / 'skills/blast-radius/SKILL.md').read_text()
+        self.assertLessEqual(len(text.splitlines()), 60)
+        for phrase in ('what happens if this is wrong', 'Auth', 'Migrations', 'Public API', 'rg', 'Config', 'Concurrency',
+                       'Money', 'Swallowed errors', 'at most **3 places**', 'low', 'medium', 'high'):
+            self.assertIn(phrase, text)
+        for root in (self.claude, self.pi):
+            self.assertTrue((root / 'skills/blast-radius/SKILL.md').is_file())
+        self.assertIn('user-invocable: false', (self.claude / 'skills/blast-radius/SKILL.md').read_text())
+        self.assertNotIn('user-invocable', (self.pi / 'skills/blast-radius/SKILL.md').read_text())
+
+    def test_plan_commits_template_has_risk_and_blast_radius_pointer(self):
+        text = (SRC / 'skills/plan-commits/SKILL.md').read_text()
+        for phrase in ('- **Risk:** low|medium|high', '`blast-radius`', 'without a Risk field'):
+            self.assertIn(phrase, text)
+
     def test_writing_for_agents_skill_rendered_for_both_tools(self):
         self.run_agents()
         text = (SRC / 'skills/writing-for-agents/SKILL.md').read_text()
@@ -191,6 +208,19 @@ class AgentsTests(unittest.TestCase):
             else:
                 self.assertIn('`/' + skill.name, cheatsheet, skill.name)
 
+    def test_inspect_to_fix_loop_is_documented(self):
+        readme = (SRC / 'README.md').read_text()
+        cheatsheet = (REPO / 'CHEATSHEET.md').read_text()
+        flow = (SRC / 'skills/flow/SKILL.md').read_text()
+        self.assertIn('/fix <bericht>#<id>', readme)
+        self.assertIn('Security', readme)
+        self.assertIn('drei Achsen', readme)
+        self.assertIn('Fix: small', readme)
+        self.assertIn('Fix: plan', readme)
+        self.assertIn('/fix <report>#<id>', cheatsheet)
+        self.assertIn('Security', cheatsheet)
+        self.assertIn('/fix <report>#<id>', flow)
+
     def test_statusline_renders_context_usage(self):
         self.run_agents()
         script = self.claude / 'statusline.sh'
@@ -232,6 +262,22 @@ class AgentsTests(unittest.TestCase):
         self.assertNotIn('context:', (self.pi / 'skills/fix/SKILL.md').read_text())
         self.assertTrue((self.pi / 'prompts/fix.md').is_file())
 
+    def test_fix_takes_findings_from_inspect_report(self):
+        self.run_agents()
+        source = SRC / 'skills/fix'
+        text = (source / 'SKILL.md').read_text()
+        self.assertLessEqual(len(text.splitlines()), 80)
+        self.assertIn('<report>#<id>', text)
+        self.assertIn('FROM-REPORT.md', text)
+        self.assertIn('.agent/prompts/', text)
+        detail = (source / 'FROM-REPORT.md').read_text()
+        for phrase in ('<report>#<id>', 'one id', 'HEAD', 'Fix: plan', '/plan-commits',
+                       'critical', 'Security', 'confirm', 'acceptance criterion'):
+            self.assertIn(phrase, detail)
+        for root in (self.claude, self.pi):
+            self.assertTrue((root / 'skills/fix/FROM-REPORT.md').is_file())
+        self.assertIn('<report>#<id>', (SRC / 'pi/prompts/fix.md').read_text())
+
     def test_diagnose_skill_rendered_for_both_tools(self):
         self.run_agents()
         text = (SRC / 'skills/diagnose/SKILL.md').read_text()
@@ -255,6 +301,39 @@ class AgentsTests(unittest.TestCase):
             for root in (self.claude, self.pi):
                 self.assertIn('`tdd` skill', (root / 'skills' / name / 'SKILL.md').read_text())
 
+    def test_next_and_fix_report_review_focus_learn_and_red_test(self):
+        self.run_agents()
+        next_text = (SRC / 'skills/next/SKILL.md').read_text()
+        self.assertLessEqual(len(next_text.splitlines()), 80)
+        self.assertIn('/impact HEAD', next_text)
+        self.assertIn('`REPORT-FORMAT.md`', next_text)
+        report = (SRC / 'skills/next/REPORT-FORMAT.md').read_text()
+        fix_text = (SRC / 'skills/fix/SKILL.md').read_text()
+        for text in (next_text, report, fix_text):
+            self.assertIn('`blast-radius`', text)
+        for text in (report, fix_text):
+            for phrase in ('Review first', 'Learn', 'Red test', 'Self-check', 'file:line', '/explain'):
+                self.assertIn(phrase, text)
+        for root in (self.claude, self.pi):
+            self.assertTrue((root / 'skills/next/REPORT-FORMAT.md').is_file())
+
+    def test_next_coach_mode_and_marker(self):
+        self.run_agents()
+        next_text = (SRC / 'skills/next/SKILL.md').read_text()
+        self.assertLessEqual(len(next_text.splitlines()), 80)
+        for phrase in ('`COACH.md`', '`[c]`', 'coach', 'hint', 'solution'):
+            self.assertIn(phrase, next_text)
+        coach = (SRC / 'skills/next/COACH.md').read_text()
+        for phrase in ('[c]', 'Must fix', 'Could improve', '/next hint', '/next solution',
+                       'Never rewrite', 'red test', 'Log'):
+            self.assertIn(phrase, coach)
+        for rel in ('skills/plan-commits/SKILL.md', 'skills/agent-workspace/SKILL.md'):
+            self.assertIn('`[c]`', (SRC / rel).read_text())
+        self.assertIn('/next coach', (SRC / 'skills/flow/SKILL.md').read_text())
+        self.assertIn('coach', (SRC / 'pi/prompts/next.md').read_text())
+        for root in (self.claude, self.pi):
+            self.assertTrue((root / 'skills/next/COACH.md').is_file())
+
     def test_inspect_skill_rendered_for_both_tools(self):
         self.run_agents()
         source = SRC / 'skills/inspect'
@@ -273,6 +352,63 @@ class AgentsTests(unittest.TestCase):
         prompt = (self.pi / 'prompts/inspect.md').read_text()
         self.assertIn('`inspect` skill', prompt)
         self.assertFalse((self.pi / 'prompts/review.md').exists())
+
+    def test_inspect_has_security_axis(self):
+        self.run_agents()
+        source = SRC / 'skills/inspect'
+        text = (source / 'SKILL.md').read_text()
+        self.assertLessEqual(len(text.splitlines()), 80)
+        for phrase in ('Security', 'SECURITY.md', 'three'):
+            self.assertIn(phrase, text)
+        self.assertNotIn('two axes', text)
+        checklist = (source / 'SECURITY.md').read_text()
+        for phrase in ('parametrized', 'authorization', 'Secrets', 'error messages', 'Blast Radius'):
+            self.assertIn(phrase, checklist)
+        report = (source / 'REPORT-FORMAT.md').read_text()
+        self.assertIn('## Security', report)
+        self.assertIn('security:', report)
+        for root in (self.claude, self.pi):
+            self.assertTrue((root / 'skills/inspect/SECURITY.md').is_file())
+        self.assertIn('three axes', (SRC / 'pi/prompts/inspect.md').read_text())
+
+    def test_inspect_findings_have_stable_ids(self):
+        source = SRC / 'skills/inspect'
+        text = (source / 'SKILL.md').read_text()
+        self.assertLessEqual(len(text.splitlines()), 80)
+        report = (source / 'REPORT-FORMAT.md').read_text()
+        for phrase in ('ST1', 'SP1', 'SE1', 'Fix: small|plan'):
+            self.assertIn(phrase, report)
+        for phrase in ('ST<n>', 'SP<n>', 'SE<n>', 'Fix: small', 'Fix: plan'):
+            self.assertIn(phrase, text)
+        self.assertEqual(report.count('Fix: small|plan'), 3)
+        self.assertIn('/fix <report>#<id>', text)
+        self.assertIn('/plan-commits', text)
+
+    def test_impact_skill_is_read_only_and_rendered_for_both_tools(self):
+        self.run_agents()
+        source = SRC / 'skills/impact'
+        text = (source / 'SKILL.md').read_text()
+        self.assertLessEqual(len(text.splitlines()), 80)
+        for phrase in ('gh pr diff', 'gh pr view', '.agent/reviews/', 'impact-', '`blast-radius`',
+                       'rg', 'read-only', 'Never run `git commit`'):
+            self.assertIn(phrase, text)
+        for write in ('gh pr comment', 'gh pr review', 'gh pr create', 'gh pr merge', 'gh api'):
+            self.assertNotIn(write, text)
+        for name in ('SKILL.md', 'REPORT-FORMAT.md'):
+            for root in (self.claude, self.pi):
+                self.assertTrue((root / 'skills/impact' / name).is_file(), name)
+        claude = (self.claude / 'skills/impact/SKILL.md').read_text()
+        for line in ('model: sonnet', 'context: fork'):
+            self.assertIn(line, claude)
+        for key in ('context:', 'model:'):
+            self.assertNotIn(key, (self.pi / 'skills/impact/SKILL.md').read_text())
+        self.assertIn('`impact` skill', (self.pi / 'prompts/impact.md').read_text())
+        self.assertIn('`/impact', (SRC / 'skills/flow/SKILL.md').read_text())
+        self.assertIn('/impact <base>', (SRC / 'skills/inspect/SKILL.md').read_text())
+        self.assertIn('impact', (SRC / 'skills/agent-workspace/SKILL.md').read_text())
+        perms = json.loads((SRC / 'claude/settings.json').read_text())['permissions']
+        for rule in ('Bash(gh pr diff *)', 'Bash(gh pr view *)'):
+            self.assertIn(rule, perms['allow'])
 
     def test_plan_roadmap_asks_in_grill_rounds(self):
         text = (SRC / 'skills/plan-roadmap/SKILL.md').read_text()

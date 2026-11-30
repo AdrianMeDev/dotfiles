@@ -148,16 +148,19 @@ Anmeldung bei Claude einmalig mit `claude`. Die Befehle aus `agent-config/` gelt
 | `/plan-roadmap`   | Großes Vorhaben                             | `.agent/ROADMAP.md`                      |
 | `/plan-commits`   | Aufgabe mit mehreren Commits                | `.agent/plan.md` (ein Schritt = ein Commit) |
 | `/next`           | Nächsten Plan-Schritt umsetzen              | Änderung plus Commit-Vorschlag, dann Stopp |
+| `/next coach`     | Schritt selbst implementieren lernen        | Roter Test und Hinweise, `/next` gibt Feedback |
 | `/refine`         | Grobe Aufgabe präzisieren (z. B. `fix`)     | Wiederverwendbarer Prompt               |
 | `/fix`            | Kleine, klare Korrektur                     | Test zuerst, dann Fix                    |
 | `/diagnose`       | Schwerer oder unklarer Fehler               | Ursache und Reproduktion                 |
-| `/inspect`        | Änderungen prüfen (Standards / Spec)        | Bericht unter `.agent/reviews/`          |
+| `/inspect`        | Änderungen prüfen (Standards / Spec / Security) | Bericht unter `.agent/reviews/`, Befunde mit Id |
+| `/fix <report>#<id>` | Einen Befund aus `/inspect` beheben (`Fix: small`) | Test zuerst, dann Fix; `Fix: plan` -> `/plan-commits` |
+| `/impact`         | Was ein Diff oder PR berührt, wo zuerst lesen | Bericht `.agent/reviews/<datum>-impact-*` |
 | `/retro`          | Nach Meilenstein oder Sitzung               | Verbesserungen unter `.agent/retro/`     |
 | `/explain`        | Code oder letzte Änderung verstehen         | Erklärung im Chat                        |
 | `/explain-project`| In ein Projekt einsteigen                   | Projektüberblick im Chat                 |
 
-Ablauf: `/grill` -> `/plan-roadmap` -> `/plan-commits` -> `/next` (prüfen, selbst committen) -> `/inspect` -> `/retro`.
-Referenz-Skills ohne Befehl: `agent-workspace`, `tdd`, `writing-for-agents`.
+Ablauf: `/grill` -> `/plan-roadmap` -> `/plan-commits` -> `/next` (prüfen, selbst committen; bei `Risk: high` `/impact HEAD`) -> `/inspect` -> `/retro`. Fremder PR: `/impact <PR-nr>`.
+Referenz-Skills ohne Befehl: `agent-workspace`, `blast-radius`, `tdd`, `writing-for-agents`.
 
 
 ## Vim-Grundlagen für Zed und Neovim

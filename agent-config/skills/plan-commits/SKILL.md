@@ -45,7 +45,8 @@ Every step must:
 - build on the previous steps in a sensible order, for example: data model/migration → domain logic + tests → API/endpoint → frontend service → UI → docs;
 - include the tests for the behaviour it adds (or write them first);
 - keep refactorings separate from behaviour changes;
-- have a concrete, checkable "done when" and a command that verifies it.
+- have a concrete, checkable "done when" and a command that verifies it;
+- name its **Risk** (`low|medium|high – <reason>`): ask "what happens if this step is wrong?" per the `blast-radius` skill; the reason names the place that carries the risk.
 
 Typically 3–8 steps. More than ~8 steps → the work is too big for one plan: for a milestone, propose splitting it in the roadmap (change the roadmap only after the user agrees); for a free task, suggest `/plan-roadmap`.
 
@@ -74,6 +75,7 @@ Milestone: <M2 – name (<roadmap path>, tracked|local)> or "none"
 
 ### 1. [ ] <commit message, Conventional Commits, English>
 - **Why:** <one sentence>
+- **Risk:** low|medium|high – <reason, see `blast-radius`>
 - **Changes:** `<path>` – <what>; `<path>` – <what>
 - **Done when:** <checkable criteria>
 - **Verify:** `<command>`
@@ -84,11 +86,13 @@ Milestone: <M2 – name (<roadmap path>, tracked|local)> or "none"
 ## Log
 ```
 
-Status markers: `[ ]` open · `[~]` implemented, waiting for commit · `[x]` committed (followed by ` – <short hash>`) · `[-]` skipped.
+`next` only reads the Risk field when present; plans without a Risk field stay valid.
+
+Status markers: `[ ]` open · `[c]` coach mode, the user is implementing · `[~]` implemented, waiting for commit · `[x]` committed (followed by ` – <short hash>`) · `[-]` skipped.
 
 ## 6. Present and stop
 
-Show the plan compactly: milestone (if any) and goal, then one line per step (number, commit message, verify command), then assumptions and risks.
+Show the plan compactly: milestone (if any) and goal, then one line per step (number, commit message, risk, verify command), then assumptions and risks.
 
 End with: **"Change the plan if needed, or run `/next` to implement step 1."** and, on a separate line: "Tip: once the plan is approved, `/clear` (Claude Code) or `/new` (pi) is safe – everything needed is in `.agent/plan.md`."
 
