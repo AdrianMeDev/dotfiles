@@ -27,7 +27,7 @@ Arguments: `[base] [prompt path]` (both optional; a path under `.agent/prompts/`
 
 ## 3. Run the three axes
 
-Each axis gets **only** its own sources, the fixpoint and the diff command, never the other axis' sources or result. Task for each: read the diff, check it against its sources, report findings as `file:line`, severity (critical / important / minor), the problem and a concrete suggestion. No finding → say so. No speculation: only what the diff and the sources show.
+Each axis gets **only** its own sources, the fixpoint and the diff command, never the other axis' sources or result. Task for each: read the diff, check it against its sources, report findings with an id (`ST<n>` Standards, `SP<n>` Spec, `SE<n>` Security, counting from 1), `file:line`, severity (critical / important / minor), the problem, a concrete suggestion and `Fix: small` (one commit, no design decision) or `Fix: plan` (several commits or a decision first). No finding → say so. No speculation: only what the diff and the sources show.
 
 - **Claude Code:** start three subagents with the Agent tool (`general-purpose`, model sonnet) in **one message**, so they run in parallel and fresh.
 - **pi (no subagents):** run the axes one after another (Standards, Spec, Security); before each further axis, read the diff and its own sources again and do not carry over earlier findings.
@@ -43,4 +43,4 @@ Write `.agent/reviews/<YYYY-MM-DD>-<slug>.md` in the format of `REPORT-FORMAT.md
 
 ## 5. Stop
 
-Offer follow-ups, do not start them: small corrections via `/fix`, larger ones via `/plan-commits`; a reading order and risk places for the same range via `/impact <base>`. **Never run `git commit` or `git push`.**
+Offer follow-ups, do not start them: per `Fix: small` finding `/fix <report>#<id>` (one finding per call), for `Fix: plan` findings `/plan-commits`; a reading order and risk places for the same range via `/impact <base>`. **Never run `git commit` or `git push`.**

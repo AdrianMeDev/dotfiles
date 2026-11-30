@@ -342,6 +342,19 @@ class AgentsTests(unittest.TestCase):
             self.assertTrue((root / 'skills/inspect/SECURITY.md').is_file())
         self.assertIn('three axes', (SRC / 'pi/prompts/inspect.md').read_text())
 
+    def test_inspect_findings_have_stable_ids(self):
+        source = SRC / 'skills/inspect'
+        text = (source / 'SKILL.md').read_text()
+        self.assertLessEqual(len(text.splitlines()), 80)
+        report = (source / 'REPORT-FORMAT.md').read_text()
+        for phrase in ('ST1', 'SP1', 'SE1', 'Fix: small|plan'):
+            self.assertIn(phrase, report)
+        for phrase in ('ST<n>', 'SP<n>', 'SE<n>', 'Fix: small', 'Fix: plan'):
+            self.assertIn(phrase, text)
+        self.assertEqual(report.count('Fix: small|plan'), 3)
+        self.assertIn('/fix <report>#<id>', text)
+        self.assertIn('/plan-commits', text)
+
     def test_impact_skill_is_read_only_and_rendered_for_both_tools(self):
         self.run_agents()
         source = SRC / 'skills/impact'
