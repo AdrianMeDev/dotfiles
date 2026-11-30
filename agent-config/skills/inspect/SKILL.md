@@ -1,9 +1,9 @@
 ---
 name: inspect
-description: Reviews the changes since a fixpoint on two separate axes - project standards and the spec (plan step, milestone or refined prompt) - each in its own fresh subagent, and saves one report to .agent/reviews/. Changes no code. Use when the user runs /inspect or asks to review the changes, a branch or a finished plan against standards and spec.
+description: Reviews the changes since a fixpoint on three separate axes - project standards, the spec (plan step, milestone or refined prompt) and security - each in its own fresh subagent, and saves one report to .agent/reviews/. Changes no code. Use when the user runs /inspect or asks to review the changes, a branch or a finished plan against standards, spec and security.
 ---
 
-# Inspect: review on two axes
+# Inspect: review on three axes
 
 Respond in the user's language. Conventions: see the `agent-workspace` skill. You only orchestrate and write the report. **Change no code, run no git write commands**; the only file you write is the report under `.agent/reviews/`.
 
@@ -18,25 +18,27 @@ Arguments: `[base] [prompt path]` (both optional; a path under `.agent/prompts/`
 ## 2. Gather the sources (paths only, do not paste them)
 
 - **Standards:** see `STANDARDS.md`.
+- **Security:** see `SECURITY.md`.
 - **Spec**, first match wins:
   1. the prompt path from the arguments,
   2. the steps of `.agent/plan.md` within the range, plus their milestone,
   3. the roadmap milestone (`.agent/ROADMAP.md`, else `docs/ROADMAP.md`).
   Nothing found → the Spec section says "no spec found"; do not guess one.
 
-## 3. Run the two axes
+## 3. Run the three axes
 
 Each axis gets **only** its own sources, the fixpoint and the diff command, never the other axis' sources or result. Task for each: read the diff, check it against its sources, report findings as `file:line`, severity (critical / important / minor), the problem and a concrete suggestion. No finding → say so. No speculation: only what the diff and the sources show.
 
-- **Claude Code:** start two subagents with the Agent tool (`general-purpose`, model sonnet) in **one message**, so they run in parallel and fresh.
-- **pi (no subagents):** run the axes one after another; before the second axis, read the diff and its own sources again and do not carry over the first axis' findings.
+- **Claude Code:** start three subagents with the Agent tool (`general-purpose`, model sonnet) in **one message**, so they run in parallel and fresh.
+- **pi (no subagents):** run the axes one after another (Standards, Spec, Security); before each further axis, read the diff and its own sources again and do not carry over earlier findings.
 - Standards axis: violations of the standards sources and the code smells in `STANDARDS.md`.
 - Spec axis: what the spec demands but the diff lacks (missing, partial), what the diff does beyond the spec (scope creep), and whether the "Done when" / acceptance criteria are met.
+- Security axis: the checklist in `SECURITY.md`, with severity as defined there.
 
 ## 4. Report
 
 Write `.agent/reviews/<YYYY-MM-DD>-<slug>.md` in the format of `REPORT-FORMAT.md` (slug from the branch or plan title; add a suffix if the file exists). Make sure `.agent/` is excluded from git (snippet in `agent-workspace`).
-- Write both sections **verbatim**, in separate sections "Standards" and "Spec". No merged verdict; only one summary line per axis.
+- Write all three sections **verbatim**, in separate sections "Standards", "Spec" and "Security". No merged verdict; only one summary line per axis.
 - Show the user the same compactly: counts per severity per axis, the critical and important findings, the report path.
 
 ## 5. Stop

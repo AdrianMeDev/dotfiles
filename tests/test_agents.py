@@ -324,6 +324,24 @@ class AgentsTests(unittest.TestCase):
         self.assertIn('`inspect` skill', prompt)
         self.assertFalse((self.pi / 'prompts/review.md').exists())
 
+    def test_inspect_has_security_axis(self):
+        self.run_agents()
+        source = SRC / 'skills/inspect'
+        text = (source / 'SKILL.md').read_text()
+        self.assertLessEqual(len(text.splitlines()), 80)
+        for phrase in ('Security', 'SECURITY.md', 'three'):
+            self.assertIn(phrase, text)
+        self.assertNotIn('two axes', text)
+        checklist = (source / 'SECURITY.md').read_text()
+        for phrase in ('parametrized', 'authorization', 'Secrets', 'error messages', 'Blast Radius'):
+            self.assertIn(phrase, checklist)
+        report = (source / 'REPORT-FORMAT.md').read_text()
+        self.assertIn('## Security', report)
+        self.assertIn('security:', report)
+        for root in (self.claude, self.pi):
+            self.assertTrue((root / 'skills/inspect/SECURITY.md').is_file())
+        self.assertIn('three axes', (SRC / 'pi/prompts/inspect.md').read_text())
+
     def test_impact_skill_is_read_only_and_rendered_for_both_tools(self):
         self.run_agents()
         source = SRC / 'skills/impact'
