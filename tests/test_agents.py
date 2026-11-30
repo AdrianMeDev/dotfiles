@@ -249,6 +249,22 @@ class AgentsTests(unittest.TestCase):
         self.assertNotIn('context:', (self.pi / 'skills/fix/SKILL.md').read_text())
         self.assertTrue((self.pi / 'prompts/fix.md').is_file())
 
+    def test_fix_takes_findings_from_inspect_report(self):
+        self.run_agents()
+        source = SRC / 'skills/fix'
+        text = (source / 'SKILL.md').read_text()
+        self.assertLessEqual(len(text.splitlines()), 80)
+        self.assertIn('<report>#<id>', text)
+        self.assertIn('FROM-REPORT.md', text)
+        self.assertIn('.agent/prompts/', text)
+        detail = (source / 'FROM-REPORT.md').read_text()
+        for phrase in ('<report>#<id>', 'one id', 'HEAD', 'Fix: plan', '/plan-commits',
+                       'critical', 'Security', 'confirm', 'acceptance criterion'):
+            self.assertIn(phrase, detail)
+        for root in (self.claude, self.pi):
+            self.assertTrue((root / 'skills/fix/FROM-REPORT.md').is_file())
+        self.assertIn('<report>#<id>', (SRC / 'pi/prompts/fix.md').read_text())
+
     def test_diagnose_skill_rendered_for_both_tools(self):
         self.run_agents()
         text = (SRC / 'skills/diagnose/SKILL.md').read_text()

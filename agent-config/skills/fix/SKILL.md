@@ -1,6 +1,6 @@
 ---
 name: fix
-description: Makes one small correction test-first - reproduces the problem with a failing test, applies the minimal fix, verifies it, then stops with a commit suggestion. Input is a refined prompt (.agent/prompts/<slug>.md) or free text. Use when the user runs /fix or asks for a small bug fix or correction that needs no plan.
+description: Makes one small correction test-first - reproduces the problem with a failing test, applies the minimal fix, verifies it, then stops with a commit suggestion. Input is a refined prompt (.agent/prompts/<slug>.md), one finding of an inspect report (<report>#<id>) or free text. Use when the user runs /fix or asks for a small bug fix or correction that needs no plan.
 ---
 
 # Fix: one small correction, one commit
@@ -9,7 +9,8 @@ Respond in the user's language. **One fix per invocation, one commit.** You may 
 
 ## 1. Input
 
-Argument: a path to a prompt file (typically `.agent/prompts/<slug>.md`, see `refine`) or free text.
+Argument: a path to a prompt file (typically `.agent/prompts/<slug>.md`, see `refine`), `<report>#<id>` or free text.
+- `<report>#<id>` (one finding of an inspect report): follow `FROM-REPORT.md` first, then continue here.
 - File: read it. Goal is the problem, Acceptance criteria are the checks, Boundaries are out of scope. A `Target:` other than `fix` → hint, continue only after confirmation.
 - Free text: restate the problem and acceptance criteria in two lines.
 - If `.agent/GLOSSARY.md` exists, read it and use its terms.
