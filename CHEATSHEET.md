@@ -152,7 +152,8 @@ Anmeldung bei Claude einmalig mit `claude`. Die Befehle aus `agent-config/` gelt
 | `/refine`         | Grobe Aufgabe präzisieren (z. B. `fix`)     | Wiederverwendbarer Prompt               |
 | `/fix`            | Kleine, klare Korrektur                     | Test zuerst, dann Fix                    |
 | `/diagnose`       | Schwerer oder unklarer Fehler               | Ursache und Reproduktion                 |
-| `/inspect`        | Änderungen prüfen (Standards / Spec)        | Bericht unter `.agent/reviews/`          |
+| `/inspect`        | Änderungen prüfen (Standards / Spec / Security) | Bericht unter `.agent/reviews/`, Befunde mit Id |
+| `/fix <report>#<id>` | Einen Befund aus `/inspect` beheben (`Fix: small`) | Test zuerst, dann Fix; `Fix: plan` -> `/plan-commits` |
 | `/impact`         | Was ein Diff oder PR berührt, wo zuerst lesen | Bericht `.agent/reviews/<datum>-impact-*` |
 | `/retro`          | Nach Meilenstein oder Sitzung               | Verbesserungen unter `.agent/retro/`     |
 | `/explain`        | Code oder letzte Änderung verstehen         | Erklärung im Chat                        |

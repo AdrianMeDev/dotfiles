@@ -208,6 +208,19 @@ class AgentsTests(unittest.TestCase):
             else:
                 self.assertIn('`/' + skill.name, cheatsheet, skill.name)
 
+    def test_inspect_to_fix_loop_is_documented(self):
+        readme = (SRC / 'README.md').read_text()
+        cheatsheet = (REPO / 'CHEATSHEET.md').read_text()
+        flow = (SRC / 'skills/flow/SKILL.md').read_text()
+        self.assertIn('/fix <bericht>#<id>', readme)
+        self.assertIn('Security', readme)
+        self.assertIn('drei Achsen', readme)
+        self.assertIn('Fix: small', readme)
+        self.assertIn('Fix: plan', readme)
+        self.assertIn('/fix <report>#<id>', cheatsheet)
+        self.assertIn('Security', cheatsheet)
+        self.assertIn('/fix <report>#<id>', flow)
+
     def test_statusline_renders_context_usage(self):
         self.run_agents()
         script = self.claude / 'statusline.sh'
