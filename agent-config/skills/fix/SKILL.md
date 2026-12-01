@@ -10,7 +10,7 @@ Respond in the user's language. **One fix per invocation, one commit.** You may 
 ## 1. Input
 
 Argument: a path to a prompt file (typically `.agent/prompts/<slug>.md`, see `refine`), `<report>#<id>` or free text.
-- `<report>#<id>` (one finding of an inspect report): follow `FROM-REPORT.md` first, then continue here.
+- `<report>#<id>` (one finding of an inspect report): follow `FROM-REPORT.md` first, then continue here. You may write the finding's `Status:` in that report; nothing else in it.
 - File: read it. Goal is the problem, Acceptance criteria are the checks, Boundaries are out of scope. A `Target:` other than `fix` → hint, continue only after confirmation.
 - Free text: restate the problem and acceptance criteria in two lines.
 - If `.agent/GLOSSARY.md` exists, read it and use its terms.

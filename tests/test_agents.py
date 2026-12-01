@@ -274,6 +274,11 @@ class AgentsTests(unittest.TestCase):
         for phrase in ('<report>#<id>', 'one id', 'HEAD', 'Fix: plan', '/plan-commits',
                        'critical', 'Security', 'confirm', 'acceptance criterion'):
             self.assertIn(phrase, detail)
+        for phrase in ('Anchor', 'Stale finding', 'Status: fixed (uncommitted)', 'Status: fixed <hash>'):
+            self.assertIn(phrase, detail)
+        self.assertNotIn('rev-list', detail)
+        self.assertNotIn('Range:', detail)
+        self.assertIn('Status', text)
         for root in (self.claude, self.pi):
             self.assertTrue((root / 'skills/fix/FROM-REPORT.md').is_file())
         self.assertIn('<report>#<id>', (SRC / 'pi/prompts/fix.md').read_text())
