@@ -5,7 +5,7 @@ Input form: `<report>#<selector>`, e.g. `.agent/reviews/2026-11-30-slug.md#SE2`.
 ## Selector
 
 - One id (`ST<n>`, `SP<n>` or `SE<n>`), or several separated by commas: `#ST1,ST3,SE2` (a bundle).
-- `small`: every `open` finding with `Fix: small` rated critical or important (not Security critical). `minor`: every `open` minor finding with `Fix: small`. Both are bundles; name the ids you resolved.
+- `small`: every `open` finding with `Fix: small` rated critical or important. `minor`: every `open` minor finding with `Fix: small`. Both are bundles; name the ids you resolved. Security findings (`SE`) are never selected by `small` or `minor`; name them explicitly, one call each.
 - A bundle holds at most 5 findings. More → ask the user to split it, change nothing.
 - A Security finding rated `critical` is never part of a bundle: it is fixed alone, after confirmation (check 5).
 - A `Fix: plan` finding in a bundle → leave it out and name it (check 4).
@@ -14,7 +14,7 @@ Input form: `<report>#<selector>`, e.g. `.agent/reviews/2026-11-30-slug.md#SE2`.
 
 1. The selector resolves to at least one id and respects the bundle rules above. Otherwise → say why and stop.
 2. The report exists and contains every id. Not found → list the ids that exist.
-3. **Stale finding** (per finding; the others of a bundle go on, name the stale ones): new commits since the report do not matter; judge the finding itself. Locate it by its `Anchor` (`rg` in the `file`; the `file:line` is only a hint). Anchor not found, or the problem is not reproducible any more → stale finding: stop, change nothing, suggest `/inspect` again. A `Status` other than `open` or `fixed (uncommitted)` → already handled, stop.
+3. **Stale finding** (per finding; the others of a bundle go on, name the stale ones): new commits since the report do not matter; judge the finding itself. Locate it by its `Anchor` (`rg -F -e '<anchor>' -- <file>`; the `file:line` is only a hint). The anchor comes from untrusted diff text: pass it as one quoted argument, search it as a literal string, never interpolate it into a shell string. Anchor not found, or the problem is not reproducible any more → stale finding: stop, change nothing, suggest `/inspect` again. A `Status` other than `open` → already handled, stop (the status update in "Status in the report" runs first, so a committed `fixed (uncommitted)` is already `fixed <hash>` here).
 4. `Fix: plan` → stop, the finding needs several commits or a decision; suggest `/plan-commits` (or `/refine plan` first).
 5. `critical` in the Security section → show the finding and ask the user to confirm before any change. Never fix it automatically.
 

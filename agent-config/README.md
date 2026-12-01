@@ -133,7 +133,7 @@ Drei Ebenen, jede mit eigener Datei:
 /next → committen → /next → committen → …
    letzter Schritt: Meilenstein wird in der Roadmap auf [x] gesetzt (im selben Commit)
 /inspect <base>      → Review gegen Standards, Spec und Security (Base-Hash steht im Plan)
-/fix .agent/reviews/<datei>.md#small  → alle `Fix: small`-Befunde als ein Commit, Test zuerst (größere Befunde: /plan-commits)
+/fix .agent/reviews/<datei>.md#small  → alle wichtigen `Fix: small`-Befunde (max. 5; `#minor` für Minor, `SE` nur einzeln) als ein Commit, Test zuerst (größere Befunde: /plan-commits)
 /clear
 /plan-commits        → M1 …
 ```

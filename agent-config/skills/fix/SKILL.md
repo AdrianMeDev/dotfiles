@@ -51,6 +51,9 @@ Report compactly (about 30 lines):
   git add -A
   git commit -m "fix(<scope>): <message>"   # bundle: ids in the body
   ```
-  Fix from a report (or a plan range) and not pushed yet: find the originating commit with `git blame` on the anchor lines (within the report's fixpoint range). Only if exactly one origin commit and it is not pushed (no upstream, or not reachable from `@{upstream}`) → suggest `git commit --fixup=<hash>` as the main command, the normal `fix(...)` commit above as alternative, and the hint `git rebase -i --autosquash <base>` (user runs it). Several origins, none found or already pushed → only the normal `fix(...)` commit.
+  Fix from a report (or a plan range), not pushed yet: `git blame` on the anchor lines, within the report's fixpoint range.
+  - Only if exactly one origin commit, not pushed (no upstream, or not reachable from `@{upstream}`) → main command `git commit --fixup=<hash>`, the normal `fix(...)` commit above as alternative, hint `git rebase -i --autosquash <base>` (user runs it).
+  - Several origins, none found or already pushed → only the normal `fix(...)` commit.
+  - Suggest `<hash>` only if it matches `^[0-9a-f]{7,40}$`.
 
 **Never run `git commit` or `git push` yourself** unless the user explicitly asks for it in this turn. **Stop.**
