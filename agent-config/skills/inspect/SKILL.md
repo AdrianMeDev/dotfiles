@@ -14,6 +14,7 @@ Arguments: `[base] [prompt path]` (both optional; a path under `.agent/prompts/`
 - Else the `Base:` hash in `.agent/plan.md`, else `main`.
 - Diff command: `git diff <fixpoint>` (includes uncommitted changes) plus `git log --oneline <fixpoint>..HEAD`. Uncommitted changes present → name them as such in the report.
 - Empty diff → say so and stop.
+- Previous report: a file in `.agent/reviews/` with the same fixpoint hash → set `Previous:` in the new report. Findings of it that are `fixed`, or whose anchor no longer shows the problem, go into one "resolved since" line (ids only). Different fixpoint → no link, no carry-over.
 
 ## 2. Gather the sources (paths only, do not paste them)
 
@@ -43,4 +44,10 @@ Write `.agent/reviews/<YYYY-MM-DD>-<slug>.md` in the format of `REPORT-FORMAT.md
 
 ## 5. Stop
 
-Offer follow-ups, do not start them: per `Fix: small` finding `/fix <report>#<id>` (one finding per call), for `Fix: plan` findings `/plan-commits`; a reading order and risk places for the same range via `/impact <base>`. **Never run `git commit` or `git push`.**
+Offer follow-ups, do not start them:
+- `Fix: small`, critical or important (not critical security) → one call: `/fix <report>#small`. Optional `minor` bundle: `/fix <report>#minor`. Name the ids each call covers.
+- critical security finding → its own call `/fix <report>#<id>`, never in a bundle.
+- `Fix: plan` findings → `/plan-commits`.
+- A reading order and risk places for the same range: `/impact <base>`.
+
+**Never run `git commit` or `git push`.**

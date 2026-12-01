@@ -5,6 +5,7 @@ File: `.agent/reviews/<YYYY-MM-DD>-<slug>.md`
 ```markdown
 # Inspect: <slug>
 Date: <YYYY-MM-DD> · Fixpoint: <hash> (<base given or source>) · Range: <n commits[, + uncommitted changes]>
+Previous: <earlier report path with the same fixpoint | none>
 Sources: standards: <files used> · spec: <prompt path | plan steps + milestone | roadmap milestone | none found> · security: <files used>
 
 ## Standards
@@ -33,3 +34,4 @@ Rules:
 - Findings without a `file:line` (e.g. a missing file) name the expected path instead.
 - `Anchor` is line-independent: the enclosing symbol (function, class, key) or a short, literal code excerpt that stays findable when lines shift. `/fix` locates the finding by it; file without a symbol → a unique excerpt of at most one line.
 - `Status` starts as `open`; only `/fix` changes it later (`fixed (uncommitted)`, `fixed <hash>`).
+- `Previous:` only if an earlier report has the same fixpoint hash. Add one line under the header `Resolved since <previous report>: <ids>` (resolved since = its findings with status `fixed`, or whose anchor no longer shows the problem); new findings get fresh ids continuing the previous count.

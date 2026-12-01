@@ -411,6 +411,18 @@ class AgentsTests(unittest.TestCase):
         self.assertIn('line-independent', report)
         self.assertIn('Anchor', text)
 
+    def test_inspect_bundles_fixes_and_carries_status(self):
+        source = SRC / 'skills/inspect'
+        text = (source / 'SKILL.md').read_text()
+        report = (source / 'REPORT-FORMAT.md').read_text()
+        self.assertLessEqual(len(text.splitlines()), 80)
+        for phrase in ('/fix <report>#small', '/fix <report>#minor', 'one call', 'critical security',
+                       'Previous:', 'resolved since'):
+            self.assertIn(phrase, text)
+        for phrase in ('Previous:', 'resolved since'):
+            self.assertIn(phrase, report)
+        self.assertNotIn('one finding per call', text)
+
     def test_impact_skill_is_read_only_and_rendered_for_both_tools(self):
         self.run_agents()
         source = SRC / 'skills/impact'
