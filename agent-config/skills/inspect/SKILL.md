@@ -14,7 +14,7 @@ Arguments: `[base] [prompt path]` (both optional; a path under `.agent/prompts/`
 - Else the `Base:` hash in `.agent/plan.md`, else `main`.
 - Diff command: `git diff <fixpoint>` (includes uncommitted changes) plus `git log --oneline <fixpoint>..HEAD`. Uncommitted changes present → name them as such in the report.
 - Empty diff → say so and stop.
-- Previous report: a file in `.agent/reviews/` with the same fixpoint hash → set `Previous:` in the new report. Findings of it that are `fixed`, or whose anchor no longer shows the problem, go into one "resolved since" line (ids only). Different fixpoint → no link, no carry-over.
+- Previous report: a file in `.agent/reviews/` with the same fixpoint hash → set `Previous:` and the `Resolved since` line per `REPORT-FORMAT.md`. Different fixpoint → no link, no carry-over.
 
 ## 2. Gather the sources (paths only, do not paste them)
 

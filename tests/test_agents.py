@@ -427,9 +427,10 @@ class AgentsTests(unittest.TestCase):
         report = (source / 'REPORT-FORMAT.md').read_text()
         self.assertLessEqual(len(text.splitlines()), 80)
         for phrase in ('/fix <report>#small', '/fix <report>#minor', 'one call', 'critical security',
-                       'Previous:', 'resolved since'):
+                       'Previous:', 'Resolved since'):
             self.assertIn(phrase, text)
-        for phrase in ('Previous:', 'resolved since'):
+        self.assertNotIn('resolved since', text)
+        for phrase in ('Previous:', 'Resolved since <previous report>: <ids | none>', 'resolved since ='):
             self.assertIn(phrase, report)
         self.assertNotIn('one finding per call', text)
 

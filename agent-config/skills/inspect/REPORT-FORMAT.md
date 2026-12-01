@@ -6,6 +6,7 @@ File: `.agent/reviews/<YYYY-MM-DD>-<slug>.md`
 # Inspect: <slug>
 Date: <YYYY-MM-DD> · Fixpoint: <hash> (<base given or source>) · Range: <n commits[, + uncommitted changes]>
 Previous: <earlier report path with the same fixpoint | none>
+Resolved since <previous report>: <ids | none>   (only if Previous is set)
 Sources: standards: <files used> · spec: <prompt path | plan steps + milestone | roadmap milestone | none found> · security: <files used>
 
 ## Standards
