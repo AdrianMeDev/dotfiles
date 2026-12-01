@@ -20,7 +20,8 @@ class DesktopTests(unittest.TestCase):
         self.log = self.base / 'commands'
         self.bin = self.base / 'bin'
         self.bin.mkdir()
-        self.env = dict(os.environ, REPO_DIR=str(REPO), CMD_LOG=str(self.log))
+        # Empty sysroot: is_wsl must not read the host's /proc/sys/kernel/osrelease.
+        self.env = dict(os.environ, REPO_DIR=str(REPO), CMD_LOG=str(self.log), DOTFILES_SYSROOT=str(self.base))
         for key in ('WSL_INTEROP', 'WSL_DISTRO_NAME'):
             self.env.pop(key, None)
 

@@ -7,8 +7,9 @@ have() { command -v "$1" >/dev/null 2>&1; }
 need() { command -v "$1" >/dev/null 2>&1 || die "Programm fehlt: $1. Zuerst --only system ausführen."; }
 has_extra() { [[ ",$EXTRAS," == *",$1,"* ]]; }
 is_wsl() {
+    local osrelease="${DOTFILES_SYSROOT:-}/proc/sys/kernel/osrelease"
     [[ -n ${WSL_INTEROP:-}${WSL_DISTRO_NAME:-} ]] ||
-        { [[ -r /proc/sys/kernel/osrelease ]] && [[ $(< /proc/sys/kernel/osrelease) == *[Mm]icrosoft* || $(< /proc/sys/kernel/osrelease) == *[Ww][Ss][Ll]* ]]; }
+        { [[ -r $osrelease ]] && [[ $(< "$osrelease") == *[Mm]icrosoft* || $(< "$osrelease") == *[Ww][Ss][Ll]* ]]; }
 }
 run() {
     printf '  +'; printf ' %q' "$@"; printf '\n'
