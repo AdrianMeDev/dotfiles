@@ -384,6 +384,15 @@ class AgentsTests(unittest.TestCase):
         self.assertIn('/fix <report>#<id>', text)
         self.assertIn('/plan-commits', text)
 
+    def test_inspect_findings_have_anchor_and_status(self):
+        source = SRC / 'skills/inspect'
+        report = (source / 'REPORT-FORMAT.md').read_text()
+        text = (source / 'SKILL.md').read_text()
+        self.assertEqual(report.count('Anchor: <'), 3)
+        self.assertEqual(report.count('Status: open'), 3)
+        self.assertIn('line-independent', report)
+        self.assertIn('Anchor', text)
+
     def test_impact_skill_is_read_only_and_rendered_for_both_tools(self):
         self.run_agents()
         source = SRC / 'skills/impact'
