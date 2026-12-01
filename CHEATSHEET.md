@@ -153,13 +153,13 @@ Anmeldung bei Claude einmalig mit `claude`. Die Befehle aus `agent-config/` gelt
 | `/fix`            | Kleine, klare Korrektur                     | Test zuerst, dann Fix                    |
 | `/diagnose`       | Schwerer oder unklarer Fehler               | Ursache und Reproduktion                 |
 | `/inspect`        | Änderungen prüfen (Standards / Spec / Security) | Bericht unter `.agent/reviews/`, Befunde mit Id |
-| `/fix <report>#<id>` | Einen Befund aus `/inspect` beheben (`Fix: small`) | Test zuerst, dann Fix; `Fix: plan` -> `/plan-commits` |
+| `/fix <report>#<id>` | Befunde aus `/inspect` beheben (`Fix: small`); `#small` bündelt | Test zuerst, ein Commit (vor dem Push als `--fixup`); `Fix: plan` -> `/plan-commits` |
 | `/impact`         | Was ein Diff oder PR berührt, wo zuerst lesen | Bericht `.agent/reviews/<datum>-impact-*` |
 | `/retro`          | Nach Meilenstein oder Sitzung               | Verbesserungen unter `.agent/retro/`     |
 | `/explain`        | Code oder letzte Änderung verstehen         | Erklärung im Chat                        |
 | `/explain-project`| In ein Projekt einsteigen                   | Projektüberblick im Chat                 |
 
-Ablauf: `/grill` -> `/plan-roadmap` -> `/plan-commits` -> `/next` (prüfen, selbst committen; bei `Risk: high` `/impact HEAD`) -> `/inspect` -> `/retro`. Fremder PR: `/impact <PR-nr>`.
+Ablauf: `/grill` -> `/plan-roadmap` -> `/plan-commits` -> `/next` (prüfen, selbst committen) -> `/inspect` -> `/fix <report>#small` -> `/retro`. Optional vor dem PR `/impact <base>`; fremder PR: `/impact <PR-nr>`.
 Referenz-Skills ohne Befehl: `agent-workspace`, `blast-radius`, `tdd`, `writing-for-agents`.
 
 

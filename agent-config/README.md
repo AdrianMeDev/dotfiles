@@ -133,7 +133,7 @@ Drei Ebenen, jede mit eigener Datei:
 /next → committen → /next → committen → …
    letzter Schritt: Meilenstein wird in der Roadmap auf [x] gesetzt (im selben Commit)
 /inspect <base>      → Review gegen Standards, Spec und Security (Base-Hash steht im Plan)
-/fix .agent/reviews/<datei>.md#SE1   → ein Befund mit `Fix: small`, Test zuerst (größere Befunde: /plan-commits)
+/fix .agent/reviews/<datei>.md#small  → alle `Fix: small`-Befunde als ein Commit, Test zuerst (größere Befunde: /plan-commits)
 /clear
 /plan-commits        → M1 …
 ```
@@ -173,9 +173,9 @@ Drei Ebenen, jede mit eigener Datei:
 | Anlass | Prüftiefe |
 |---|---|
 | Normaler Schritt | `git diff`, zuerst die Stellen aus Review first |
-| Schritt mit `Risk: high` | zusätzlich `/impact HEAD` (Aufrufer, Tests, Lesereihenfolge) |
-| Plan komplett | `/inspect <base>` gegen Standards, Spec und Security |
-| Befund aus `/inspect` | `Fix: small` → `/fix <bericht>#<id>`; `Fix: plan` → `/plan-commits` |
+| Schritt mit `Risk: high` | `git diff` und Review first genügen; `/impact` nicht pro Schritt |
+| Plan komplett | `/inspect <base>` gegen Standards, Spec und Security; optional `/impact <base>` vor dem PR |
+| Befunde aus `/inspect` | `Fix: small` → `/fix <bericht>#small` (ein Bündel, ein Commit); `Fix: plan` → `/plan-commits` |
 | Fremder PR | `/impact <PR-nr>` (nur lesend) |
 | Code nicht verstanden | `/explain`, oder `/next coach` und selbst schreiben |
 
@@ -222,9 +222,16 @@ Drei Ebenen, jede mit eigener Datei:
   läuft im Hauptgespräch, nicht im Fork); pi prüft die Achsen nacheinander.
 - Der Bericht liegt unter `.agent/reviews/<datum>-<slug>.md` (Format: `skills/inspect/REPORT-FORMAT.md`), die
   Abschnitte werden nicht vermischt. `/inspect` ändert keinen Code und führt keine Git-Schreibaktion aus.
-- Jeder Befund hat eine Id (`ST<n>` Standards, `SP<n>` Spec, `SE<n>` Security) und `Fix: small` (ein Commit, keine
-  Entwurfsentscheidung) oder `Fix: plan`. `/fix <bericht>#<id>` setzt genau einen `small`-Befund um (ein Befund, ein Commit;
-  stoppt bei veraltetem Bericht und fragt bei `critical` Security vorher); `plan`-Befunde gehen an `/plan-commits`.
+- Jeder Befund hat eine Id (`ST<n>` Standards, `SP<n>` Spec, `SE<n>` Security), einen `Anchor:` (Symbol oder Textauszug,
+  zeilenunabhängig), `Status:` und `Fix: small` (ein Commit, keine Entwurfsentscheidung) oder `Fix: plan`.
+  `/fix <bericht>#<id>` setzt einen Befund um, `#ST1,ST3,SE2`, `#small` oder `#minor` bündeln bis 5 Befunde in einen Commit
+  (ein roter Test je Befund, Ids im Commit-Body). `critical` Security läuft immer allein nach Rückfrage; `plan`-Befunde
+  gehen an `/plan-commits`.
+- **Veraltet** ist ein Befund nur, wenn sein Anchor fehlt oder das Problem nicht mehr reproduzierbar ist, nicht nach
+  einer Commit-Anzahl; frühere Fixes aus demselben Bericht blockieren also nicht. `Status:` läuft `open` → `fixed (uncommitted)` → `fixed <hash>`.
+- **Vor dem Push** schlägt `/fix` bei genau einem Ursprungs-Commit `git commit --fixup=<hash>` vor (dazu `git rebase -i --autosquash <base>`,
+  das führst du aus); sonst ein normaler `fix(...)`-Commit.
+- **Erneutes `/inspect`** mit gleichem Fixpunkt verlinkt den alten Bericht (`Previous:`) und listet erledigte Befunde als „resolved since“.
 - `/next` schlägt `/inspect` nach dem letzten Schritt vor. Der Name `inspect` vermeidet den Konflikt mit dem
   eingebauten `/review` von Claude Code.
 

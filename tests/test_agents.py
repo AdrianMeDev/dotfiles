@@ -220,6 +220,14 @@ class AgentsTests(unittest.TestCase):
         self.assertIn('/fix <report>#<id>', cheatsheet)
         self.assertIn('Security', cheatsheet)
         self.assertIn('/fix <report>#<id>', flow)
+        self.assertIn('/fix <report>#small', flow)
+        self.assertIn('/fix <report>#small', cheatsheet)
+        self.assertIn('--fixup', readme)
+        self.assertIn('Anchor', readme)
+        self.assertIn('Previous:', readme)
+        for name, text in (('README', readme), ('CHEATSHEET', cheatsheet), ('flow', flow)):
+            self.assertNotIn('/impact HEAD', text, name)
+            self.assertNotIn('ein Befund, ein Commit', text, name)
 
     def test_statusline_renders_context_usage(self):
         self.run_agents()
