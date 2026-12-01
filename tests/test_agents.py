@@ -271,17 +271,23 @@ class AgentsTests(unittest.TestCase):
         self.assertIn('FROM-REPORT.md', text)
         self.assertIn('.agent/prompts/', text)
         detail = (source / 'FROM-REPORT.md').read_text()
-        for phrase in ('<report>#<id>', 'one id', 'HEAD', 'Fix: plan', '/plan-commits',
+        for phrase in ('<report>#<selector>', 'One id', 'HEAD', 'Fix: plan', '/plan-commits',
                        'critical', 'Security', 'confirm', 'acceptance criterion'):
             self.assertIn(phrase, detail)
         for phrase in ('Anchor', 'Stale finding', 'Status: fixed (uncommitted)', 'Status: fixed <hash>'):
+            self.assertIn(phrase, detail)
+        for phrase in ('#ST1,ST3,SE2', '`small`', '`minor`', 'at most 5', 'never part of a bundle',
+                       'one red test per finding', 'lists every id'):
             self.assertIn(phrase, detail)
         self.assertNotIn('rev-list', detail)
         self.assertNotIn('Range:', detail)
         self.assertIn('Status', text)
         for root in (self.claude, self.pi):
             self.assertTrue((root / 'skills/fix/FROM-REPORT.md').is_file())
-        self.assertIn('<report>#<id>', (SRC / 'pi/prompts/fix.md').read_text())
+        prompt = (SRC / 'pi/prompts/fix.md').read_text()
+        self.assertIn('<report>#<id>', prompt)
+        self.assertIn('small|minor', prompt)
+        self.assertNotIn('One fix only', prompt)
 
     def test_diagnose_skill_rendered_for_both_tools(self):
         self.run_agents()

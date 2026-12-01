@@ -1,16 +1,16 @@
 ---
 name: fix
-description: Makes one small correction test-first - reproduces the problem with a failing test, applies the minimal fix, verifies it, then stops with a commit suggestion. Input is a refined prompt (.agent/prompts/<slug>.md), one finding of an inspect report (<report>#<id>) or free text. Use when the user runs /fix or asks for a small bug fix or correction that needs no plan.
+description: Makes one small correction test-first - reproduces the problem with a failing test, applies the minimal fix, verifies it, then stops with a commit suggestion. Input is a refined prompt (.agent/prompts/<slug>.md), one or several findings of an inspect report (<report>#<id>[,<id>...], small, minor) or free text. Use when the user runs /fix or asks for a small bug fix or correction that needs no plan.
 ---
 
-# Fix: one small correction, one commit
+# Fix: one small correction (or one bundle), one commit
 
-Respond in the user's language. **One fix per invocation, one commit.** You may start without the conversation history; rely on the prompt file, git and the code. Conventions: see the `agent-workspace` skill.
+Respond in the user's language. **One fix or one bundle of report findings per invocation, one commit.** You may start without the conversation history; rely on the prompt file, git and the code. Conventions: see the `agent-workspace` skill.
 
 ## 1. Input
 
 Argument: a path to a prompt file (typically `.agent/prompts/<slug>.md`, see `refine`), `<report>#<id>` or free text.
-- `<report>#<id>` (one finding of an inspect report): follow `FROM-REPORT.md` first, then continue here. You may write the finding's `Status:` in that report; nothing else in it.
+- `<report>#<id>` (findings of an inspect report: one id, a bundle `#ST1,ST3` or `small` / `minor`): follow `FROM-REPORT.md` first, then continue here. You may write the finding's `Status:` in that report; nothing else in it.
 - File: read it. Goal is the problem, Acceptance criteria are the checks, Boundaries are out of scope. A `Target:` other than `fix` → hint, continue only after confirmation.
 - Free text: restate the problem and acceptance criteria in two lines.
 - If `.agent/GLOSSARY.md` exists, read it and use its terms.
@@ -38,7 +38,7 @@ Findings that must survive `/clear` go to `.agent/notes.md` (format in `agent-wo
 Self-check first: compare `git diff` with the acceptance criteria and the boundaries; name anything extra or missing. Pick the review places with the `blast-radius` skill.
 
 Report compactly (about 30 lines):
-- **Fix done:** one line on the problem and the cause
+- **Fix done:** one line on the problem and the cause (bundle: one line per finding id)
 - **Changed:** each file with one line, test first
 - **Review first:** at most 3 places, highest Blast Radius first: `file:line` – criterion. If wrong: <one line>. Nothing matches → "No high-risk places."
 - **Learn:** at most 3 new concepts: `file:line` – one line each; full explanation: `/explain`. Nothing new → omit.
@@ -49,7 +49,7 @@ Report compactly (about 30 lines):
 - **Commit** (Conventional Commits, English):
   ```
   git add -A
-  git commit -m "fix(<scope>): <message>"
+  git commit -m "fix(<scope>): <message>"   # bundle: ids in the body
   ```
 
 **Never run `git commit` or `git push` yourself** unless the user explicitly asks for it in this turn. **Stop.**
