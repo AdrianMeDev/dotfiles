@@ -56,7 +56,7 @@ Fix failures that belong to this step. If it still fails after two attempts: sto
 
 1. **Self-check** before reporting: compare `git diff` with the step's **Done when** and with the step's **Changes** (anything extra or missing?). Pick the Review first places with the `blast-radius` skill.
 2. Mark the step `[~] (on <short hash of current HEAD>)` in the plan file, so the next run can tell whether a commit happened.
-3. Report in the format of `REPORT-FORMAT.md` (next to this file, ~30 lines – this report is all the main session keeps). Step has `Risk: high` → also suggest `/impact HEAD` after the commit.
+3. Report in the format of `REPORT-FORMAT.md` (next to this file, ~30 lines – this report is all the main session keeps).
    Statusline or footer near or over ~150k tokens → tell the user to run `/clear` before the next step.
 4. **Do not run `git commit` or `git push` yourself** unless the user explicitly asks for it in this turn.
 5. **Stop. Do not start the next step.**
@@ -65,7 +65,7 @@ Fix failures that belong to this step. If it still fails after two attempts: sto
 
 When `/next` finds the last step committed:
 - mark it `[x]`, show all commits of the plan: `git log --oneline <base>..HEAD`;
-- suggest `/inspect <base>` (plan's `Base:` hash) in the main session to check standards and spec before the PR;
+- suggest `/inspect <base>` (plan's `Base:` hash) in the main session to check standards and spec before the PR (optionally `/impact <base>` as a review guide);
 - if the plan has a **Milestone** that is `local` (not tracked): set it to `[x]` in the roadmap and add a Changelog line (for `tracked` roadmaps the last commit already did this – check it);
 - offer a short pull-request description (title, summary, testing notes);
 - ask whether to delete the plan file;

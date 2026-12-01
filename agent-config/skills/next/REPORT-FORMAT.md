@@ -15,5 +15,4 @@ Compact, about 30 lines, in the user's language. Terms per `.agent/GLOSSARY.md`.
   git add -A
   git commit -m "<message - adjusted if the implementation differs from the plan>"
   ```
-- **Impact:** only for `Risk: high` – after committing run `/impact HEAD`.
 - **Next:** "After committing, run `/next` for step n+1: `<next commit message>`." Statusline or footer near or over ~150k tokens -> add: run `/clear` first.
