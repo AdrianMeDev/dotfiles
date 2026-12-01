@@ -289,6 +289,13 @@ class AgentsTests(unittest.TestCase):
         self.assertIn('small|minor', prompt)
         self.assertNotIn('One fix only', prompt)
 
+    def test_fix_suggests_fixup_before_push(self):
+        text = (SRC / 'skills/fix/SKILL.md').read_text()
+        self.assertLessEqual(len(text.splitlines()), 80)
+        for phrase in ('git blame', 'git commit --fixup=<hash>', 'git rebase -i --autosquash <base>',
+                       'exactly one', 'not pushed', '@{upstream}'):
+            self.assertIn(phrase, text)
+
     def test_diagnose_skill_rendered_for_both_tools(self):
         self.run_agents()
         text = (SRC / 'skills/diagnose/SKILL.md').read_text()
