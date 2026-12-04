@@ -155,6 +155,15 @@ class VSCodeLayoutTests(unittest.TestCase):
         for name in ('README.md', 'extensions.txt'):
             self.assertIn(rf'^/{name.replace(".", r"\.")}$', ignore)
 
+    def test_extensions_are_sorted_unique_and_valid(self):
+        ids = (REPO / 'vscode-config/extensions.txt').read_text(encoding='utf-8').splitlines()
+        self.assertEqual(ids, sorted(ids))
+        self.assertEqual(len(ids), len(set(ids)))
+        for ext in ids:
+            self.assertRegex(ext, r'^[a-z0-9][a-z0-9-]*\.[a-z0-9][a-z0-9.-]*$')
+        for required in ('vscodevim.vim', 'enkia.tokyo-night'):
+            self.assertIn(required, ids)
+
     def test_only_user_settings_are_linked(self):
         linked = [p.relative_to(REPO / 'vscode-config') for p in (REPO / 'vscode-config').rglob('*')
                   if p.is_file() and p.name not in ('.stow-local-ignore', 'README.md', 'extensions.txt')]

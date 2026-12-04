@@ -6,7 +6,7 @@ update_usage() {
     cat <<'USAGE'
 dot update [--dry-run] [--profile desktop|headless]
   Aktualisiert Systempakete (inkl. AUR auf Arch), mise-Tools, installierte Agenten
-  (Claude Code, pi, Ollama), Flatpaks (nur desktop) und installierte zsh-Plugins.
+  (Claude Code, pi, Ollama), fehlende VS-Code-Extensions, Flatpaks (nur desktop) und installierte zsh-Plugins.
 --dry-run    Zeigt Schritte ohne Schreibzugriffe oder sudo.
 --profile    Wählt desktop oder headless. Standard ist die automatische Erkennung.
 --help       Zeigt diese Hilfe.
@@ -49,6 +49,13 @@ _update_agents() {
         if [[ -n ${WORK_DIR:-} ]]; then rm -rf -- "$WORK_DIR"; WORK_DIR=''; fi
     fi
     return "$rc"
+}
+
+# Only adds missing extensions; VS Code updates the installed ones itself.
+_update_vscode_extensions() {
+    have code || return 0
+    log 'Update: VS Code-Extensions'
+    vscode_sync_extensions
 }
 
 _update_zsh_plugins() {
@@ -99,6 +106,8 @@ dot_update() {
 
     log 'Update: Agenten'
     _update_agents "$pi_before" || return $?
+
+    if [[ $profile == desktop ]]; then _update_vscode_extensions || return $?; fi
 
     if [[ $profile == desktop ]] && have flatpak; then
         log 'Update: Flatpaks (user)'

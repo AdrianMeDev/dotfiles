@@ -63,3 +63,25 @@ else:
     print('Hinweis: Upstream liefert keinen SHA-256-Digest; Download ist HTTPS-gesichert.')
 PY
 }
+
+# vscode_missing_extensions: IDs from vscode-config/extensions.txt that `code` does not list yet (case-insensitive).
+vscode_missing_extensions() {
+    local list=$REPO_DIR/vscode-config/extensions.txt installed='' ext
+    [[ -r $list ]] || die "Extension-Liste fehlt: $list"
+    if have code; then installed=$(code --list-extensions | tr '[:upper:]' '[:lower:]') || return $?; fi
+    while IFS= read -r ext || [[ -n $ext ]]; do
+        [[ -z $ext || $ext == \#* ]] && continue
+        grep -qixF -- "$ext" <<< "$installed" || printf '%s\n' "$ext"
+    done < "$list"
+}
+
+# vscode_sync_extensions: installs missing extensions, never removes any; keeps going after a failure and returns the last error.
+vscode_sync_extensions() {
+    local missing=() ext rc=0 out
+    out=$(vscode_missing_extensions) || return $?
+    [[ -z $out ]] || mapfile -t missing <<< "$out"
+    if ((${#missing[@]} == 0)); then log 'VS Code-Extensions sind vollständig.'; return 0; fi
+    log "VS Code-Extensions: ${#missing[@]} fehlen"
+    for ext in "${missing[@]}"; do run code --install-extension "$ext" || rc=$?; done
+    return "$rc"
+}

@@ -50,6 +50,39 @@ install_zed() {
     upstream_installer zed https://zed.dev/install.sh sh
 }
 
+# Fedora has no VS Code in its repos: Microsoft repo plus signing key (the repo file path is overridable for tests).
+_vscode_repo_file() {
+    printf '%s\n' '[code]' 'name=Visual Studio Code' 'baseurl=https://packages.microsoft.com/yumrepos/vscode' \
+        'enabled=1' 'gpgcheck=1' 'gpgkey=https://packages.microsoft.com/keys/microsoft.asc' |
+        sudo tee "${VSCODE_REPO_FILE:-/etc/yum.repos.d/vscode.repo}" >/dev/null
+}
+
+install_vscode() {
+    if have code; then log 'VS Code ist vorhanden.'; return 0; fi
+    local resolved pkgs=() pkg
+    resolved=$(pkg_names vscode)
+    if [[ -z $resolved ]]; then log "VS Code: kein Paket für ${DISTRO_FAMILY:-?}; übersprungen."; return 0; fi
+    while IFS= read -r pkg; do
+        if [[ $DISTRO_FAMILY == arch ]]; then pkgs+=("aur:$pkg"); else pkgs+=("$pkg"); fi
+    done <<< "$resolved"
+    if [[ $DISTRO_FAMILY == fedora && ! -e ${VSCODE_REPO_FILE:-/etc/yum.repos.d/vscode.repo} ]]; then
+        run sudo rpm --import https://packages.microsoft.com/keys/microsoft.asc || return $?
+        run _vscode_repo_file || return $?
+    fi
+    pkg_install "${pkgs[@]}" || return $?
+    if ((!DRY_RUN)); then have code || die 'VS Code-Paket enthält kein ausführbares code.'; fi
+}
+
+install_vscode_extensions() {
+    if ! have code; then
+        # Dry run: preview the plan only where a package exists.
+        if ((DRY_RUN)) && [[ -n $(pkg_names vscode) ]]; then vscode_sync_extensions; return; fi
+        log 'VS Code fehlt: Extensions werden übersprungen.'
+        return 0
+    fi
+    vscode_sync_extensions
+}
+
 install_claude() {
     if have claude; then log 'Claude Code ist vorhanden.'; return; fi
     upstream_installer claude https://claude.ai/install.sh bash
@@ -92,7 +125,9 @@ install_apps() {
     install_pi
     install_ollama
     install_ollama_models
-    if [[ ${PROFILE:-desktop} == headless ]]; then log 'Profil headless: GUI-Apps (WezTerm, Zed) werden übersprungen.'; return; fi
+    if [[ ${PROFILE:-desktop} == headless ]]; then log 'Profil headless: GUI-Apps (WezTerm, Zed, VS Code) werden übersprungen.'; return; fi
     install_wezterm
     install_zed
+    install_vscode || return $?
+    install_vscode_extensions
 }

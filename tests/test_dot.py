@@ -297,6 +297,43 @@ class DotCliTests(unittest.TestCase):
                      'https://ollama.com/install.sh'):
             self.assertIn(step, result.stdout)
 
+    def setup_vscode_update(self, installed, fail=False):
+        self.setup_update('fedora', tools=('sudo', 'dnf', 'mise'))
+        code = self.base / 'fakebin/code'
+        code.write_text(f'#!/bin/sh\nif [ "$1" = --list-extensions ]; then printf \'%s\\n\' {installed}; exit 0; fi\n'
+                        f'echo "code $*" >> "{self.log}"\n' + ('exit 4\n' if fail else ''))
+        code.chmod(0o755)
+
+    def test_update_adds_missing_vscode_extensions_only(self):
+        self.setup_vscode_update('Vscodevim.Vim enkia.tokyo-night')
+        result = self.run_dot('update', '--profile', 'desktop')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        installs = [c for c in self.calls() if c.startswith('code ')]
+        self.assertIn('code --install-extension anthropic.claude-code', installs)
+        self.assertNotIn('code --install-extension vscodevim.vim', installs)
+        self.assertNotIn('code --install-extension enkia.tokyo-night', installs)
+        self.assertFalse([c for c in self.calls() if 'uninstall' in c])
+
+    def test_update_skips_vscode_extensions_on_headless_and_without_code(self):
+        self.setup_vscode_update('')
+        self.assertEqual(self.run_dot('update', '--profile', 'headless').returncode, 0)
+        self.assertFalse([c for c in self.calls() if c.startswith('code ')])
+        (self.base / 'fakebin/code').unlink()
+        result = self.run_dot('update', '--profile', 'desktop')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertNotIn('VS Code-Extensions', result.stdout)
+
+    def test_update_vscode_extension_failure_propagates(self):
+        self.setup_vscode_update('', fail=True)
+        self.assertNotEqual(self.run_dot('update', '--profile', 'desktop').returncode, 0)
+
+    def test_update_vscode_dry_run_installs_nothing(self):
+        self.setup_vscode_update('')
+        result = self.run_dot('update', '--dry-run', '--profile', 'desktop')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertFalse([c for c in self.calls() if c.startswith('code ')])
+        self.assertIn('code --install-extension vscodevim.vim', result.stdout)
+
     def test_update_agent_failure_propagates(self):
         self.setup_agent_update(fail='claude')
         result = self.run_dot('update', '--profile', 'headless')
