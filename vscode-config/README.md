@@ -41,6 +41,50 @@ Systemen identisch.
   gesichert weg; gewünschte Änderungen vorher ins Repo übernehmen.
 - Git-Blame inline kommt von VS Code selbst (`git.blame.editorDecoration.enabled`), kein GitLens.
 
+## Tastenbelegung: Aufbau
+
+Ergebnis des M20-Spikes. Referenz ist `zed-config/.config/zed/keymap.json`; jede Zed-Taste wird entweder auf einen
+VS-Code-Befehl gelegt, ist schon gleich belegt (`BUILTIN`) oder ist eine Paritätslücke mit Grund. Kein VS Code lokal:
+Befehls-IDs und `when`-Klauseln stammen aus der Doku und sind bis zur manuellen Abnahme unbestätigt.
+
+| Zed-Kontext | Ziel in VS Code | `when` |
+|---|---|---|
+| `Workspace` (`ctrl-p`, `ctrl-shift-p/e/g`, `` ctrl-` ``, F5/F6/F10/F11 …) | `BUILTIN`; nur `f4` → `keybindings.json` (Debug starten) | – |
+| `Pane` (`ctrl-1..9`) | `keybindings.json`, `workbench.action.openEditorAtIndexN`, `ctrl-9` → `lastEditorInGroup` | – |
+| Leader `VimControl && !menu` (`<space> …`) | `settings.json`: `vim.leader = <space>`, `vim.normalModeKeyBindingsNonRecursive` + `vim.visualModeKeyBindingsNonRecursive`; Tasks über `workbench.action.tasks.runTask` mit Label als `args` | Vim-intern |
+| Leader `EmptyPane`, `ProjectPanel`, `OutlinePanel`, `SharedScreen` | Paritätslücke (siehe Mehrfach-Akkorde) | – |
+| `VimControl && !menu` (`ctrl-hjkl`, `f9`, `g w`) | `keybindings.json`, `workbench.action.navigateLeft/Right/Up/Down`; `f9` = `BUILTIN`; `g w` (Helix-Sprung) offen, vorerst Paritätslücke | `editorTextFocus && vim.active && vim.mode != 'Insert'` |
+| `vim_mode == normal` (`shift-h/l`, `-`) | `settings.json`, `vim.normalModeKeyBindingsNonRecursive` | Vim-intern |
+| `vim_mode == visual` (`shift-j/k`, `shift-s`) | `settings.json`, `vim.visualModeKeyBindingsNonRecursive`; `shift-s` = `BUILTIN` (`vim.surround`) | Vim-intern |
+| `vim_mode == insert` (`j k`) | `settings.json`, `vim.insertModeKeyBindings` → `<Esc>` | Vim-intern |
+| `Terminal` (`ctrl-alt-hjkl`, `ctrl-shift-hjkl`, `alt-z`) | `keybindings.json`, `navigate*` bzw. `workbench.action.toggleMaximizedPanel`; die Befehle zusätzlich in `terminal.integrated.commandsToSkipShell` | `terminalFocus` |
+| `ProjectPanel \|\| OutlinePanel \|\| GitPanel` (`ctrl-hjkl`) | `keybindings.json`, `navigate*` | `sideBarFocus && !inputFocus` |
+| `ProjectPanel && not_editing` (`a`, `r`, `d`, `x`, `y`, `p`, `/`, `q` …) | `keybindings.json`, `explorer.*`/`filesExplorer.*`/`renameFile`/`deleteFile` | `filesExplorerFocus && !inputFocus` |
+| `edit_prediction`, `alt-\`, `ctrl-shift-a`, Leader `a a/n/p/m/i/s/t` | Paritätslücke (Entscheidung #23) | – |
+
+**Überschriebene VS-Code-Defaults (Linux):**
+
+- `ctrl+h` (Ersetzen), `ctrl+l` (Zeile markieren) und das Akkord-Präfix `ctrl+k` – nur im Editor im Vim-Normal-/Visual-Modus
+  und in der Seitenleiste. Dort sind `ctrl+k …`-Akkorde (z. B. `ctrl+k ctrl+s`) nicht mehr erreichbar; im Insert-Modus,
+  im Terminal und über die Befehlspalette bleiben sie.
+- `ctrl+1..3` (Editorgruppe fokussieren) → Tab per Nummer, wie in Zed.
+- `f4` (nächstes Suchergebnis) → Debug starten.
+- `alt+z` (Zeilenumbruch) – nur bei Terminal-Fokus.
+- Terminal: `ctrl+shift+h/j/k/l` (Ersetzen in Dateien, Suchdetails, Zeile löschen, alle Vorkommen) – nur bei Terminal-Fokus.
+- Explorer: Einzelbuchstaben ersetzen dort die Tippen-zum-Springen-Suche.
+- VSCodeVim: `-` (Zeile hoch), visuelles `J` (Zeilen verbinden) und `K` – wie in Zed.
+
+User-`keybindings.json` hat Vorrang vor den Extension-Bindings von VSCodeVim; `vim.handleKeys` bleibt daher unverändert.
+
+**Mehrfach-Akkorde:** Die VS-Code-Doku beschreibt nur Akkorde aus zwei Tastendrücken
+([Keyboard shortcuts](https://code.visualstudio.com/docs/configure/keybindings)). `space f f` in `keybindings.json`
+ist damit nicht belegt; Leader außerhalb des Editors (Explorer, leere Pane) bleibt Paritätslücke, bis ein manueller
+Test mit „Developer: Toggle Keyboard Shortcuts Troubleshooting“ das Gegenteil zeigt.
+
+**Claude Code (`<space> a c`):** `claude-vscode.sidebar.open` – einzige dokumentierte Befehls-ID zum Öffnen
+([Claude Code in VS Code](https://code.claude.com/docs/en/vs-code), Abschnitt „VS Code commands and shortcuts“).
+„Open in New Tab“ steht dort nur als Label (`ctrl+shift+esc`), ohne ID.
+
 ## Paritätslücken gegenüber Zed
 
 Die vollständige Liste mit Begründung steht in `tests/test_vscode.py` (`GAPS`). Wichtigste Punkte:

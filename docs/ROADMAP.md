@@ -235,7 +235,7 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
 - **Depends on:** M3, M5
 - **Size:** M, ~5 commits
 
-### M20 [ ] Keybinding-Parität Zed ↔ VS Code
+### M20 [~] Keybinding-Parität Zed ↔ VS Code
 - **Goal:** Jede Zed-Taste (Leader, `ctrl-hjkl`, Projekt-Panel, Debug, Tabs, `jk`) löst in VS Code dieselbe Aktion aus oder ist dokumentierte Paritätslücke.
 - **Includes:** Spike `when`-Klauseln/Akkord-Konflikte, Leader-Tasten in VSCodeVim-Settings, `keybindings.json` (global, Panels, Terminal, Debug, Tabs), globale Tasks (Claude Code, pi, lazygit …) in User-`tasks.json`, Paritätstest Zed-Aktion → VS-Code-Befehl mit Ausnahmeliste, Kollisionsprüfung gegen `manifests/keybindings.tsv`, README `vscode-config/` + CHEATSHEET-Spalte
 - **Done when:** Paritätstest grün und schlägt bei einer neuen Zed-Taste ohne Gegenstück fehl; manuell: `<space> f f`, `<space> g g`, `<space> a c`, `ctrl-h/l`, `jk` verhalten sich in beiden Editoren gleich
