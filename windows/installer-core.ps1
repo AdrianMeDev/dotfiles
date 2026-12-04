@@ -451,6 +451,8 @@ function Get-ConfigEntries {
     foreach ($name in 'keymap.json', 'tasks.json', 'debug.json') {
         New-CopyEntry (Join-Path $zed $name) (Join-Path $zedSource $name)
     }
+    # VS Code settings need no text replacement: the shell is selected by the platform-specific profile keys.
+    New-CopyEntry (Join-Path $env:APPDATA 'Code/User/settings.json') (Join-Path $repo 'vscode-config/.config/Code/User/settings.json')
     foreach ($name in 'config.yaml', 'start-zebar.ps1', 'start-glazewm.ps1') {
         New-CopyEntry (Join-Path $glaze $name) (Join-Path $SourceRoot "glazewm/$name")
     }
@@ -580,6 +582,44 @@ function Install-VialRelease {
     Write-Host "Vial: $($release.Tag) in $dir"
 }
 
+# VS Code CLI (code.cmd): PATH first, then the per-user install location; $null when VS Code is not installed.
+function Get-VSCodeCli {
+    $command = Get-Command 'code.cmd' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($command) { return $command.Source }
+    $fallback = Join-Path $env:LOCALAPPDATA 'Programs/Microsoft VS Code/bin/code.cmd'
+    if (Test-Path -LiteralPath $fallback -PathType Leaf) { return $fallback }
+    return $null
+}
+# IDs from vscode-config/extensions.txt that the installed VS Code lacks (case-insensitive); all of them without VS Code.
+function Get-VSCodeMissingExtensions {
+    param([string]$Root, [string]$Cli)
+    $list = Join-Path $Root 'vscode-config/extensions.txt'
+    if (-not (Test-Path -LiteralPath $list -PathType Leaf)) { throw "Extension-Liste fehlt: $list" }
+    $wanted = @(Get-Content -LiteralPath $list | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not $_.StartsWith('#') })
+    $installed = @()
+    if ($Cli) {
+        $result = Invoke-NativeResult $Cli @('--list-extensions')
+        if ($result.Code -ne 0) { throw "code --list-extensions (Exit $($result.Code)): $($result.Output -join "`n")" }
+        $installed = @($result.Output | ForEach-Object { "$_".Trim().ToLowerInvariant() } | Where-Object { $_ })
+    }
+    return @($wanted | Where-Object { $_.ToLowerInvariant() -notin $installed })
+}
+# Installs missing extensions only, never removes any; continues after a failure and reports it at the end.
+function Install-VSCodeExtensions {
+    param([string]$Root)
+    $cli = Get-VSCodeCli
+    if (-not $cli) { Write-Host 'Skip: VS Code-Extensions (code.cmd nicht gefunden; nach Ab-/Anmelden erneut ausfuehren)'; return }
+    $missing = @(Get-VSCodeMissingExtensions $Root $cli)
+    if ($missing.Count -eq 0) { Write-Host 'VS Code-Extensions sind vollstaendig.'; return }
+    Write-Host "VS Code-Extensions: $($missing.Count) fehlen"
+    $failed = @()
+    foreach ($id in $missing) {
+        $result = Invoke-NativeResult $cli @('--install-extension', $id)
+        if ($result.Code -ne 0) { $failed += "$id (Exit $($result.Code))" }
+    }
+    if ($failed.Count) { throw "VS Code-Extensions fehlgeschlagen: $($failed -join ', ')" }
+}
+
 function Install-WindowsDesktop {
     param([string]$SourceRoot, [switch]$DryRun, [switch]$Backup, [string]$Distro, [switch]$NoAutostart, [string[]]$Extra = @(), [switch]$NoWsl, [string]$WslUser)
     $packages = Get-WingetPackages (Split-Path -Parent $SourceRoot) $Extra
@@ -606,6 +646,8 @@ function Install-WindowsDesktop {
         }
         foreach ($entry in $darkPlan) { Write-Host "$($entry.Action): HKCU\$(Get-DarkModeSubKey)\$($entry.Name) = $($entry.Value) (Dark Mode)" }
         foreach ($package in $packages) { Write-Host "Winget (falls fehlend): $package" }
+        $missingExtensions = @(Get-VSCodeMissingExtensions (Split-Path -Parent $SourceRoot) (Get-VSCodeCli))
+        Write-Host "VS Code-Extensions (falls fehlend): $($missingExtensions -join ', ')"
         Write-Host 'Fonts: Ioskeley Mono und Ioskeley Mono Term Nerd Font v2.1.0 (Download und Inhalts-/Registry-Konfliktpruefung erst ohne -DryRun).'
         return
     }
@@ -650,6 +692,7 @@ function Install-WindowsDesktop {
         Write-DarkModePlan $darkPlan (Get-DarkModeSubKey) (Join-Path $env:LOCALAPPDATA 'dotfiles/backup')
         Write-FilePlan $plan
         Write-FilePlan $fontPlan
+        Install-VSCodeExtensions (Split-Path -Parent $SourceRoot)
         Install-VialRelease $temp -Backup:$Backup
         if (-not $NoWsl) {
             $distroName = if ($installWsl) { Install-WslArch $wslName } else { $selected }
@@ -721,6 +764,7 @@ function Update-WindowsDesktop {
     $flowPath = Join-Path $env:APPDATA 'FlowLauncher/Settings/Settings.json'
     Assert-FlowConfigWritable @($plan | Where-Object Path -eq $flowPath)
     Write-FilePlan $plan
+    Install-VSCodeExtensions (Split-Path -Parent $SourceRoot)
     if ($NoWsl) { Write-Host 'WSL2: uebersprungen (-NoWsl).' }
     elseif (-not $selected) { Write-Host 'WSL2: keine Arch-Distribution, uebersprungen.' }
     else {
@@ -745,6 +789,17 @@ function Get-DoctorReport {
         $version = Invoke-Native 'claude' @('--version')
         [pscustomobject]@{ Problem = $false; Message = "Claude: $version" }
     } catch { [pscustomobject]@{ Problem = $true; Message = "Claude: $_" } }
+
+    try {
+        $cli = Get-VSCodeCli
+        if (-not $cli) {
+            [pscustomobject]@{ Problem = $false; Message = 'VS Code: code.cmd nicht gefunden, Extensions nicht geprueft' }
+        } else {
+            $missing = @(Get-VSCodeMissingExtensions $repo $cli)
+            if ($missing.Count) { [pscustomobject]@{ Problem = $true; Message = "VS Code: Extensions fehlen: $($missing -join ', ')" } }
+            else { [pscustomobject]@{ Problem = $false; Message = 'VS Code: Extensions vollstaendig' } }
+        }
+    } catch { [pscustomobject]@{ Problem = $true; Message = "VS Code: $_" } }
 
     try {
         $vial = Get-VialState

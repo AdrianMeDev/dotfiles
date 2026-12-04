@@ -45,6 +45,9 @@ Describe 'Windows installer' {
         function Read-FontRegistryValue { param($SubKey, $Name) return $script:darkValue }
         function Write-DarkModePlan { param($Plan, $SubKey, $BackupDirectory) $script:darkWrites++ }
         $script:noWsl = $false
+        # Never find or run a real VS Code; Contexts that test extensions set $script:vscodeCli.
+        $script:vscodeCli = $null
+        function Get-VSCodeCli { return $script:vscodeCli }
         function Get-Command { param($Name, $ErrorAction) if ($Name -ne 'wsl.exe' -or -not $script:noWsl) { return $Name } }
     }
     AfterAll {
@@ -268,10 +271,11 @@ Describe 'Windows installer' {
 
     Context 'winget packages' {
         BeforeAll { Use-TestProfile; $script:repo = Split-Path -Parent $script:source }
-        It 'returns the ten base packages' {
+        It 'returns the eleven base packages' {
             $ids = @(Get-WingetPackages $script:repo)
-            $ids.Count | Should -Be 10
+            $ids.Count | Should -Be 11
             $ids | Should -Contain 'Git.Git'
+            $ids | Should -Contain 'Microsoft.VisualStudioCode'
             $ids | Should -Not -Contain 'Microsoft.VisualStudio.2022.Community'
         }
         It 'adds Visual Studio with -Extra vs' {
@@ -507,7 +511,7 @@ Describe 'Windows installer' {
             $installedFonts = @(Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Microsoft/Windows/Fonts') -Filter '*.ttf')
             $installedFonts.Count | Should -Be 40 -Because 'both Ioskeley families must install all 20 styles'
             @($script:listedPackages | Where-Object { $_ -eq 'Flow-Launcher.Flow-Launcher' }).Count | Should -Be 2
-            $script:packageCalls | Should -Be 20 -Because 'full installation did not process packages'
+            $script:packageCalls | Should -Be 22 -Because 'full installation did not process packages'
             Get-Content -LiteralPath (Join-Path $env:LOCALAPPDATA 'Vial/.version') -Raw | Should -Be 'v0.7.5'
             $script:shortcuts.Count | Should -Be 1 -Because 'the second run skips the installed release'
         }
@@ -516,6 +520,75 @@ Describe 'Windows installer' {
             $before = $script:packageCalls
             Throws { Install-WindowsDesktop $script:source -NoWsl } 'Dateikonflikt'
             $script:packageCalls | Should -Be $before
+        }
+    }
+
+    Context 'vscode' {
+        BeforeAll {
+            Use-TestProfile
+            $script:repo = Split-Path -Parent $script:source
+            $script:wanted = @(Get-Content (Join-Path $script:repo 'vscode-config/extensions.txt') | Where-Object { $_.Trim() -and -not $_.StartsWith('#') })
+            function Invoke-NativeResult {
+                param($Program, $Arguments)
+                $Program | Should -Be 'code.cmd'
+                if ($Arguments[0] -eq '--list-extensions') {
+                    return [pscustomobject]@{ Code = $script:listCode; Output = @($script:installedExtensions) }
+                }
+                $Arguments[0] | Should -Be '--install-extension'
+                $script:extensionInstalls += $Arguments[1]
+                $code = if ($Arguments[1] -eq $script:failingExtension) { 1 } else { 0 }
+                return [pscustomobject]@{ Code = $code; Output = @() }
+            }
+        }
+        BeforeEach {
+            $script:vscodeCli = 'code.cmd'
+            $script:listCode = 0
+            $script:installedExtensions = @()
+            $script:extensionInstalls = @()
+            $script:failingExtension = $null
+        }
+        AfterAll { $script:vscodeCli = $null }
+        It 'stages the repo settings.json unchanged' {
+            $path = Join-Path $env:APPDATA 'Code/User/settings.json'
+            $entry = @(Get-ConfigEntries $script:source 'archlinux' | Where-Object Path -eq $path)
+            $entry.Count | Should -Be 1
+            $expected = [IO.File]::ReadAllBytes((Join-Path $script:repo 'vscode-config/.config/Code/User/settings.json'))
+            [Convert]::ToBase64String($entry[0].Bytes) | Should -Be ([Convert]::ToBase64String($expected))
+        }
+        It 'plans every extension without VS Code' {
+            @(Get-VSCodeMissingExtensions $script:repo $null) | Should -Be $script:wanted
+        }
+        It 'plans only missing extensions, ignoring case' {
+            $script:installedExtensions = @($script:wanted[0].ToUpperInvariant(), 'some.other-extension')
+            @(Get-VSCodeMissingExtensions $script:repo 'code.cmd') | Should -Be @($script:wanted | Select-Object -Skip 1)
+        }
+        It 'installs only missing extensions and is idempotent' {
+            $script:installedExtensions = @($script:wanted | Select-Object -Skip 2)
+            Install-VSCodeExtensions $script:repo 6>$null
+            $script:extensionInstalls | Should -Be @($script:wanted | Select-Object -First 2)
+            $script:installedExtensions = $script:wanted
+            $script:extensionInstalls = @()
+            Install-VSCodeExtensions $script:repo 6>$null
+            $script:extensionInstalls.Count | Should -Be 0
+        }
+        It 'continues after a failing extension and reports it' {
+            $script:failingExtension = $script:wanted[0]
+            Throws { Install-VSCodeExtensions $script:repo 6>$null } ([regex]::Escape($script:wanted[0]))
+            $script:extensionInstalls | Should -Be $script:wanted
+        }
+        It 'fails when the extension list cannot be read' {
+            $script:listCode = 1
+            Throws { Install-VSCodeExtensions $script:repo 6>$null } 'list-extensions'
+        }
+        It 'skips with a hint when code.cmd is missing' {
+            $script:vscodeCli = $null
+            (Install-VSCodeExtensions $script:repo 6>&1 | Out-String) | Should -Match 'code\.cmd nicht gefunden'
+            $script:extensionInstalls.Count | Should -Be 0
+        }
+        It 'dry run lists the extensions without installing' {
+            $out = Install-WindowsDesktop $script:source -DryRun -NoWsl 6>&1 | Out-String
+            foreach ($id in $script:wanted) { $out | Should -Match ([regex]::Escape($id)) }
+            $script:extensionInstalls.Count | Should -Be 0
         }
     }
 
