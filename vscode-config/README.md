@@ -77,7 +77,8 @@ Ergebnis des M20-Spikes. Kein VS Code lokal: Befehls-IDs und `when`-Klauseln sta
 | `Pane` (`ctrl-1..9`) | `keybindings.json`, `workbench.action.openEditorAtIndexN`, `ctrl-9` → `lastEditorInGroup` | – |
 | Leader `VimControl && !menu` (`<space> …`) | `settings.json`: `vim.leader = <space>`, `vim.normalModeKeyBindingsNonRecursive` + `vim.visualModeKeyBindingsNonRecursive`; Tasks über `workbench.action.tasks.runTask` mit Label als `args` | Vim-intern |
 | Leader `EmptyPane`, `ProjectPanel`, `OutlinePanel`, `SharedScreen` | Paritätslücke (siehe Mehrfach-Akkorde) | – |
-| `VimControl && !menu` (`ctrl-hjkl`, `f9`, `g w`) | `keybindings.json`, `workbench.action.navigateLeft/Right/Up/Down`; `f9` = `BUILTIN`; `g w` (Helix-Sprung) Paritätslücke | `editorTextFocus && vim.active && vim.mode != 'Insert'` |
+| `VimControl && !menu` (`ctrl-hjkl`, `f9`) | `keybindings.json`, `workbench.action.navigateLeft/Right/Up/Down`; `f9` = `BUILTIN` | `editorTextFocus && vim.active && vim.mode != 'Insert'` |
+| `VimControl && !menu`, Akkorde (`g w`) | `settings.json`, `vim.normalModeKeyBindingsNonRecursive` + `vim.visualModeKeyBindingsNonRecursive`; `g w` → `jumpy2.toggle` (Extension jumpy2, ersetzt den Helix-Sprung) | Vim-intern |
 | `vim_mode == normal` (`shift-h/l`, `-`) | `settings.json`, `vim.normalModeKeyBindingsNonRecursive` | Vim-intern |
 | `vim_mode == visual` (`shift-j/k`, `shift-s`) | `settings.json`, `vim.visualModeKeyBindingsNonRecursive`; `shift-s` = `BUILTIN` (`vim.surround`) | Vim-intern |
 | `vim_mode == insert` (`j k`) | `settings.json`, `vim.insertModeKeyBindings` → `<Esc>` | Vim-intern |
@@ -138,7 +139,6 @@ Begründung stehen in den Tests: Settings in `tests/test_vscode.py` (`GAPS`), Ta
 | `Space g s` | Stage umschalten | nur getrennt Stage/Unstage, kein Umschalten |
 | `Space g h` | Hunks im Editor zeigen | Hunks nur als Peek über nächste/vorige Änderung |
 | `Space d r` | Debug neu ausführen | kein eigener Befehl; Start nutzt die zuletzt gewählte Konfiguration |
-| `g w` | zu sichtbarem Wort springen | kein eingebauter Sprung; EasyMotion bedient sich anders |
 | `Shift-D` (Explorer) | Datei duplizieren | der Explorer hat keinen Befehl dafür |
 | Leader im Explorer, in leerer Pane, Outline | alle `Space …`-Tasten | VS-Code-Akkorde haben höchstens zwei Tastendrücke |
 
@@ -160,3 +160,4 @@ Manuelle Abnahme in VS Code steht aus (kein VS Code lokal, Details in `.agent/no
 - User-Tasks laufen in Remote-WSL-Fenstern auf der WSL-Seite; `type: shell` findet `claude.cmd` unter Windows.
 - Ob Extensions bei Remote-WSL automatisch auf die WSL-Seite kommen.
 - `Space p r`, Projekt wählen, Enter: öffnet im aktuellen Fenster (kein neues Fenster).
+- `g w` (Normal und Visual) zeigt jumpy2-Labels, Label tippen springt zum Wort; `jumpy2.toggle` ungeprüft.

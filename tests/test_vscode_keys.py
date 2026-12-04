@@ -23,7 +23,12 @@ VIM_CONTEXTS = {
     'Editor && vim_mode == visual && !menu': ('visual',),
     'Editor && vim_mode == insert && !menu': ('insert',),
 }
-# Zed context -> `when` clause of its keys in keybindings.json (None = global). Single key presses only.
+# Zed context -> VSCodeVim modes for its multi-key chords (`g w`); keybindings.json cannot hold them.
+VIM_CHORD_CONTEXTS = {
+    'VimControl && !menu': ('normal', 'visual'),
+}
+# Zed context -> `when` clause of its keys in keybindings.json (None = global). Single key presses only;
+# chords of a context in VIM_CHORD_CONTEXTS go to VSCodeVim instead.
 VIM_NORMAL_VISUAL = "editorTextFocus && vim.active && vim.mode != 'Insert'"
 KEY_CONTEXTS = {
     'Workspace': None,
@@ -132,6 +137,8 @@ ACTIONS = {
     'agent::NewExternalAgentThread {"agent":{"custom":{"name":"claude-acp"}}}': ('claude-vscode.sidebar.open',),
     # m – markdown
     'markdown::OpenPreviewToTheSide': ('markdown.showPreviewToSide',),
+    # Jump to a visible word (jumpy2 extension)
+    'vim::HelixJumpToWord': ('jumpy2.toggle',),
     # Vim normal / visual / insert
     'pane::ActivatePreviousItem': ('workbench.action.previousEditorInGroup',),
     'pane::ActivateNextItem': ('workbench.action.nextEditorInGroup',),
@@ -184,7 +191,6 @@ GAPS = {
     'editor::AcceptEditPrediction': ZED_ONLY_AI,
     'editor::AcceptNextWordEditPrediction': ZED_ONLY_AI,
     'editor::AcceptNextLineEditPrediction': ZED_ONLY_AI,
-    'vim::HelixJumpToWord': 'No built-in jump-to-word; EasyMotion works differently (no substitute action).',
     'project_panel::Duplicate': 'The VS Code explorer has no duplicate command.',
 }
 
@@ -244,6 +250,18 @@ def zed_vim_bindings(keymap):
     return zed_bindings(keymap, VIM_CONTEXTS)
 
 
+def vim_chord(context, chord):
+    """Return True when a multi-key chord of a VimControl context belongs to VSCodeVim, not keybindings.json."""
+    return context in VIM_CHORD_CONTEXTS and ' ' in chord
+
+
+def vim_modes(context, chord):
+    """Return the VSCodeVim modes that carry a Zed binding (empty = not a VSCodeVim key)."""
+    if context in VIM_CONTEXTS:
+        return VIM_CONTEXTS[context]
+    return VIM_CHORD_CONTEXTS[context] if vim_chord(context, chord) else ()
+
+
 def unmapped(keymap):
     """Return Zed bindings of all known contexts that are neither mapped, BUILTIN nor a gap."""
     missing = []
@@ -268,6 +286,8 @@ def expected_keybindings(keymap):
     """Return sorted (key, when, target) that keybindings.json must define."""
     found = []
     for context, chord, action in zed_bindings(keymap, KEY_CONTEXTS):
+        if vim_chord(context, chord):
+            continue
         target = None if (context, chord) in BUILTIN_KEYS else expected(action, context)
         if target not in (None, BUILTIN):
             found.append((vscode_key(chord), KEY_CONTEXTS[context] or '', target))
@@ -283,9 +303,9 @@ def vscode_keybindings(bindings):
 def expected_vim_bindings(keymap, mode):
     """Return {before: target} that VSCodeVim must define for one mode."""
     found = {}
-    for context, chord, action in zed_vim_bindings(keymap):
+    for context, chord, action in zed_bindings(keymap, {**VIM_CONTEXTS, **VIM_CHORD_CONTEXTS}):
         target = expected(action)
-        if mode in VIM_CONTEXTS[context] and target not in (None, BUILTIN):
+        if mode in vim_modes(context, chord) and target not in (None, BUILTIN):
             found[vim_keys(chord)] = target
     return found
 
@@ -373,6 +393,7 @@ class VSCodeKeyParityTests(unittest.TestCase):
         contexts = {entry.get('context') for entry in self.keymap}
         self.assertEqual(set(VIM_CONTEXTS) - contexts, set(), 'Zed context renamed? update VIM_CONTEXTS')
         self.assertEqual(set(KEY_CONTEXTS) - contexts, set(), 'Zed context renamed? update KEY_CONTEXTS')
+        self.assertEqual(set(VIM_CHORD_CONTEXTS) - set(KEY_CONTEXTS), set())
 
     def test_every_zed_context_is_covered(self):
         contexts = {entry.get('context') for entry in self.keymap}
@@ -397,6 +418,13 @@ class VSCodeKeyParityTests(unittest.TestCase):
         self.assertEqual(set(GAPS) - used, set(), 'gap without Zed binding')
         self.assertEqual(set(ACTIONS) - used, set(), 'mapping without Zed binding')
         self.assertEqual(set(ACTIONS) & set(GAPS), set(), 'action is both mapped and a gap')
+
+    def test_vim_control_chords_go_to_vscodevim_not_keybindings(self):
+        keymap = [{'context': 'VimControl && !menu', 'bindings': {'g w': 'vim::HelixJumpToWord'}}]
+        for mode in ('normal', 'visual'):
+            self.assertEqual(expected_vim_bindings(keymap, mode), {('g', 'w'): ('jumpy2.toggle',)})
+        self.assertEqual(expected_vim_bindings(keymap, 'insert'), {})
+        self.assertEqual(expected_keybindings(keymap), [])
 
     def test_leader_is_space(self):
         self.assertEqual(self.settings['vim.leader'], '<space>')
@@ -436,6 +464,11 @@ class VSCodeKeyParityTests(unittest.TestCase):
                  and action[1].get('create_new_window') is False]
         self.assertTrue(reuse, 'Zed opens recent projects in a new window? update this test')
         self.assertEqual(self.settings.get('window.openFoldersInNewWindow'), 'off')
+
+    def test_jumpy2_extras_are_off_like_zed_plain_labels(self):
+        for key in ('jumpy2.achievements.active', 'jumpy2.jumperEmojis.active', 'jumpy2.checkered.active'):
+            with self.subTest(key=key):
+                self.assertIs(self.settings.get(key), False)
 
     def test_surround_stays_enabled_for_builtin_visual_s(self):
         self.assertIsNot(self.settings.get('vim.surround', True), False)

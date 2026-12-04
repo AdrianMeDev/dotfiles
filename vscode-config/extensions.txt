@@ -2,6 +2,7 @@ angular.ng-template
 anthropic.claude-code
 batisteo.vscode-django
 charliermarsh.ruff
+davidlgoldberg.jumpy2
 dbaeumer.vscode-eslint
 detachhead.basedpyright
 enkia.tokyo-night

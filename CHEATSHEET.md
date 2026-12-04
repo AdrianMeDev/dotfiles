@@ -110,7 +110,7 @@ Editor (Normal/Visual), nicht im Explorer oder in einer leeren Pane.
 | `Space g p/P/f`       | Push / Pull / Fetch                                 | ja                    |
 | `Space g s/h/r/o`     | Stage umschalten / Hunks / Restore / Branch         | nur `g r/o`           |
 | `Space g l`           | lazygit (Task)                                      | ja                    |
-| `g w`                 | Zu sichtbarem Wort springen                         | Lücke                 |
+| `g w`                 | Zu sichtbarem Wort springen                         | ja (jumpy2)           |
 
 ### Tasks, Terminal, Debug und Markdown
 
