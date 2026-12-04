@@ -208,11 +208,11 @@ _doc_vscode() {
         link=$HOME/.config/Code/User/$name
         want=$REPO_DIR/vscode-config/.config/Code/User/$name
         if [[ ! -e $link && ! -L $link ]]; then
-            _doc_err "VS Code-Settings: Link fehlt: $link (dot install --only dotfiles)."
+            _doc_err "VS Code-Link: Link fehlt: $link (dot install --only dotfiles)."
         elif [[ -L $link && $(readlink -f -- "$link") == "$(readlink -f -- "$want")" ]]; then
-            _doc_ok "VS Code-Settings: $link zeigt ins Repo."
+            _doc_ok "VS Code-Link: $link zeigt ins Repo."
         else
-            _doc_err "VS Code-Settings: $link zeigt nicht ins Repo (dot install --only dotfiles --backup)."
+            _doc_err "VS Code-Link: $link zeigt nicht ins Repo (dot install --only dotfiles --backup)."
         fi
     done
     if ! have code; then

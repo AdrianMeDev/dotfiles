@@ -6,10 +6,9 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_keybindings import REPO, ZED_KEYMAP, jsonc, normalize_zed_combo  # noqa: E402
+from test_keybindings import REPO, VSCODE_KEYBINDINGS, ZED_KEYMAP, jsonc, normalize_zed_combo  # noqa: E402
 
 VSCODE_SETTINGS = REPO / 'vscode-config/.config/Code/User/settings.json'
-VSCODE_KEYBINDINGS = REPO / 'vscode-config/.config/Code/User/keybindings.json'
 VSCODE_TASKS = REPO / 'vscode-config/.config/Code/User/tasks.json'
 ZED_TASKS = REPO / 'zed-config/.config/zed/tasks.json'
 ZED_PROJECT_TASKS = sorted((REPO / 'zed-config/projects').glob('*/.zed/tasks.json'))

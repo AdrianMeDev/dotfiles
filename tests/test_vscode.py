@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tests for vscode-config: settings parity with the Zed reference and the stow layout."""
 from pathlib import Path
+import re
 import sys
 import unittest
 
@@ -101,7 +102,7 @@ class VSCodeSettingsTests(unittest.TestCase):
         self.assertIs(v['vim.smartcase'], zed['use_smartcase_find'])
         self.assertIs(v['vim.highlightedyank.enable'], zed['highlight_on_yank_duration'] > 0)
         self.assertEqual(v['vim.highlightedyank.duration'], zed['highlight_on_yank_duration'])
-        self.assertEqual(v['vim.leader'], '<space>', 'key parity: tests/test_vscode_keys.py')
+        self.assertIn('vim.leader', v, 'value: tests/test_vscode_keys.py')
 
     def test_excludes_match_zed_scan_exclusions(self):
         expected = {glob: True for glob in ZED['file_scan_exclusions']}
@@ -169,6 +170,20 @@ class VSCodeLayoutTests(unittest.TestCase):
                         if p.is_file() and p.name not in ('.stow-local-ignore', 'README.md', 'extensions.txt'))
         self.assertEqual(linked, [Path('.config/Code/User/keybindings.json'), Path('.config/Code/User/settings.json'),
                                   Path('.config/Code/User/tasks.json')])
+
+    def test_user_file_lists_match_repo(self):
+        # doctor, container check, Windows installer and tests each list the linked files; catch drift.
+        expected = {p.name for p in (REPO / 'vscode-config/.config/Code/User').iterdir() if p.is_file()}
+        sources = ('scripts/doctor.sh', 'scripts/container-entry.sh', 'windows/installer-core.ps1',
+                   'windows/tests/dot.Tests.ps1', 'windows/tests/installer.Tests.ps1', 'tests/test_dot.py')
+        for source in sources:
+            lists = [set(re.findall(r'[\w.]+\.json', line))
+                     for line in (REPO / source).read_text(encoding='utf-8').splitlines()
+                     if 'settings.json' in line and 'keybindings.json' in line]
+            with self.subTest(source=source):
+                self.assertTrue(lists, 'no VS Code file list found')
+                for found in lists:
+                    self.assertEqual(found, expected)
 
 
 if __name__ == '__main__':

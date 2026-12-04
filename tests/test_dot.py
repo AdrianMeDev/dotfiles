@@ -577,7 +577,7 @@ class DotCliTests(unittest.TestCase):
     def test_doctor_vscode_ok(self):
         result = self.desktop_vscode_doctor(installed=[e.upper() for e in VSCODE_EXTENSIONS])
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn('[OK]      VS Code-Settings:', result.stdout)
+        self.assertIn('[OK]      VS Code-Link:', result.stdout)
         self.assertIn('[OK]      VS Code-Extensions: vollständig.', result.stdout)
         self.assertNotIn('code install', self.log.read_text())
 
@@ -595,14 +595,14 @@ class DotCliTests(unittest.TestCase):
     def test_doctor_vscode_missing_link_fails(self):
         result = self.desktop_vscode_doctor(installed=VSCODE_EXTENSIONS, unlink='settings.json')
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn('[FEHLER]  VS Code-Settings: Link fehlt', result.stdout)
+        self.assertIn('[FEHLER]  VS Code-Link: Link fehlt', result.stdout)
 
     def test_doctor_vscode_missing_keybindings_link_fails(self):
         result = self.desktop_vscode_doctor(installed=VSCODE_EXTENSIONS, unlink='keybindings.json')
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn('[FEHLER]  VS Code-Settings: Link fehlt: '
+        self.assertIn('[FEHLER]  VS Code-Link: Link fehlt: '
                       f'{self.home}/.config/Code/User/keybindings.json', result.stdout)
-        self.assertIn('[OK]      VS Code-Settings: '
+        self.assertIn('[OK]      VS Code-Link: '
                       f'{self.home}/.config/Code/User/tasks.json zeigt ins Repo.', result.stdout)
 
     def test_doctor_vscode_foreign_file_fails(self):
@@ -614,7 +614,7 @@ class DotCliTests(unittest.TestCase):
         link.write_text('{}\n')
         result = self.run_dot('doctor')
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn('[FEHLER]  VS Code-Settings:', result.stdout)
+        self.assertIn('[FEHLER]  VS Code-Link:', result.stdout)
         self.assertIn('zeigt nicht ins Repo', result.stdout)
 
     def test_doctor_vscode_headless_is_silent(self):
