@@ -13,6 +13,7 @@ WEZTERM_CONFIGS = (
     REPO / 'windows/wezterm/wezterm.lua',
 )
 ZED_KEYMAP = REPO / 'zed-config/.config/zed/keymap.json'
+VSCODE_KEYBINDINGS = REPO / 'vscode-config/.config/Code/User/keybindings.json'
 COMBO = re.compile(r'^(win\+)?(ctrl\+)?(alt\+)?(shift\+)?[a-z0-9]+$')
 EXTERNAL = ('os:', 'flow:')
 MOD_ORDER = ('win', 'ctrl', 'alt', 'shift')
@@ -367,6 +368,13 @@ class KeybindingTests(unittest.TestCase):
         combos = parse_zed(ZED_KEYMAP.read_text(encoding='utf-8'))
         collisions = sorted(set(combos) & reserved)
         self.assertEqual(collisions, [], f'{ZED_KEYMAP.relative_to(REPO)} collides with reserved combos: {collisions}')
+
+    def test_vscode_no_collision_with_reserved_combos(self):
+        reserved = reserved_combos()
+        combos = [normalize_zed_combo(b['key'].replace('+', '-'))
+                  for b in jsonc(VSCODE_KEYBINDINGS.read_text(encoding='utf-8')) if ' ' not in b['key']]
+        collisions = sorted(set(combos) & reserved)
+        self.assertEqual(collisions, [], f'{VSCODE_KEYBINDINGS.relative_to(REPO)} collides with reserved combos: {collisions}')
 
     def test_zed_tabs_by_number_use_ctrl(self):
         text = ZED_KEYMAP.read_text(encoding='utf-8')

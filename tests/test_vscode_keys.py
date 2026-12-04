@@ -6,9 +6,10 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_keybindings import REPO, ZED_KEYMAP, jsonc  # noqa: E402
+from test_keybindings import REPO, ZED_KEYMAP, jsonc, normalize_zed_combo  # noqa: E402
 
 VSCODE_SETTINGS = REPO / 'vscode-config/.config/Code/User/settings.json'
+VSCODE_KEYBINDINGS = REPO / 'vscode-config/.config/Code/User/keybindings.json'
 
 # Zed context -> VSCodeVim modes that carry its keys. Leader keys in panels and empty panes are gaps
 # (VS Code chords have at most two key presses, see vscode-config/README.md); they follow in keybindings.json.
@@ -20,6 +21,18 @@ VIM_CONTEXTS = {
     'Editor && vim_mode == visual && !menu': ('visual',),
     'Editor && vim_mode == insert && !menu': ('insert',),
 }
+# Zed context -> `when` clause of its keys in keybindings.json (None = global). Single key presses only.
+VIM_NORMAL_VISUAL = "editorTextFocus && vim.active && vim.mode != 'Insert'"
+KEY_CONTEXTS = {
+    'Workspace': None,
+    'Pane': None,
+    'VimControl && !menu': VIM_NORMAL_VISUAL,
+    'Terminal': 'terminalFocus',
+    'ProjectPanel || OutlinePanel || GitPanel': 'sideBarFocus && !inputFocus',
+    'ProjectPanel && not_editing': 'filesExplorerFocus && !inputFocus',
+    # Ghost-text keys are all gaps (decision 23).
+    'Editor && (edit_prediction || (edit_prediction && (showing_completions || in_leading_whitespace)))': None,
+}
 VIM_SETTINGS = {
     'normal': 'vim.normalModeKeyBindingsNonRecursive',
     'visual': 'vim.visualModeKeyBindingsNonRecursive',
@@ -29,6 +42,15 @@ TASK_SPAWN = 'task::Spawn'
 RUN_TASK = 'workbench.action.tasks.runTask'
 # VS Code or VSCodeVim already binds the key to the same action; nothing to configure.
 BUILTIN = 'BUILTIN'
+
+# (Zed context, key) that VS Code already binds to the same action by default (Linux).
+BUILTIN_KEYS = {
+    ('Workspace', 'ctrl-p'), ('Workspace', 'ctrl-shift-p'), ('Workspace', 'ctrl-`'),
+    ('Workspace', 'ctrl-shift-e'), ('Workspace', 'ctrl-shift-g'),
+    ('Workspace', 'f5'), ('Workspace', 'shift-f5'), ('Workspace', 'ctrl-shift-f5'), ('Workspace', 'f6'),
+    ('Workspace', 'f10'), ('Workspace', 'f11'), ('Workspace', 'shift-f11'),
+    ('VimControl && !menu', 'f9'),
+}
 
 # Zed action -> VS Code commands (or VSCodeVim `after` keys) in order. `task::Spawn <label>` maps to
 # `workbench.action.tasks.runTask <label>` automatically, so labels stay identical to Zed.
@@ -115,6 +137,26 @@ ACTIONS = {
     'editor::MoveLineUp': ('editor.action.moveLinesUpAction',),
     'vim::PushAddSurrounds': BUILTIN,
     'vim::NormalBefore': ('<Esc>',),
+    # Tabs, panes, panels
+    **{f'pane::ActivateItem {n}': (f'workbench.action.openEditorAtIndex{n + 1}',) for n in range(8)},
+    'pane::ActivateLastItem': ('workbench.action.lastEditorInGroup',),
+    'workspace::ActivatePaneLeft': ('workbench.action.navigateLeft',),
+    'workspace::ActivatePaneRight': ('workbench.action.navigateRight',),
+    'workspace::ActivatePaneUp': ('workbench.action.navigateUp',),
+    'workspace::ActivatePaneDown': ('workbench.action.navigateDown',),
+    # Explorer (netrw-like)
+    'project_panel::NewFile': ('explorer.newFile',),
+    'project_panel::NewDirectory': ('explorer.newFolder',),
+    'project_panel::Rename': ('renameFile',),
+    'project_panel::Delete {"skip_prompt":false}': ('deleteFile',),
+    'project_panel::Cut': ('filesExplorer.cut',),
+    'project_panel::Copy': ('filesExplorer.copy',),
+    'project_panel::Paste': ('filesExplorer.paste',),
+    'project_panel::NewSearchInDirectory': ('filesExplorer.findInFolder',),
+}
+# The same Zed action needs another command in this context.
+CONTEXT_ACTIONS = {
+    ('Terminal', 'workspace::ToggleZoom'): ('workbench.action.toggleMaximizedPanel',),
 }
 
 # Parity gaps (Paritaetsluecke): Zed actions whose key stays free in VS Code, with the reason.
@@ -137,6 +179,11 @@ GAPS = {
     'editor::ShowEditPrediction': ZED_ONLY_AI,
     'agent::NewExternalAgentThread {"agent":{"custom":{"name":"pi-acp"}}}':
         'pi has no VS Code extension; `space a P` starts it in the terminal (decision 23).',
+    'editor::AcceptEditPrediction': ZED_ONLY_AI,
+    'editor::AcceptNextWordEditPrediction': ZED_ONLY_AI,
+    'editor::AcceptNextLineEditPrediction': ZED_ONLY_AI,
+    'vim::HelixJumpToWord': 'No built-in jump-to-word; EasyMotion works differently (no substitute action).',
+    'project_panel::Duplicate': 'The VS Code explorer has no duplicate command.',
 }
 
 
@@ -150,9 +197,11 @@ def action_id(action):
     return f'{name} {json.dumps(args, sort_keys=True, separators=(",", ":"))}'
 
 
-def expected(action):
+def expected(action, context=None):
     """Return the VS Code target tuple, BUILTIN, None for a gap, or raise KeyError when unmapped."""
     ident = action_id(action)
+    if (context, ident) in CONTEXT_ACTIONS:
+        return CONTEXT_ACTIONS[context, ident]
     if ident in GAPS:
         return None
     if ident.startswith(f'{TASK_SPAWN} '):
@@ -175,24 +224,53 @@ def vim_keys(chord):
     return tuple(keys)
 
 
-def zed_vim_bindings(keymap):
-    """Yield (context, chord, action) for the Vim contexts; `null` removes a Zed default and is skipped."""
+def zed_bindings(keymap, contexts):
+    """Yield (context, chord, action) for the given contexts; `null` removes a Zed default and is skipped."""
     for entry in keymap:
-        if entry.get('context') in VIM_CONTEXTS:
+        if entry.get('context') in contexts:
             for chord, action in entry['bindings'].items():
                 if action is not None:
                     yield entry['context'], chord, action
 
 
+def zed_vim_bindings(keymap):
+    return zed_bindings(keymap, VIM_CONTEXTS)
+
+
 def unmapped(keymap):
-    """Return Zed bindings of the Vim contexts that are neither mapped, BUILTIN nor a gap."""
+    """Return Zed bindings of all known contexts that are neither mapped, BUILTIN nor a gap."""
     missing = []
-    for _, chord, action in zed_vim_bindings(keymap):
+    for context, chord, action in zed_bindings(keymap, {**VIM_CONTEXTS, **KEY_CONTEXTS}):
+        if (context, chord) in BUILTIN_KEYS:
+            continue
         try:
-            expected(action)
+            expected(action, context)
         except KeyError:
             missing.append(f'{chord}: {action_id(action)}')
     return missing
+
+
+def vscode_key(chord):
+    """Translate a single Zed key press to VS Code notation (`ctrl-shift-h` -> `ctrl+shift+h`)."""
+    if ' ' in chord:
+        raise ValueError(f'VS Code chords have at most two presses; {chord!r} must be a gap')
+    return normalize_zed_combo(chord)
+
+
+def expected_keybindings(keymap):
+    """Return sorted (key, when, target) that keybindings.json must define."""
+    found = []
+    for context, chord, action in zed_bindings(keymap, KEY_CONTEXTS):
+        target = None if (context, chord) in BUILTIN_KEYS else expected(action, context)
+        if target not in (None, BUILTIN):
+            found.append((vscode_key(chord), KEY_CONTEXTS[context] or '', target))
+    return sorted(found)
+
+
+def vscode_keybindings(bindings):
+    """Return sorted (key, when, target) from keybindings.json; keys are normalized like the WM contract."""
+    return sorted((normalize_zed_combo(b['key'].replace('+', '-')), b.get('when', ''), (command_text(b),))
+                  for b in bindings)
 
 
 def expected_vim_bindings(keymap, mode):
@@ -231,6 +309,11 @@ class VSCodeKeyParityTests(unittest.TestCase):
     def test_vim_contexts_exist_in_zed(self):
         contexts = {entry.get('context') for entry in self.keymap}
         self.assertEqual(set(VIM_CONTEXTS) - contexts, set(), 'Zed context renamed? update VIM_CONTEXTS')
+        self.assertEqual(set(KEY_CONTEXTS) - contexts, set(), 'Zed context renamed? update KEY_CONTEXTS')
+
+    def test_every_zed_context_is_covered(self):
+        contexts = {entry.get('context') for entry in self.keymap}
+        self.assertEqual(contexts - set(VIM_CONTEXTS) - set(KEY_CONTEXTS), set())
 
     def test_every_zed_vim_key_is_mapped_builtin_or_a_gap(self):
         self.assertEqual(unmapped(self.keymap), [])
@@ -238,9 +321,14 @@ class VSCodeKeyParityTests(unittest.TestCase):
     def test_new_zed_key_without_counterpart_is_reported(self):
         keymap = [{'context': LEADER_CONTEXT, 'bindings': {'space z z': 'zed::Unknown'}}]
         self.assertEqual(unmapped(keymap), ['space z z: zed::Unknown'])
+        keymap = [{'context': 'Terminal', 'bindings': {'ctrl-alt-u': 'zed::Unknown'}}]
+        self.assertEqual(unmapped(keymap), ['ctrl-alt-u: zed::Unknown'])
 
     def test_gaps_have_reasons_and_no_stale_entries(self):
-        used = {action_id(action) for _, _, action in zed_vim_bindings(self.keymap)}
+        bindings = list(zed_bindings(self.keymap, {**VIM_CONTEXTS, **KEY_CONTEXTS}))
+        used = {action_id(action) for _, _, action in bindings}
+        self.assertEqual(BUILTIN_KEYS - {(c, k) for c, k, _ in bindings}, set(), 'BUILTIN key without Zed binding')
+        self.assertEqual({c for c, _ in CONTEXT_ACTIONS} - set(KEY_CONTEXTS), set())
         for ident, reason in GAPS.items():
             self.assertTrue(reason.strip(), ident)
         self.assertEqual(set(GAPS) - used, set(), 'gap without Zed binding')
@@ -254,6 +342,23 @@ class VSCodeKeyParityTests(unittest.TestCase):
         for mode in VIM_SETTINGS:
             with self.subTest(mode=mode):
                 self.assertEqual(vscode_vim_bindings(self.settings, mode), expected_vim_bindings(self.keymap, mode))
+
+    def test_keybindings_match_zed(self):
+        bindings = jsonc(VSCODE_KEYBINDINGS.read_text(encoding='utf-8'))
+        self.assertEqual(vscode_keybindings(bindings), expected_keybindings(self.keymap))
+
+    def test_ctrl_hjkl_only_outside_text_input(self):
+        bindings = jsonc(VSCODE_KEYBINDINGS.read_text(encoding='utf-8'))
+        for b in bindings:
+            if b['key'] in ('ctrl+h', 'ctrl+j', 'ctrl+k', 'ctrl+l'):
+                with self.subTest(key=b['key'], when=b.get('when')):
+                    self.assertIn(b.get('when'), (VIM_NORMAL_VISUAL, KEY_CONTEXTS['ProjectPanel || OutlinePanel || GitPanel']))
+
+    def test_terminal_keys_skip_the_shell(self):
+        bindings = jsonc(VSCODE_KEYBINDINGS.read_text(encoding='utf-8'))
+        terminal = {b['command'] for b in bindings if b.get('when') == KEY_CONTEXTS['Terminal']}
+        self.assertTrue(terminal)
+        self.assertEqual(terminal - set(self.settings.get('terminal.integrated.commandsToSkipShell', [])), set())
 
     def test_task_keys_use_zed_labels(self):
         labels = {action[1]['task_name'] for _, _, action in zed_vim_bindings(self.keymap)

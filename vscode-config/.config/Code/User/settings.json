@@ -212,6 +212,14 @@
   "terminal.integrated.defaultProfile.linux": "zsh",
   "terminal.integrated.defaultProfile.windows": "PowerShell",
   "terminal.integrated.copyOnSelection": true,
+  // Ergänzt die Standardliste: Terminal-Tasten aus keybindings.json erreichen VS Code statt der Shell.
+  "terminal.integrated.commandsToSkipShell": [
+    "workbench.action.navigateLeft",
+    "workbench.action.navigateRight",
+    "workbench.action.navigateUp",
+    "workbench.action.navigateDown",
+    "workbench.action.toggleMaximizedPanel"
+  ],
 
   "git.blame.editorDecoration.enabled": true,
 

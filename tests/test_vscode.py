@@ -165,9 +165,9 @@ class VSCodeLayoutTests(unittest.TestCase):
             self.assertIn(required, ids)
 
     def test_only_user_settings_are_linked(self):
-        linked = [p.relative_to(REPO / 'vscode-config') for p in (REPO / 'vscode-config').rglob('*')
-                  if p.is_file() and p.name not in ('.stow-local-ignore', 'README.md', 'extensions.txt')]
-        self.assertEqual(linked, [Path('.config/Code/User/settings.json')])
+        linked = sorted(p.relative_to(REPO / 'vscode-config') for p in (REPO / 'vscode-config').rglob('*')
+                        if p.is_file() and p.name not in ('.stow-local-ignore', 'README.md', 'extensions.txt'))
+        self.assertEqual(linked, [Path('.config/Code/User/keybindings.json'), Path('.config/Code/User/settings.json')])
 
 
 if __name__ == '__main__':
