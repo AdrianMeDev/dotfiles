@@ -11,7 +11,7 @@ from test_keybindings import REPO, VSCODE_KEYBINDINGS, ZED_KEYMAP, jsonc, normal
 VSCODE_SETTINGS = REPO / 'vscode-config/.config/Code/User/settings.json'
 VSCODE_TASKS = REPO / 'vscode-config/.config/Code/User/tasks.json'
 ZED_TASKS = REPO / 'zed-config/.config/zed/tasks.json'
-ZED_PROJECT_TASKS = sorted((REPO / 'zed-config/projects').glob('*/.zed/tasks.json'))
+VSCODE_PROJECT_TASKS = sorted((REPO / 'vscode-config/projects').glob('*/.vscode/tasks.json'))
 
 # Zed context -> VSCodeVim modes that carry its keys. Leader keys in panels and empty panes are gaps
 # (VS Code chords have at most two key presses, see vscode-config/README.md); they follow in keybindings.json.
@@ -376,7 +376,8 @@ class VSCodeTaskParityTests(unittest.TestCase):
     def test_run_task_keys_point_to_existing_labels(self):
         settings = jsonc(VSCODE_SETTINGS.read_text(encoding='utf-8'))
         keybindings = jsonc(VSCODE_KEYBINDINGS.read_text(encoding='utf-8'))
-        project = {t['label'] for path in ZED_PROJECT_TASKS for t in jsonc(path.read_text(encoding='utf-8'))}
+        project = {t['label'] for path in VSCODE_PROJECT_TASKS
+                   for t in jsonc(path.read_text(encoding='utf-8'))['tasks']}
         self.assertTrue(project, 'no project template tasks found')
         labels = run_task_labels(settings, keybindings)
         self.assertTrue(labels)

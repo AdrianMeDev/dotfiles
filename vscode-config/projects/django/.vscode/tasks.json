@@ -1,0 +1,113 @@
+// ============================================================================
+//  Django – Projekt-Tasks (folgt zed-config/projects/django/.zed/tasks.json)
+//  "dev: *" sind über <space> r r/b/t/l/f erreichbar (gleiche Labels wie in Zed).
+//  Abweichungen zu Zed: ${selectedText} hat keinen Default (leere Auswahl = leeres
+//  Argument); "hide": "on_success" hat kein Gegenstück und entfällt.
+//  "python" kommt aus PATH: Zed aktiviert die gewählte Toolchain/venv automatisch,
+//  in VS Code muss das venv im Task-Terminal aktiv sein (Python-Extension).
+// ============================================================================
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "dev: run",
+      "type": "shell",
+      "command": "python",
+      "args": ["manage.py", "runserver"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "presentation": { "reveal": "always", "focus": false },
+      "problemMatcher": []
+    },
+    {
+      "label": "dev: build",
+      "type": "shell",
+      "command": "python",
+      "args": ["manage.py", "check"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "dev: test",
+      "type": "shell",
+      "command": "python",
+      "args": ["manage.py", "test"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "dev: lint",
+      "type": "shell",
+      "command": "ruff",
+      "args": ["check", "."],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "dev: format",
+      "type": "shell",
+      "command": "ruff",
+      "args": ["format", "."],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": false },
+      "problemMatcher": []
+    },
+    {
+      "label": "pytest: aktuelle Datei",
+      "type": "shell",
+      "command": "python",
+      "args": ["-m", "pytest", "${relativeFile}", "-x", "-q"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "django: makemigrations",
+      "type": "shell",
+      "command": "python",
+      "args": ["manage.py", "makemigrations"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "django: migrate",
+      "type": "shell",
+      "command": "python",
+      "args": ["manage.py", "migrate"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "django: showmigrations",
+      "type": "shell",
+      "command": "python",
+      "args": ["manage.py", "showmigrations"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "django: shell",
+      "type": "shell",
+      "command": "python",
+      "args": ["manage.py", "shell"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": true, "panel": "new" },
+      "problemMatcher": []
+    },
+    {
+      "label": "django: createsuperuser",
+      "type": "shell",
+      "command": "python",
+      "args": ["manage.py", "createsuperuser"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": true, "panel": "new" },
+      "problemMatcher": []
+    }
+  ]
+}

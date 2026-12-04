@@ -242,7 +242,7 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
 - **Depends on:** M19
 - **Size:** M, ~5 commits
 
-### M21 [ ] Projektvorlagen für beide Editoren
+### M21 [~] Projektvorlagen für beide Editoren
 - **Goal:** `dot editor-template <typ> PFAD` macht ein Angular-, Django- oder .NET-Projekt in Zed und VS Code gleich bedienbar (`<space> r r/b/t/l/f`, gleiche Debug-Konfigurationen).
 - **Includes:** `vscode-config/projects/<typ>/.vscode/{tasks,launch,settings}.json` mit gleichen Labels/Namen wie `.zed/`, `dot editor-template` (+ Alias `zed-template`, `--dry-run`/`--backup`), Paritätstest Task-Labels und Debug-Namen, Container-Matrix (Kopie + Idempotenz), README/CHEATSHEET
 - **Done when:** `dot editor-template dotnet /tmp/x` legt `.zed/` und `.vscode/` an, zweiter Lauf meldet „aktuell“; Test Labels/Debug-Namen Zed = VS Code grün; `dot zed-template` funktioniert weiter

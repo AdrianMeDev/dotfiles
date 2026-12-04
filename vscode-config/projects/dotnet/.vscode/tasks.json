@@ -1,0 +1,103 @@
+// ============================================================================
+//  C# / .NET – Projekt-Tasks (folgt zed-config/projects/dotnet/.zed/tasks.json)
+//  "dev: *" sind über <space> r r/b/t/l/f erreichbar (gleiche Labels wie in Zed).
+//  Abweichungen zu Zed: ${selectedText} hat keinen Default (leere Auswahl = leeres
+//  Argument); "hide": "on_success" hat kein Gegenstück und entfällt.
+//  ANPASSEN: "src/MyApp.Api" → dein Startprojekt.
+// ============================================================================
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "dev: run",
+      "type": "shell",
+      "command": "dotnet",
+      "args": ["watch", "run", "--project", "src/MyApp.Api"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "presentation": { "reveal": "always", "focus": false },
+      "problemMatcher": []
+    },
+    {
+      "label": "dev: build",
+      "type": "shell",
+      "command": "dotnet",
+      "args": ["build"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": false },
+      "problemMatcher": []
+    },
+    {
+      "label": "dev: test",
+      "type": "shell",
+      "command": "dotnet",
+      "args": ["test"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "dev: lint",
+      "type": "shell",
+      "command": "dotnet",
+      "args": ["format", "--verify-no-changes"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "dev: format",
+      "type": "shell",
+      "command": "dotnet",
+      "args": ["format"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": false },
+      "problemMatcher": []
+    },
+    {
+      "label": "dotnet: test (Filter = Auswahl)",
+      "type": "shell",
+      "command": "dotnet",
+      "args": ["test", "--filter", "${selectedText}"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "dotnet: restore",
+      "type": "shell",
+      "command": "dotnet",
+      "args": ["restore"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "dotnet: clean",
+      "type": "shell",
+      "command": "dotnet",
+      "args": ["clean"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": false },
+      "problemMatcher": []
+    },
+    {
+      "label": "ef: migrations add (Name = Auswahl)",
+      "type": "shell",
+      "command": "dotnet",
+      "args": ["ef", "migrations", "add", "${selectedText}", "--project", "src/MyApp.Api"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "ef: database update",
+      "type": "shell",
+      "command": "dotnet",
+      "args": ["ef", "database", "update", "--project", "src/MyApp.Api"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": true },
+      "problemMatcher": []
+    }
+  ]
+}

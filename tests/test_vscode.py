@@ -155,6 +155,7 @@ class VSCodeLayoutTests(unittest.TestCase):
         ignore = (REPO / 'vscode-config/.stow-local-ignore').read_text().splitlines()
         for name in ('README.md', 'extensions.txt'):
             self.assertIn(rf'^/{name.replace(".", r"\.")}$', ignore)
+        self.assertIn('^/projects(/|$)', ignore, 'project templates must not land in ~/projects')
 
     def test_extensions_are_sorted_unique_and_valid(self):
         ids = (REPO / 'vscode-config/extensions.txt').read_text(encoding='utf-8').splitlines()
@@ -166,8 +167,10 @@ class VSCodeLayoutTests(unittest.TestCase):
             self.assertIn(required, ids)
 
     def test_only_user_settings_are_linked(self):
-        linked = sorted(p.relative_to(REPO / 'vscode-config') for p in (REPO / 'vscode-config').rglob('*')
-                        if p.is_file() and p.name not in ('.stow-local-ignore', 'README.md', 'extensions.txt'))
+        package = REPO / 'vscode-config'
+        linked = sorted(p.relative_to(package) for p in package.rglob('*')
+                        if p.is_file() and p.name not in ('.stow-local-ignore', 'README.md', 'extensions.txt')
+                        and p.relative_to(package).parts[0] != 'projects')
         self.assertEqual(linked, [Path('.config/Code/User/keybindings.json'), Path('.config/Code/User/settings.json'),
                                   Path('.config/Code/User/tasks.json')])
 
