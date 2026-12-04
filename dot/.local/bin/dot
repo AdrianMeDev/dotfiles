@@ -14,8 +14,9 @@ Verwendung:
                               (--dry-run, --profile desktop|headless, --help).
   dot doctor                  Prüft Umgebung, Tool-Versionen, mise, Stow-Links, Agent-Config,
                               Git-Identität und fnm-Überreste (read-only; Exit 1 bei [FEHLER]).
-  dot zed-template [--dry-run] [--backup] angular|django|dotnet <PFAD>
-                              Kopiert die Zed-Projektvorlage (.zed/*.json) in ein Projekt.
+  dot editor-template [--dry-run] [--backup] angular|django|dotnet <PFAD>
+                              Kopiert die Projektvorlage für Zed (.zed/) und VS Code (.vscode/)
+                              in ein Projekt (Alias: dot zed-template).
   dot help | -h | --help     Zeigt diese Hilfe.
 EOF
 }
@@ -52,13 +53,13 @@ case "$1" in
         source "$REPO_DIR/scripts/doctor.sh"
         dot_doctor "$@"
         ;;
-    zed-template)
+    editor-template|zed-template)
         shift
         # shellcheck source=scripts/common.sh
         source "$REPO_DIR/scripts/common.sh"
-        # shellcheck source=scripts/zed-template.sh
-        source "$REPO_DIR/scripts/zed-template.sh"
-        dot_zed_template "$@"
+        # shellcheck source=scripts/editor-template.sh
+        source "$REPO_DIR/scripts/editor-template.sh"
+        dot_editor_template "$@"
         ;;
     help|-h|--help)
         usage

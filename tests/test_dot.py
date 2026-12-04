@@ -744,79 +744,142 @@ class DotCliTests(unittest.TestCase):
         self.assertEqual(self.run_dot('doctor', '--help').returncode, 0)
         self.assertNotEqual(self.run_dot('doctor', '--bogus').returncode, 0)
 
-    # --- dot zed-template -------------------------------------------------
+    # --- dot editor-template (alias: zed-template) ---------------------------
 
-    ZED_FILES = ('settings.json', 'tasks.json', 'debug.json')
+    EDITOR_FILES = {
+        '.zed': ('settings.json', 'tasks.json', 'debug.json'),
+        '.vscode': ('settings.json', 'tasks.json', 'launch.json'),
+    }
+    EDITOR_SOURCES = {'.zed': 'zed-config/projects', '.vscode': 'vscode-config/projects'}
 
-    def test_zed_template_creates_files(self):
+    def editor_mtimes(self, dest):
+        return {(d, f): (dest / d / f).stat().st_mtime_ns
+                for d, files in self.EDITOR_FILES.items() for f in files}
+
+    def assert_editor_files_match(self, dest, name):
+        for d, files in self.EDITOR_FILES.items():
+            self.assertEqual(sorted(p.name for p in (dest / d).iterdir()), sorted(files))
+            for f in files:
+                self.assertEqual((dest / d / f).read_bytes(),
+                                 (REPO / self.EDITOR_SOURCES[d] / name / d / f).read_bytes(), f'{d}/{f}')
+
+    def test_editor_template_creates_files_for_both_editors(self):
         for name in ('angular', 'django', 'dotnet'):
             with self.subTest(template=name):
                 dest = self.base / f'proj {name}' / 'nested'
-                result = self.run_dot('zed-template', name, str(dest))
+                result = self.run_dot('editor-template', name, str(dest))
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-                for f in self.ZED_FILES:
-                    self.assertEqual((dest / '.zed' / f).read_bytes(),
-                                     (REPO / 'zed-config/projects' / name / '.zed' / f).read_bytes())
+                self.assert_editor_files_match(dest, name)
 
-    def test_zed_template_idempotent(self):
+    def test_editor_template_idempotent(self):
         dest = self.base / 'x'
-        self.assertEqual(self.run_dot('zed-template', 'dotnet', str(dest)).returncode, 0)
-        before = {f: (dest / '.zed' / f).stat().st_mtime_ns for f in self.ZED_FILES}
-        result = self.run_dot('zed-template', '--backup', 'dotnet', str(dest))
+        self.assertEqual(self.run_dot('editor-template', 'dotnet', str(dest)).returncode, 0)
+        before = self.editor_mtimes(dest)
+        result = self.run_dot('editor-template', '--backup', 'dotnet', str(dest))
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual(sorted(p.name for p in (dest / '.zed').iterdir()), sorted(self.ZED_FILES))
-        self.assertEqual(before, {f: (dest / '.zed' / f).stat().st_mtime_ns for f in self.ZED_FILES})
+        self.assertEqual(result.stdout.count('bereits aktuell'), 2, result.stdout)
+        self.assert_editor_files_match(dest, 'dotnet')
+        self.assertEqual(before, self.editor_mtimes(dest))
 
-    def test_zed_template_dry_run_writes_nothing(self):
+    def test_editor_template_completes_partially_present_editor(self):
         dest = self.base / 'x'
-        result = self.run_dot('zed-template', '--dry-run', 'django', str(dest))
+        self.assertEqual(self.run_dot('editor-template', 'django', str(dest)).returncode, 0)
+        shutil.rmtree(dest / '.vscode')
+        zed_before = {f: (dest / '.zed' / f).stat().st_mtime_ns for f in self.EDITOR_FILES['.zed']}
+        result = self.run_dot('editor-template', 'django', str(dest))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('bereits aktuell', result.stdout)
+        self.assert_editor_files_match(dest, 'django')
+        self.assertEqual(zed_before, {f: (dest / '.zed' / f).stat().st_mtime_ns for f in self.EDITOR_FILES['.zed']})
+
+    def test_editor_template_dry_run_writes_nothing(self):
+        dest = self.base / 'x'
+        result = self.run_dot('editor-template', '--dry-run', 'django', str(dest))
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn('Vorschau abgeschlossen', result.stdout)
         self.assertFalse(dest.exists())
-        (dest / '.zed').mkdir(parents=True)
-        (dest / '.zed/settings.json').write_text('mine')
-        result = self.run_dot('zed-template', '--dry-run', '--backup', 'django', str(dest))
+        for d in self.EDITOR_FILES:
+            (dest / d).mkdir(parents=True)
+            (dest / d / 'settings.json').write_text('mine')
+        result = self.run_dot('editor-template', '--dry-run', '--backup', 'django', str(dest))
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual(sorted(p.name for p in (dest / '.zed').iterdir()), ['settings.json'])
-        self.assertEqual((dest / '.zed/settings.json').read_text(), 'mine')
+        for d in self.EDITOR_FILES:
+            self.assertEqual(sorted(p.name for p in (dest / d).iterdir()), ['settings.json'])
+            self.assertEqual((dest / d / 'settings.json').read_text(), 'mine')
 
-    def test_zed_template_conflict_and_backup(self):
+    def test_editor_template_conflict_and_backup(self):
         dest = self.base / 'x'
         (dest / '.zed').mkdir(parents=True)
         (dest / '.zed/tasks.json').write_text('mine')
-        result = self.run_dot('zed-template', 'angular', str(dest))
+        result = self.run_dot('editor-template', 'angular', str(dest))
         self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(sorted(p.name for p in dest.iterdir()), ['.zed'])
         self.assertEqual(sorted(p.name for p in (dest / '.zed').iterdir()), ['tasks.json'])
         self.assertEqual((dest / '.zed/tasks.json').read_text(), 'mine')
-        result = self.run_dot('zed-template', '--backup', 'angular', str(dest))
+        result = self.run_dot('editor-template', '--backup', 'angular', str(dest))
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         backups = list((dest / '.zed').glob('tasks.json.bak-*'))
         self.assertEqual([b.read_text() for b in backups], ['mine'])
-        self.assertEqual((dest / '.zed/tasks.json').read_bytes(),
-                         (REPO / 'zed-config/projects/angular/.zed/tasks.json').read_bytes())
-        self.assertTrue((dest / '.zed/settings.json').is_file())
+        for b in backups:
+            b.unlink()
+        self.assert_editor_files_match(dest, 'angular')
 
-    def test_zed_template_rejects_symlinks_and_non_directories(self):
+    def test_editor_template_conflict_only_in_vscode_writes_nothing(self):
         dest = self.base / 'x'
-        (dest / '.zed').mkdir(parents=True)
-        (dest / '.zed/settings.json').symlink_to(self.base / 'elsewhere')
-        result = self.run_dot('zed-template', '--backup', 'dotnet', str(dest))
+        (dest / '.vscode').mkdir(parents=True)
+        (dest / '.vscode/launch.json').write_text('mine')
+        result = self.run_dot('editor-template', 'dotnet', str(dest))
         self.assertNotEqual(result.returncode, 0)
-        self.assertEqual(sorted(p.name for p in (dest / '.zed').iterdir()), ['settings.json'])
-        link = self.base / 'y'
-        (link).mkdir()
-        (link / '.zed').symlink_to(self.base)
-        self.assertNotEqual(self.run_dot('zed-template', 'dotnet', str(link)).returncode, 0)
+        self.assertIn('.vscode', result.stderr)
+        self.assertIn('launch.json', result.stderr)
+        self.assertEqual(sorted(p.name for p in dest.iterdir()), ['.vscode'])
+        self.assertEqual(sorted(p.name for p in (dest / '.vscode').iterdir()), ['launch.json'])
+        self.assertEqual((dest / '.vscode/launch.json').read_text(), 'mine')
+
+    def test_editor_template_rejects_symlinks_and_non_directories(self):
+        for d in self.EDITOR_FILES:
+            with self.subTest(editor=d):
+                dest = self.base / f'x{d}'
+                (dest / d).mkdir(parents=True)
+                (dest / d / 'settings.json').symlink_to(self.base / 'elsewhere')
+                result = self.run_dot('editor-template', '--backup', 'dotnet', str(dest))
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(sorted(p.name for p in dest.iterdir()), [d])
+                self.assertEqual(sorted(p.name for p in (dest / d).iterdir()), ['settings.json'])
+                link = self.base / f'y{d}'
+                link.mkdir()
+                (link / d).symlink_to(self.base)
+                self.assertNotEqual(self.run_dot('editor-template', 'dotnet', str(link)).returncode, 0)
+                self.assertEqual(sorted(p.name for p in link.iterdir()), [d])
+                notdir = self.base / f'z{d}'
+                notdir.mkdir()
+                (notdir / d).write_text('')
+                self.assertNotEqual(self.run_dot('editor-template', 'dotnet', str(notdir)).returncode, 0)
+                self.assertEqual(sorted(p.name for p in notdir.iterdir()), [d])
         afile = self.base / 'file'
         afile.write_text('')
-        self.assertNotEqual(self.run_dot('zed-template', 'dotnet', str(afile)).returncode, 0)
+        self.assertNotEqual(self.run_dot('editor-template', 'dotnet', str(afile)).returncode, 0)
 
-    def test_zed_template_invalid_arguments(self):
-        self.assertIn('dot zed-template', self.run_dot('--help').stdout)
-        self.assertEqual(self.run_dot('zed-template', '--help').returncode, 0)
-        for args in [(), ('dotnet',), ('rails', 'x'), ('--bogus', 'dotnet', 'x'), ('dotnet', 'x', 'y')]:
-            with self.subTest(args=args):
-                self.assertNotEqual(self.run_dot('zed-template', *args).returncode, 0)
+    def test_zed_template_alias_behaves_like_editor_template(self):
+        alias, main = self.base / 'alias', self.base / 'main'
+        a = self.run_dot('zed-template', 'dotnet', str(alias))
+        m = self.run_dot('editor-template', 'dotnet', str(main))
+        self.assertEqual((a.returncode, m.returncode), (0, 0), a.stderr + m.stderr)
+        self.assert_editor_files_match(alias, 'dotnet')
+        self.assertEqual(a.stdout.replace(str(alias), '<dest>'), m.stdout.replace(str(main), '<dest>'))
+        self.assertIn('bereits aktuell', self.run_dot('zed-template', 'dotnet', str(alias)).stdout)
+
+    def test_editor_template_invalid_arguments(self):
+        help_text = self.run_dot('--help').stdout
+        self.assertIn('dot editor-template', help_text)
+        self.assertIn('zed-template', help_text)
+        for cmd in ('editor-template', 'zed-template'):
+            result = self.run_dot(cmd, '--help')
+            self.assertEqual(result.returncode, 0)
+            self.assertIn('editor-template', result.stdout)
+            for args in [(), ('dotnet',), ('rails', 'x'), ('--bogus', 'dotnet', 'x'), ('dotnet', 'x', 'y')]:
+                with self.subTest(cmd=cmd, args=args):
+                    self.assertNotEqual(self.run_dot(cmd, *args).returncode, 0)
         self.assertFalse((self.base / 'x').exists())
 
     def test_unknown_subcommand_fails_cleanly(self):
