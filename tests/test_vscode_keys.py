@@ -10,6 +10,9 @@ from test_keybindings import REPO, ZED_KEYMAP, jsonc, normalize_zed_combo  # noq
 
 VSCODE_SETTINGS = REPO / 'vscode-config/.config/Code/User/settings.json'
 VSCODE_KEYBINDINGS = REPO / 'vscode-config/.config/Code/User/keybindings.json'
+VSCODE_TASKS = REPO / 'vscode-config/.config/Code/User/tasks.json'
+ZED_TASKS = REPO / 'zed-config/.config/zed/tasks.json'
+ZED_PROJECT_TASKS = sorted((REPO / 'zed-config/projects').glob('*/.zed/tasks.json'))
 
 # Zed context -> VSCodeVim modes that carry its keys. Leader keys in panels and empty panes are gaps
 # (VS Code chords have at most two key presses, see vscode-config/README.md); they follow in keybindings.json.
@@ -186,6 +189,11 @@ GAPS = {
     'project_panel::Duplicate': 'The VS Code explorer has no duplicate command.',
 }
 
+# Global Zed tasks without a VS Code user task, with the reason.
+TASK_GAPS = {
+    'Ollama: Modelle anzeigen': 'Ollama features stay Zed-only (decision 23).',
+}
+
 
 def action_id(action):
     """Return a stable text id for a Zed action (`name` or `name <args as compact JSON>`)."""
@@ -298,6 +306,62 @@ def vscode_vim_bindings(settings, mode):
             raise ValueError(f'duplicate VSCodeVim binding {before} in {mode}')
         found[before] = tuple(binding.get('after', ())) + tuple(command_text(c) for c in binding.get('commands', ()))
     return found
+
+
+def run_task_labels(settings, keybindings):
+    """Return the task labels that VSCodeVim bindings and keybindings.json start via runTask."""
+    targets = [t for mode in VIM_SETTINGS for ts in vscode_vim_bindings(settings, mode).values() for t in ts]
+    targets += [command_text(b) for b in keybindings]
+    return {t.removeprefix(f'{RUN_TASK} ') for t in targets if t.startswith(f'{RUN_TASK} ')}
+
+
+def arg_text(arg):
+    """Return the plain value of a VS Code task argument (string or {value, quoting})."""
+    return arg['value'] if isinstance(arg, dict) else arg
+
+
+class VSCodeTaskParityTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.zed = {t['label']: t for t in jsonc(ZED_TASKS.read_text(encoding='utf-8'))}
+        tasks = jsonc(VSCODE_TASKS.read_text(encoding='utf-8'))
+        cls.version = tasks['version']
+        cls.vscode = {t['label']: t for t in tasks['tasks']}
+
+    def test_version(self):
+        self.assertEqual(self.version, '2.0.0')
+
+    def test_labels_match_zed(self):
+        self.assertEqual(set(TASK_GAPS) - set(self.zed), set(), 'task gap without Zed task')
+        self.assertEqual(set(self.vscode), set(self.zed) - set(TASK_GAPS))
+        for label, reason in TASK_GAPS.items():
+            self.assertTrue(reason.strip(), label)
+
+    def test_commands_match_zed(self):
+        for label, task in self.vscode.items():
+            with self.subTest(label=label):
+                self.assertEqual(task['command'], self.zed[label]['command'])
+                self.assertEqual([arg_text(a) for a in task.get('args', [])], self.zed[label].get('args', []))
+
+    def test_tasks_run_in_workspace_folder(self):
+        for label, task in self.vscode.items():
+            with self.subTest(label=label):
+                self.assertEqual(task['options']['cwd'], '${workspaceFolder}')
+
+    def test_new_terminal_like_zed(self):
+        for label, task in self.vscode.items():
+            with self.subTest(label=label):
+                panel = task.get('presentation', {}).get('panel', 'shared')
+                self.assertEqual(panel == 'new', self.zed[label].get('use_new_terminal', False))
+
+    def test_run_task_keys_point_to_existing_labels(self):
+        settings = jsonc(VSCODE_SETTINGS.read_text(encoding='utf-8'))
+        keybindings = jsonc(VSCODE_KEYBINDINGS.read_text(encoding='utf-8'))
+        project = {t['label'] for path in ZED_PROJECT_TASKS for t in jsonc(path.read_text(encoding='utf-8'))}
+        self.assertTrue(project, 'no project template tasks found')
+        labels = run_task_labels(settings, keybindings)
+        self.assertTrue(labels)
+        self.assertEqual(labels - set(self.vscode) - {p for p in project if p.startswith('dev: ')}, set())
 
 
 class VSCodeKeyParityTests(unittest.TestCase):
