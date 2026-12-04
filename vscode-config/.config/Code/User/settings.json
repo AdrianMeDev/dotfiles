@@ -22,6 +22,8 @@
   "editor.minimap.enabled": false,
 
   "window.restoreWindows": "all",
+  // Wie Zed (space p r: create_new_window false): Ordner im aktuellen Fenster öffnen.
+  "window.openFoldersInNewWindow": "off",
   "window.confirmBeforeClose": "never",
   "workbench.startupEditor": "none",
   "files.autoSave": "onFocusChange",

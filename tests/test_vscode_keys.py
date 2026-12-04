@@ -430,6 +430,13 @@ class VSCodeKeyParityTests(unittest.TestCase):
         bound = {t[0].removeprefix(f'{RUN_TASK} ') for t in targets if t[0].startswith(f'{RUN_TASK} ')}
         self.assertEqual(bound, labels)
 
+    def test_open_recent_reuses_window_like_zed(self):
+        reuse = [action for _, _, action in zed_vim_bindings(self.keymap)
+                 if isinstance(action, list) and action[0] == 'projects::OpenRecent'
+                 and action[1].get('create_new_window') is False]
+        self.assertTrue(reuse, 'Zed opens recent projects in a new window? update this test')
+        self.assertEqual(self.settings.get('window.openFoldersInNewWindow'), 'off')
+
     def test_surround_stays_enabled_for_builtin_visual_s(self):
         self.assertIsNot(self.settings.get('vim.surround', True), False)
 

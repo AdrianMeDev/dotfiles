@@ -97,6 +97,8 @@ Ergebnis des M20-Spikes. Kein VS Code lokal: Befehls-IDs und `when`-Klauseln sta
 - Terminal: `ctrl+shift+h/j/k/l` (Ersetzen in Dateien, Suchdetails, Zeile löschen, alle Vorkommen) – nur bei Terminal-Fokus.
 - Explorer: Einzelbuchstaben ersetzen dort die Tippen-zum-Springen-Suche.
 - VSCodeVim: `-` (Zeile hoch), visuelles `J` (Zeilen verbinden) und `K` – wie in Zed.
+- `window.openFoldersInNewWindow: off` – `Space p r` und `code PFAD` öffnen Ordner im aktuellen Fenster statt in einem neuen,
+  wie Zed (`create_new_window: false`).
 
 User-`keybindings.json` hat Vorrang vor den Extension-Bindings von VSCodeVim; `vim.handleKeys` bleibt daher unverändert.
 
@@ -157,3 +159,4 @@ Manuelle Abnahme in VS Code steht aus (kein VS Code lokal, Details in `.agent/no
 - Explorer-Einzeltasten greifen nicht im Umbenennen- bzw. Filterfeld.
 - User-Tasks laufen in Remote-WSL-Fenstern auf der WSL-Seite; `type: shell` findet `claude.cmd` unter Windows.
 - Ob Extensions bei Remote-WSL automatisch auf die WSL-Seite kommen.
+- `Space p r`, Projekt wählen, Enter: öffnet im aktuellen Fenster (kein neues Fenster).
