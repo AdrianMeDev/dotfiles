@@ -180,6 +180,22 @@ sudo --preserve-env=GITHUB_TOKEN -u dev -i bash -s <<'EOF'
     }
 EOF
 
+printf '==> VS Code-Link prüfen\n'
+sudo --preserve-env=GITHUB_TOKEN -u dev -i bash -s <<'EOF'
+    set -euo pipefail
+    link="$HOME/.config/Code/User/settings.json"
+    [[ -L $link ]] || { printf 'VS Code-Link ist kein Symlink: %s\n' "$link" >&2; exit 1; }
+    target=$(readlink -f "$link")
+    [[ $target == "$HOME/dotfiles/vscode-config/.config/Code/User/settings.json" ]] || {
+        printf 'VS Code-Link zeigt falsch: %s -> %s\n' "$link" "$target" >&2
+        exit 1
+    }
+    [[ ! -e "$HOME/extensions.txt" && ! -e "$HOME/.config/Code/extensions.txt" ]] || {
+        printf 'Unerwartete vscode-config-Artefakte im HOME.\n' >&2
+        exit 1
+    }
+EOF
+
 printf '==> dot zed-template prüfen\n'
 sudo --preserve-env=GITHUB_TOKEN -u dev -i bash -s <<'EOF'
     set -euo pipefail

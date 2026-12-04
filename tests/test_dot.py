@@ -13,6 +13,9 @@ CORNE_RULE = ('KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{serial}=="vial:f64c
 DOT = REPO / 'dot/.local/bin/dot'
 
 
+VSCODE_EXTENSIONS = (REPO / 'vscode-config/extensions.txt').read_text(encoding='utf-8').split()
+
+
 class DotCliTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix='dotfiles-dot-')
@@ -353,6 +356,22 @@ class DotCliTests(unittest.TestCase):
                     'delta', 'shfmt', 'shellcheck', 'eza', 'yazi', 'tldr', 'just', 'lazydocker',
                     'zsh', 'tmux', 'git', 'stow', 'podman', 'claude', 'pi', 'ollama')
 
+    VSCODE_SETTINGS = REPO / 'vscode-config/.config/Code/User/settings.json'
+
+    def link_vscode(self):
+        link = self.home / '.config/Code/User/settings.json'
+        link.parent.mkdir(parents=True, exist_ok=True)
+        link.symlink_to(self.VSCODE_SETTINGS)
+        return link
+
+    def fake_code(self, installed=()):
+        """Install a stub `code` that lists `installed` extensions."""
+        listing = ''.join(f'{ext}\\n' for ext in installed)
+        script = (f'#!/bin/sh\necho "code $*" >> "{self.log}"\n'
+                  f'case "$1" in --list-extensions) printf "{listing}";; esac\n')
+        (self.base / 'fakebin/code').write_text(script)
+        (self.base / 'fakebin/code').chmod(0o755)
+
     def setup_doctor(self, omit=(), nvim='NVIM v0.12.1', missing='', extra=(), agents=True):
         bindir = self.base / 'fakebin'
         bindir.mkdir()
@@ -381,6 +400,7 @@ class DotCliTests(unittest.TestCase):
         for var in ('WAYLAND_DISPLAY', 'DISPLAY', 'XDG_CURRENT_DESKTOP', 'XDG_SESSION_TYPE', 'HYPRLAND_INSTANCE_SIGNATURE'):
             self.env.pop(var, None)
         self.env['container'] = 'podman'
+        self.link_vscode()
         local = self.home / '.gitconfig-local'
         local.write_text('[user]\n\tname = T\n\temail = t@example.invalid\n')
         local.chmod(0o600)
@@ -389,7 +409,8 @@ class DotCliTests(unittest.TestCase):
                            capture_output=True, stdin=subprocess.DEVNULL)
 
     def agent_files(self):
-        return sorted(p for p in self.home.rglob('*') if p.is_file() and p.name != '.gitconfig-local')
+        return sorted(p for p in self.home.rglob('*') if p.is_file() and p.name != '.gitconfig-local'
+                      and '.config/Code' not in p.as_posix())
 
     def test_doctor_agent_tools(self):
         self.setup_doctor(omit=('claude', 'pi', 'ollama'))
@@ -538,6 +559,59 @@ class DotCliTests(unittest.TestCase):
         self.assertIn('[WARN]    Vial-udev-Regel fehlt', result.stdout)
         result = self.desktop_doctor(rule='# custom\n', setup=False)
         self.assertIn('[WARN]    Vial-udev-Regel weicht ab', result.stdout)
+
+    def desktop_vscode_doctor(self, installed=None, link=True):
+        self.setup_doctor()
+        self.env.pop('container')
+        self.env['WAYLAND_DISPLAY'] = 'wayland-0'
+        if not link:
+            (self.home / '.config/Code/User/settings.json').unlink()
+        if installed is not None:
+            self.fake_code(installed)
+        before = self.snapshot()
+        result = self.run_dot('doctor')
+        self.assertEqual(self.snapshot(), before)
+        return result
+
+    def test_doctor_vscode_ok(self):
+        result = self.desktop_vscode_doctor(installed=[e.upper() for e in VSCODE_EXTENSIONS])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('[OK]      VS Code-Settings:', result.stdout)
+        self.assertIn('[OK]      VS Code-Extensions: vollständig.', result.stdout)
+        self.assertNotIn('code install', self.log.read_text())
+
+    def test_doctor_vscode_missing_extensions_warn(self):
+        result = self.desktop_vscode_doctor(installed=VSCODE_EXTENSIONS[2:])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f'[WARN]    VS Code-Extensions fehlen: {VSCODE_EXTENSIONS[0]} {VSCODE_EXTENSIONS[1]} (dot update).',
+                      result.stdout)
+
+    def test_doctor_vscode_without_code_hints(self):
+        result = self.desktop_vscode_doctor()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('[WARN]    VS Code fehlt; Extensions nicht geprüft', result.stdout)
+
+    def test_doctor_vscode_missing_link_fails(self):
+        result = self.desktop_vscode_doctor(installed=VSCODE_EXTENSIONS, link=False)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('[FEHLER]  VS Code-Settings: Link fehlt', result.stdout)
+
+    def test_doctor_vscode_foreign_file_fails(self):
+        self.setup_doctor()
+        self.env.pop('container')
+        self.env['WAYLAND_DISPLAY'] = 'wayland-0'
+        link = self.home / '.config/Code/User/settings.json'
+        link.unlink()
+        link.write_text('{}\n')
+        result = self.run_dot('doctor')
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('[FEHLER]  VS Code-Settings:', result.stdout)
+        self.assertIn('zeigt nicht ins Repo', result.stdout)
+
+    def test_doctor_vscode_headless_is_silent(self):
+        self.setup_doctor()
+        result = self.run_dot('doctor')
+        self.assertNotIn('VS Code', result.stdout)
 
     def test_doctor_corne_headless_is_silent(self):
         self.setup_doctor()
