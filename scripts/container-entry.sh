@@ -180,16 +180,18 @@ sudo --preserve-env=GITHUB_TOKEN -u dev -i bash -s <<'EOF'
     }
 EOF
 
-printf '==> VS Code-Link prüfen\n'
+printf '==> VS Code-Links prüfen\n'
 sudo --preserve-env=GITHUB_TOKEN -u dev -i bash -s <<'EOF'
     set -euo pipefail
-    link="$HOME/.config/Code/User/settings.json"
-    [[ -L $link ]] || { printf 'VS Code-Link ist kein Symlink: %s\n' "$link" >&2; exit 1; }
-    target=$(readlink -f "$link")
-    [[ $target == "$HOME/dotfiles/vscode-config/.config/Code/User/settings.json" ]] || {
-        printf 'VS Code-Link zeigt falsch: %s -> %s\n' "$link" "$target" >&2
-        exit 1
-    }
+    for f in settings.json keybindings.json tasks.json; do
+        link="$HOME/.config/Code/User/$f"
+        [[ -L $link ]] || { printf 'VS Code-Link ist kein Symlink: %s\n' "$link" >&2; exit 1; }
+        target=$(readlink -f "$link")
+        [[ $target == "$HOME/dotfiles/vscode-config/.config/Code/User/$f" ]] || {
+            printf 'VS Code-Link zeigt falsch: %s -> %s\n' "$link" "$target" >&2
+            exit 1
+        }
+    done
     [[ ! -e "$HOME/extensions.txt" && ! -e "$HOME/.config/Code/extensions.txt" ]] || {
         printf 'Unerwartete vscode-config-Artefakte im HOME.\n' >&2
         exit 1

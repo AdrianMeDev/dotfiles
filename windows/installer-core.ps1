@@ -452,7 +452,9 @@ function Get-ConfigEntries {
         New-CopyEntry (Join-Path $zed $name) (Join-Path $zedSource $name)
     }
     # VS Code settings need no text replacement: the shell is selected by the platform-specific profile keys.
-    New-CopyEntry (Join-Path $env:APPDATA 'Code/User/settings.json') (Join-Path $repo 'vscode-config/.config/Code/User/settings.json')
+    foreach ($name in 'settings.json', 'keybindings.json', 'tasks.json') {
+        New-CopyEntry (Join-Path $env:APPDATA "Code/User/$name") (Join-Path $repo "vscode-config/.config/Code/User/$name")
+    }
     foreach ($name in 'config.yaml', 'start-zebar.ps1', 'start-glazewm.ps1') {
         New-CopyEntry (Join-Path $glaze $name) (Join-Path $SourceRoot "glazewm/$name")
     }

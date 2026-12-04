@@ -548,12 +548,14 @@ Describe 'Windows installer' {
             $script:failingExtension = $null
         }
         AfterAll { $script:vscodeCli = $null }
-        It 'stages the repo settings.json unchanged' {
-            $path = Join-Path $env:APPDATA 'Code/User/settings.json'
-            $entry = @(Get-ConfigEntries $script:source 'archlinux' | Where-Object Path -eq $path)
-            $entry.Count | Should -Be 1
-            $expected = [IO.File]::ReadAllBytes((Join-Path $script:repo 'vscode-config/.config/Code/User/settings.json'))
-            [Convert]::ToBase64String($entry[0].Bytes) | Should -Be ([Convert]::ToBase64String($expected))
+        It 'stages the repo settings, keybindings and tasks unchanged' {
+            $entries = @(Get-ConfigEntries $script:source 'archlinux')
+            foreach ($name in 'settings.json', 'keybindings.json', 'tasks.json') {
+                $entry = @($entries | Where-Object Path -eq (Join-Path $env:APPDATA "Code/User/$name"))
+                $entry.Count | Should -Be 1 -Because $name
+                $expected = [IO.File]::ReadAllBytes((Join-Path $script:repo "vscode-config/.config/Code/User/$name"))
+                [Convert]::ToBase64String($entry[0].Bytes) | Should -Be ([Convert]::ToBase64String($expected)) -Because $name
+            }
         }
         It 'plans every extension without VS Code' {
             @(Get-VSCodeMissingExtensions $script:repo $null) | Should -Be $script:wanted

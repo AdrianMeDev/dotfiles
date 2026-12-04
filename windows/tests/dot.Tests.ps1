@@ -112,7 +112,9 @@ Describe 'Windows dot commands' {
         $script:installedExtensions = @($wanted | Select-Object -Skip 1)
         Update-WindowsDesktop $script:source -NoWsl 6>$null
         $script:extensionInstalls | Should -Be @($wanted | Select-Object -First 1)
-        Test-Path "$env:APPDATA/Code/User/settings.json" | Should -BeTrue
+        foreach ($name in 'settings.json', 'keybindings.json', 'tasks.json') {
+            Test-Path "$env:APPDATA/Code/User/$name" | Should -BeTrue
+        }
     }
     It 'reports missing VS Code extensions in the doctor and stays quiet without VS Code' {
         $wanted = @(Get-Content "$script:source/../vscode-config/extensions.txt" | Where-Object { $_.Trim() -and -not $_.StartsWith('#') })

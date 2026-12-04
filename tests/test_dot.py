@@ -356,13 +356,14 @@ class DotCliTests(unittest.TestCase):
                     'delta', 'shfmt', 'shellcheck', 'eza', 'yazi', 'tldr', 'just', 'lazydocker',
                     'zsh', 'tmux', 'git', 'stow', 'podman', 'claude', 'pi', 'ollama')
 
-    VSCODE_SETTINGS = REPO / 'vscode-config/.config/Code/User/settings.json'
+    VSCODE_USER = REPO / 'vscode-config/.config/Code/User'
+    VSCODE_FILES = ('settings.json', 'keybindings.json', 'tasks.json')
 
     def link_vscode(self):
-        link = self.home / '.config/Code/User/settings.json'
-        link.parent.mkdir(parents=True, exist_ok=True)
-        link.symlink_to(self.VSCODE_SETTINGS)
-        return link
+        for name in self.VSCODE_FILES:
+            link = self.home / '.config/Code/User' / name
+            link.parent.mkdir(parents=True, exist_ok=True)
+            link.symlink_to(self.VSCODE_USER / name)
 
     def fake_code(self, installed=()):
         """Install a stub `code` that lists `installed` extensions."""
@@ -560,12 +561,12 @@ class DotCliTests(unittest.TestCase):
         result = self.desktop_doctor(rule='# custom\n', setup=False)
         self.assertIn('[WARN]    Vial-udev-Regel weicht ab', result.stdout)
 
-    def desktop_vscode_doctor(self, installed=None, link=True):
+    def desktop_vscode_doctor(self, installed=None, unlink=None):
         self.setup_doctor()
         self.env.pop('container')
         self.env['WAYLAND_DISPLAY'] = 'wayland-0'
-        if not link:
-            (self.home / '.config/Code/User/settings.json').unlink()
+        if unlink:
+            (self.home / '.config/Code/User' / unlink).unlink()
         if installed is not None:
             self.fake_code(installed)
         before = self.snapshot()
@@ -592,9 +593,17 @@ class DotCliTests(unittest.TestCase):
         self.assertIn('[WARN]    VS Code fehlt; Extensions nicht geprüft', result.stdout)
 
     def test_doctor_vscode_missing_link_fails(self):
-        result = self.desktop_vscode_doctor(installed=VSCODE_EXTENSIONS, link=False)
+        result = self.desktop_vscode_doctor(installed=VSCODE_EXTENSIONS, unlink='settings.json')
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn('[FEHLER]  VS Code-Settings: Link fehlt', result.stdout)
+
+    def test_doctor_vscode_missing_keybindings_link_fails(self):
+        result = self.desktop_vscode_doctor(installed=VSCODE_EXTENSIONS, unlink='keybindings.json')
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('[FEHLER]  VS Code-Settings: Link fehlt: '
+                      f'{self.home}/.config/Code/User/keybindings.json', result.stdout)
+        self.assertIn('[OK]      VS Code-Settings: '
+                      f'{self.home}/.config/Code/User/tasks.json zeigt ins Repo.', result.stdout)
 
     def test_doctor_vscode_foreign_file_fails(self):
         self.setup_doctor()
