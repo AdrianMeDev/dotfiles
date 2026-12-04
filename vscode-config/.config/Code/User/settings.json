@@ -1,0 +1,122 @@
+// ============================================================================
+//  VS Code – globale Einstellungen (folgt zed-config/.config/zed/settings.json)
+//  Zed ist die Referenz; Lücken ohne Gegenstück stehen in tests/test_vscode.py.
+//
+//  Linux:   ~/.config/Code/User/settings.json   (Stow, --no-folding)
+//  Windows: %APPDATA%\Code\User\settings.json   (Kopie durch den Installer)
+//  Settings Sync bleibt aus: dieses Repo ist die einzige Quelle.
+// ============================================================================
+{
+  // ── Editor-Grundlagen ─────────────────────────────────────────────────────
+  "workbench.colorTheme": "Tokyo Night",
+  "editor.fontFamily": "Ioskeley Mono",
+  "editor.fontSize": 14,
+
+  "editor.lineNumbers": "relative",
+  "editor.cursorBlinking": "solid",
+  "editor.cursorSurroundingLines": 8,
+  "editor.scrollBeyondLastLine": true,
+  "editor.renderWhitespace": "selection",
+  "editor.rulers": [120],
+  "editor.wordWrap": "off",
+  "editor.minimap.enabled": false,
+
+  "window.restoreWindows": "all",
+  "window.confirmBeforeClose": "never",
+  "workbench.startupEditor": "none",
+  "files.autoSave": "onFocusChange",
+  "editor.formatOnSave": true,
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+
+  // ── VSCodeVim (Leader-Tasten folgen in M20) ───────────────────────────────
+  "vim.useSystemClipboard": true,
+  "vim.smartcase": true,
+  "vim.highlightedyank.enable": true,
+  "vim.highlightedyank.duration": 200,
+
+  // ── Oberfläche ────────────────────────────────────────────────────────────
+  "workbench.editor.showIcons": true,
+  "workbench.editor.decorations.badges": true,
+  "workbench.editor.decorations.colors": true,
+  "breadcrumbs.enabled": true,
+  "editor.inlayHints.enabled": "on",
+  "explorer.autoReveal": true,
+  "explorer.compactFolders": true,
+
+  "terminal.integrated.fontFamily": "IoskeleyMonoTerm Nerd Font Mono",
+  "terminal.integrated.fontSize": 14,
+  "terminal.integrated.defaultProfile.linux": "zsh",
+  "terminal.integrated.defaultProfile.windows": "PowerShell",
+  "terminal.integrated.copyOnSelection": true,
+
+  "git.blame.editorDecoration.enabled": true,
+
+  "files.exclude": {
+    "**/.git": true,
+    "**/.svn": true,
+    "**/.hg": true,
+    "**/.DS_Store": true,
+    "**/Thumbs.db": true,
+    "**/node_modules/.cache": true,
+    "**/.angular": true,
+    "**/__pycache__": true,
+    "**/.pytest_cache": true,
+    "**/.mypy_cache": true,
+    "**/.ruff_cache": true,
+    "**/bin/Debug": true,
+    "**/bin/Release": true,
+    "**/obj": true
+  },
+  "search.exclude": {
+    "**/.git": true,
+    "**/.svn": true,
+    "**/.hg": true,
+    "**/.DS_Store": true,
+    "**/Thumbs.db": true,
+    "**/node_modules/.cache": true,
+    "**/.angular": true,
+    "**/__pycache__": true,
+    "**/.pytest_cache": true,
+    "**/.mypy_cache": true,
+    "**/.ruff_cache": true,
+    "**/bin/Debug": true,
+    "**/bin/Release": true,
+    "**/obj": true
+  },
+
+  "telemetry.telemetryLevel": "off",
+
+  // ── Sprachen ──────────────────────────────────────────────────────────────
+  "[python]": {
+    "editor.tabSize": 4,
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.codeActionsOnSave": { "source.organizeImports.ruff": "explicit" }
+  },
+  "[typescript]": {
+    "editor.tabSize": 2,
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.codeActionsOnSave": { "source.fixAll.eslint": "explicit" }
+  },
+  "[typescriptreact]": { "editor.tabSize": 2, "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[javascript]": { "editor.tabSize": 2, "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[html]": { "editor.tabSize": 2, "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[css]": { "editor.tabSize": 2, "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[scss]": { "editor.tabSize": 2, "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[json]": { "editor.tabSize": 2 },
+  "[jsonc]": { "editor.tabSize": 2 },
+  "[yaml]": { "editor.tabSize": 2 },
+  "[csharp]": { "editor.tabSize": 4, "editor.defaultFormatter": "ms-dotnettools.csharp" },
+  "[markdown]": {
+    "editor.wordWrap": "on",
+    "editor.formatOnSave": false,
+    "files.trimTrailingWhitespace": false
+  },
+
+  // basedpyright ersetzt den Python-Sprachserver der Microsoft-Extension.
+  "python.languageServer": "None",
+  "basedpyright.analysis.typeCheckingMode": "standard",
+  "eslint.workingDirectories": [{ "mode": "auto" }],
+  "typescript.inlayHints.parameterNames.enabled": "literals",
+  "typescript.inlayHints.functionLikeReturnTypes.enabled": true
+}

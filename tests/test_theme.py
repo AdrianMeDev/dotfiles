@@ -32,6 +32,10 @@ EXCEPTIONS = {
     'window.blur.neovim': 'Neovim runs inside the terminal and inherits its blur and opacity.',
     'font.neovim': 'Neovim runs inside the terminal and inherits its font and size.',
     'font.size.ui_bar': 'ui (15) applies to Zed UI only.',
+    'vscode.font.size.ui': 'VS Code has no UI font size setting (only window.zoomLevel, which scales '
+                           'everything); ui (15) applies to Zed UI only.',
+    'vscode.window.blur': 'VS Code cannot blur or make its window transparent; the Tokyo Night '
+                          'theme stays opaque, so window.opacity and window.blur have no VS Code carrier.',
     'font': 'Fonts and sizes are set by the terminal; CLI/TUI tools inherit them.',
     'border': 'Rounded borders only apply where the tool supports them (fzf --border=rounded); '
               'tmux draws plain pane borders and Starship has none.',
@@ -355,6 +359,20 @@ class ParityTests(unittest.TestCase):
         self.assertTrue(surfaces)
         for key in surfaces:
             self.assertEqual(overrides[key], p['bg'] + window['alpha_hex'], key)
+
+    def test_vscode(self):
+        tokens = load_tokens()
+        font = tokens['font']
+        settings = jsonc(read('vscode-config/.config/Code/User/settings.json'))
+        self.assertEqual(settings['workbench.colorTheme'], tokens['meta']['name'])
+        self.assertEqual(settings['editor.fontFamily'], font['editor_family'])
+        self.assertEqual(settings['editor.fontSize'], font['size']['editor'])
+        self.assertEqual(settings['terminal.integrated.fontFamily'], font['terminal_family'])
+        self.assertEqual(settings['terminal.integrated.fontSize'], font['size']['terminal'])
+        for key in ('vscode.font.size.ui', 'vscode.window.blur'):
+            self.assertIn(key, EXCEPTIONS)
+        self.assertNotIn('window.zoomLevel', settings)
+        self.assertEqual(hexes(read('vscode-config/.config/Code/User/settings.json')), set())
 
     def test_wezterm(self):
         tokens = load_tokens()
