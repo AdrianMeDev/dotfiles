@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Project template parity: every Zed project task (.zed/) has a VS Code task (.vscode/) with the same label."""
+"""Project template parity: Zed project tasks and debug configs (.zed/) have VS Code counterparts (.vscode/)."""
 from pathlib import Path
 import re
 import sys
@@ -15,6 +15,10 @@ TEMPLATES = ('angular', 'django', 'dotnet')
 
 # Zed project tasks without a VS Code task, per template, with the reason (Paritaetsluecke).
 TASK_GAPS = {name: {} for name in TEMPLATES}
+# Zed debug configurations without a VS Code launch configuration, per template, with the reason.
+DEBUG_GAPS = {name: {} for name in TEMPLATES}
+# Zed debug adapter -> VS Code debug type (None: Zed's own "type" field is the VS Code type).
+ADAPTERS = {'JavaScript': None, 'Debugpy': 'debugpy', 'netcoredbg': 'coreclr'}
 # Long-running tasks: VS Code must not wait for them to finish.
 BACKGROUND = {'dev: run', 'ng: Tests (watch)'}
 # Zed task variable -> VS Code variable. ${ZED_SELECTED_TEXT:default} loses its default:
@@ -45,6 +49,18 @@ def zed_tasks(name):
 
 def vscode_tasks(name):
     return jsonc((VSCODE_PROJECTS / name / '.vscode/tasks.json').read_text(encoding='utf-8'))
+
+
+def zed_debug(name):
+    return {c['label']: c for c in jsonc((ZED_PROJECTS / name / '.zed/debug.json').read_text(encoding='utf-8'))}
+
+
+def zed_settings(name):
+    return jsonc((ZED_PROJECTS / name / '.zed/settings.json').read_text(encoding='utf-8'))
+
+
+def vscode_file(name, file):
+    return jsonc((VSCODE_PROJECTS / name / '.vscode' / file).read_text(encoding='utf-8'))
 
 
 def label_drift(zed, vscode, gaps):
@@ -134,6 +150,68 @@ class ProjectTaskParityTests(unittest.TestCase):
     def test_no_problem_matchers(self):
         for task, _ in self.each_task():
             self.assertEqual(task['problemMatcher'], [])
+
+
+class ProjectDebugParityTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.zed = {name: zed_debug(name) for name in TEMPLATES}
+        cls.files = {name: vscode_file(name, 'launch.json') for name in TEMPLATES}
+        cls.vscode = {name: {c['name']: c for c in cls.files[name]['configurations']} for name in TEMPLATES}
+        cls.tasks = {name: {t['label']: t for t in vscode_tasks(name)['tasks']} for name in TEMPLATES}
+
+    def each_config(self):
+        for name in TEMPLATES:
+            for label, config in self.vscode[name].items():
+                with self.subTest(template=name, name=label):
+                    yield name, config, self.zed[name][label]
+
+    def test_every_template_has_all_files(self):
+        for name in TEMPLATES:
+            for file in ('tasks.json', 'launch.json', 'settings.json'):
+                with self.subTest(template=name, file=file):
+                    self.assertIsInstance(vscode_file(name, file), dict)
+
+    def test_version(self):
+        for name in TEMPLATES:
+            self.assertEqual(self.files[name]['version'], '0.2.0', name)
+
+    def test_names_match_zed(self):
+        for name in TEMPLATES:
+            with self.subTest(template=name):
+                self.assertEqual(label_drift(self.zed[name], self.vscode[name], DEBUG_GAPS[name]), [])
+                names = [c['name'] for c in self.files[name]['configurations']]
+                self.assertEqual(len(names), len(set(names)), 'duplicate name')
+                for label, reason in DEBUG_GAPS[name].items():
+                    self.assertTrue(reason.strip(), label)
+
+    def test_new_zed_debug_config_without_counterpart_is_reported(self):
+        zed = {**self.zed['django'], 'Django: neu': {'label': 'Django: neu', 'adapter': 'Debugpy'}}
+        self.assertEqual(label_drift(zed, self.vscode['django'], {}), ['missing in VS Code: Django: neu'])
+
+    def test_request_and_type_like_zed(self):
+        for _, config, zed in self.each_config():
+            self.assertEqual(config['request'], zed['request'])
+            self.assertEqual(config['type'], ADAPTERS[zed['adapter']] or zed['type'])
+            self.assertNotIn('ZED_', str(config))
+
+    def test_build_runs_existing_finite_task(self):
+        for name, config, zed in self.each_config():
+            self.assertEqual(config.get('preLaunchTask'), zed.get('build'))
+            if 'preLaunchTask' in config:
+                task = self.tasks[name].get(config['preLaunchTask'])
+                self.assertIsNotNone(task, config['preLaunchTask'])
+                self.assertFalse(task.get('isBackground', False), 'background task never finishes')
+
+
+class ProjectSettingsParityTests(unittest.TestCase):
+    def test_scan_exclusions_are_excluded(self):
+        for name in TEMPLATES:
+            exclusions = [g for g in zed_settings(name).get('file_scan_exclusions', []) if g != '...']
+            settings = vscode_file(name, 'settings.json')
+            for key in ('files.exclude', 'search.exclude'):
+                with self.subTest(template=name, key=key):
+                    self.assertEqual({g for g in exclusions if settings.get(key, {}).get(g) is not True}, set())
 
 
 if __name__ == '__main__':

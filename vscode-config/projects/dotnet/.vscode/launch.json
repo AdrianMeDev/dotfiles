@@ -1,0 +1,35 @@
+// ============================================================================
+//  C# / .NET – Debug-Konfigurationen (folgt zed-config/projects/dotnet/.zed/debug.json)
+//  Debugger: coreclr (Extension C# / C# Dev Kit), gleiche Namen wie in Zed. Start: F5.
+//  "preLaunchTask" baut vorher mit "dev: build" (Zed: "build").
+//  ANPASSEN: Projektname + Target-Framework.
+// ============================================================================
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": ".NET: API starten (Debug)",
+      "type": "coreclr",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/MyApp.Api/bin/Debug/net10.0/MyApp.Api.dll",
+      "cwd": "${workspaceFolder}/src/MyApp.Api",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:5080"
+      },
+      "stopAtEntry": false,
+      "preLaunchTask": "dev: build"
+    },
+    {
+      "name": ".NET: Konsolen-App starten (Debug)",
+      "type": "coreclr",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/MyApp.Cli/bin/Debug/net10.0/MyApp.Cli.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/MyApp.Cli",
+      "console": "integratedTerminal",
+      "stopAtEntry": false,
+      "preLaunchTask": "dev: build"
+    }
+  ]
+}

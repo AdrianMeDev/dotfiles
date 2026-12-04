@@ -1,0 +1,21 @@
+// ============================================================================
+//  Angular – Projekteinstellungen (folgt zed-config/projects/angular/.zed/settings.json)
+//  Ergänzen die globalen Settings; Objekt-Settings wie "files.exclude" werden
+//  mit den globalen zusammengeführt. Sprachserver kommen aus den Extensions
+//  (angular.ng-template, dbaeumer.vscode-eslint) und brauchen hier nichts.
+// ============================================================================
+{
+  "[typescript]": {
+    "editor.codeActionsOnSave": { "source.fixAll.eslint": "explicit" }
+  },
+  "files.exclude": {
+    "**/.angular": true,
+    "**/dist": true,
+    "**/coverage": true
+  },
+  "search.exclude": {
+    "**/.angular": true,
+    "**/dist": true,
+    "**/coverage": true
+  }
+}

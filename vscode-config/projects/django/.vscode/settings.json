@@ -1,0 +1,18 @@
+// ============================================================================
+//  Django – Projekteinstellungen (folgt zed-config/projects/django/.zed/settings.json)
+//  Python-Umgebung: <space> c v (Interpreter wählen) – gilt für Tasks, Terminal, Debugger.
+//  Django-Templates: Sprache "django-html"/"django-txt" aus batisteo.vscode-django.
+// ============================================================================
+{
+  "files.associations": {
+    "**/templates/**/*.html": "django-html",
+    "**/templates/**/*.txt": "django-txt"
+  },
+  "[django-html]": {
+    "editor.tabSize": 2
+  },
+  "basedpyright.analysis.typeCheckingMode": "standard",
+  "basedpyright.analysis.diagnosticSeverityOverrides": {
+    "reportAttributeAccessIssue": "warning"
+  }
+}
