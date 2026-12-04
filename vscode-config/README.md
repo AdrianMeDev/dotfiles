@@ -1,11 +1,14 @@
-# VS Code-Setup (Basis)
+# VS Code-Setup
 
-VS Code als zweiter Editor neben Zed: Tokyo Night, Ioskeley Mono, VSCodeVim und dieselben Editor-Settings.
-Zed (`zed-config/`) ist die Referenz. Tastenkürzel, Leader und Tasks folgen in M20/M21.
+VS Code als zweiter Editor neben Zed: Tokyo Night, Ioskeley Mono, VSCodeVim, dieselben Editor-Settings, dieselben
+Tasten (Leader, `ctrl-hjkl`, Tabs, Debug, Explorer, `jk`) und dieselben globalen Tasks.
+Zed (`zed-config/`) ist die Referenz. Projektvorlagen (`dev: …`-Tasks, Debug-Konfigurationen) folgen in M21.
 
 ```
 vscode-config/
-├── .config/Code/User/settings.json   globale Settings (Stow, --no-folding)
+├── .config/Code/User/settings.json   globale Settings und VSCodeVim-Tasten (Stow, --no-folding)
+├── .config/Code/User/keybindings.json Tasten außerhalb von VSCodeVim (Panes, Terminal, Tabs, Debug, Explorer)
+├── .config/Code/User/tasks.json      globale Tasks mit denselben Labels wie Zed
 ├── extensions.txt                    Extension-IDs, sortiert; nur Ergänzen, nie Entfernen
 ├── .stow-local-ignore                README.md, extensions.txt und sich selbst nicht verlinken
 └── README.md
@@ -15,8 +18,8 @@ vscode-config/
 
 | System | Ablauf |
 |---|---|
-| Linux | `dot install` (Modul `apps`, Profil `desktop`) installiert VS Code (Arch AUR `visual-studio-code-bin`, Fedora `code` aus dem Microsoft-Repo; Debian und Profil `headless` ohne VS Code), Modul `dotfiles` verlinkt `~/.config/Code/User/settings.json` |
-| Windows | `.\windows\dot.ps1 install` installiert `Microsoft.VisualStudioCode` per winget und **kopiert** `settings.json` nach `%APPDATA%\Code\User` |
+| Linux | `dot install` (Modul `apps`, Profil `desktop`) installiert VS Code (Arch AUR `visual-studio-code-bin`, Fedora `code` aus dem Microsoft-Repo; Debian und Profil `headless` ohne VS Code), Modul `dotfiles` verlinkt `settings.json`, `keybindings.json` und `tasks.json` nach `~/.config/Code/User/` |
+| Windows | `.\windows\dot.ps1 install` installiert `Microsoft.VisualStudioCode` per winget und **kopiert** `settings.json`, `keybindings.json` und `tasks.json` nach `%APPDATA%\Code\User` |
 
 Paketquellen: Auf Arch kommt VS Code bewusst aus dem AUR (`visual-studio-code-bin`, PKGBUILD lädt den
 Microsoft-Build). Nur dieser Build hat den Microsoft-Marketplace und die proprietären Extensions aus der Liste
@@ -27,25 +30,46 @@ Fingerprint dem in `scripts/apps.sh` (`VSCODE_KEY_FPR`) hinterlegten Wert entspr
 Fehlende Extensions aus `extensions.txt` ergänzen `dot install` und `dot update` (`code --list-extensions` gegen die Liste).
 Sie laufen mit Benutzerrechten und werden unbeaufsichtigt installiert: neue IDs vor dem Eintragen prüfen
 (Publisher, exakte Schreibweise im Marketplace).
-Updates der Extensions macht VS Code selbst. `dot doctor` prüft Link bzw. Datei und fehlende Extensions.
+Updates der Extensions macht VS Code selbst. `dot doctor` prüft die drei Links bzw. Dateien und fehlende Extensions.
 
-`terminal.integrated.defaultProfile.linux` ist `zsh`, `.windows` ist `PowerShell`; deshalb ist die Datei auf beiden
+`terminal.integrated.defaultProfile.linux` ist `zsh`, `.windows` ist `PowerShell`; deshalb sind die Dateien auf beiden
 Systemen identisch.
 
 ## Wichtig
 
 - **Settings Sync bleibt aus.** Das Repo ist die einzige Quelle.
-- **UI-Änderungen landen im Repo (Linux).** `settings.json` ist ein Symlink; Änderungen über die Settings-Oberfläche
-  schreiben direkt in die Repo-Datei. Vor dem Commit mit `git diff vscode-config/` prüfen.
-- **Windows:** Die Datei ist eine Kopie. Änderungen in VS Code wirft `dot.ps1 install` bzw. `update` nur mit `-Backup`
+- **UI-Änderungen landen im Repo (Linux).** `settings.json`, `keybindings.json` und `tasks.json` sind Symlinks;
+  Änderungen über die Settings- oder Tastenkürzel-Oberfläche schreiben direkt in die Repo-Datei. Vor dem Commit mit
+  `git diff vscode-config/` prüfen.
+- **Windows:** Die Dateien sind Kopien. Änderungen in VS Code wirft `dot.ps1 install` bzw. `update` nur mit `-Backup`
   gesichert weg; gewünschte Änderungen vorher ins Repo übernehmen.
 - Git-Blame inline kommt von VS Code selbst (`git.blame.editorDecoration.enabled`), kein GitLens.
 
-## Tastenbelegung: Aufbau
+## Tastenbelegung
 
-Ergebnis des M20-Spikes. Referenz ist `zed-config/.config/zed/keymap.json`; jede Zed-Taste wird entweder auf einen
-VS-Code-Befehl gelegt, ist schon gleich belegt (`BUILTIN`) oder ist eine Paritätslücke mit Grund. Kein VS Code lokal:
-Befehls-IDs und `when`-Klauseln stammen aus der Doku und sind bis zur manuellen Abnahme unbestätigt.
+Gleiche Taste, gleiche Aktion wie in Zed. Die Kürzel stehen mit Spalte „VS Code“ im [`CHEATSHEET.md`](../CHEATSHEET.md#zed);
+nicht dort aufgeführt, aber ebenfalls gleich:
+
+| Taste | Kontext | Aktion |
+|---|---|---|
+| `j k` | Insert | zurück in den Normal-Modus |
+| `-` | Normal | aktuelle Datei im Explorer zeigen |
+| `J` / `K` | Visual | Zeilen nach unten / oben verschieben |
+| `Space d l` | Normal | Logpoint setzen |
+| `Ctrl+Shift+h/j/k/l` / `Alt+z` | Terminal | Fokus zwischen Panes / Panel maximieren |
+| `a` / `A` / `r` / `d` | Explorer | neue Datei / neuer Ordner / umbenennen / löschen |
+| `x` / `y` / `p` / `/` / `q` | Explorer | ausschneiden / kopieren / einfügen / im Ordner suchen / Seitenleiste zu |
+| `F4` | überall | Debug starten (VS-Code-Default „nächstes Suchergebnis“ entfällt) |
+
+**Paritätstest:** `tests/test_vscode_keys.py` liest das Zed-Keymap und prüft jede Taste aller Zed-Kontexte gegen
+`settings.json` (VSCodeVim) und `keybindings.json`: Zed-Aktion → VS-Code-Befehl (`ACTIONS`), schon gleich belegt
+(`BUILTIN_KEYS`) oder Paritätslücke mit Grund (`GAPS`). Eine neue Zed-Taste ohne Gegenstück, ein neuer Zed-Kontext oder
+ein Task-Label, das es in Zed nicht gibt, lässt den Test fehlschlagen. Neue Taste in Zed → dort eintragen, dann hier.
+
+### Aufbau
+
+Ergebnis des M20-Spikes. Kein VS Code lokal: Befehls-IDs und `when`-Klauseln stammen aus der Doku bzw. den
+`package.json` der Extensions und sind bis zur manuellen Abnahme unbestätigt (siehe [Offen](#offen)).
 
 | Zed-Kontext | Ziel in VS Code | `when` |
 |---|---|---|
@@ -53,7 +77,7 @@ Befehls-IDs und `when`-Klauseln stammen aus der Doku und sind bis zur manuellen 
 | `Pane` (`ctrl-1..9`) | `keybindings.json`, `workbench.action.openEditorAtIndexN`, `ctrl-9` → `lastEditorInGroup` | – |
 | Leader `VimControl && !menu` (`<space> …`) | `settings.json`: `vim.leader = <space>`, `vim.normalModeKeyBindingsNonRecursive` + `vim.visualModeKeyBindingsNonRecursive`; Tasks über `workbench.action.tasks.runTask` mit Label als `args` | Vim-intern |
 | Leader `EmptyPane`, `ProjectPanel`, `OutlinePanel`, `SharedScreen` | Paritätslücke (siehe Mehrfach-Akkorde) | – |
-| `VimControl && !menu` (`ctrl-hjkl`, `f9`, `g w`) | `keybindings.json`, `workbench.action.navigateLeft/Right/Up/Down`; `f9` = `BUILTIN`; `g w` (Helix-Sprung) offen, vorerst Paritätslücke | `editorTextFocus && vim.active && vim.mode != 'Insert'` |
+| `VimControl && !menu` (`ctrl-hjkl`, `f9`, `g w`) | `keybindings.json`, `workbench.action.navigateLeft/Right/Up/Down`; `f9` = `BUILTIN`; `g w` (Helix-Sprung) Paritätslücke | `editorTextFocus && vim.active && vim.mode != 'Insert'` |
 | `vim_mode == normal` (`shift-h/l`, `-`) | `settings.json`, `vim.normalModeKeyBindingsNonRecursive` | Vim-intern |
 | `vim_mode == visual` (`shift-j/k`, `shift-s`) | `settings.json`, `vim.visualModeKeyBindingsNonRecursive`; `shift-s` = `BUILTIN` (`vim.surround`) | Vim-intern |
 | `vim_mode == insert` (`j k`) | `settings.json`, `vim.insertModeKeyBindings` → `<Esc>` | Vim-intern |
@@ -87,15 +111,49 @@ Test mit „Developer: Toggle Keyboard Shortcuts Troubleshooting“ das Gegentei
 
 ## Paritätslücken gegenüber Zed
 
-Die vollständige Liste mit Begründung steht in `tests/test_vscode.py` (`GAPS`). Wichtigste Punkte:
+Eine Paritätslücke bleibt in VS Code frei, statt mit einer Ersatzaktion belegt zu werden. Die vollständigen Listen mit
+Begründung stehen in den Tests: Settings in `tests/test_vscode.py` (`GAPS`), Tasten und Tasks in
+`tests/test_vscode_keys.py` (`GAPS`, `TASK_GAPS`).
+
+**Settings:**
 
 - Kein Blur und keine Fenstertransparenz.
-- Zed-Agent, Ollama und Edit Predictions bleiben Zed-only.
-- Kein which-key-Popup; Leader-Tasten folgen in M20.
+- Kein which-key-Popup.
 - Inline-Diagnosetext bräuchte Error Lens; Wellenlinien und Hover bleiben.
 - Panel-Positionen (Outline, Debugger) sind in VS Code keine Settings.
 
+**Tasten:**
+
+| Zed-Taste | Aktion | Grund |
+|---|---|---|
+| `Space a a/n/m/i/s/t`, `Ctrl-Shift-A`, `Alt-\`, `Ctrl+Alt+l/j`, `Alt-w` | Zed-Agent, Edit Predictions | bleiben Zed-only (Entscheidung #23) |
+| `Space a p` | pi als Agent-Thread (ACP) | keine pi-Extension; `Space a P` startet pi im Terminal |
+| `Space p d` | Debug-Tasks öffnen | VS Code hat keine User-`launch.json`; globale Launch-Konfigurationen liegen in `settings.json` |
+| `Space c h` | Inlay-Hints umschalten | kein Befehl, nur das Setting `editor.inlayHints.enabled` |
+| `Space c l` | LSP neu starten | kein generischer Befehl, jede Sprach-Extension hat einen eigenen |
+| `Space g B` | Blame der ganzen Datei | eingebautes Git kann das nicht (Inline-Blame bleibt auf `Space g b`), kein GitLens |
+| `Space g C` | Commit-Editor | VS Code committet aus dem Eingabefeld der Quellcodeverwaltung |
+| `Space g s` | Stage umschalten | nur getrennt Stage/Unstage, kein Umschalten |
+| `Space g h` | Hunks im Editor zeigen | Hunks nur als Peek über nächste/vorige Änderung |
+| `Space d r` | Debug neu ausführen | kein eigener Befehl; Start nutzt die zuletzt gewählte Konfiguration |
+| `g w` | zu sichtbarem Wort springen | kein eingebauter Sprung; EasyMotion bedient sich anders |
+| `Shift-D` (Explorer) | Datei duplizieren | der Explorer hat keinen Befehl dafür |
+| Leader im Explorer, in leerer Pane, Outline | alle `Space …`-Tasten | VS-Code-Akkorde haben höchstens zwei Tastendrücke |
+
+**Tasks:** `Ollama: Modelle anzeigen` fehlt in `tasks.json` (Ollama bleibt Zed-only, Entscheidung #23).
+
+**Abweichungen ohne Lücke:** `Space a c` öffnet die Seitenleiste der Claude-Code-Extension statt eines ACP-Threads;
+`Space r n` führt den Test am Cursor aus (Zed: nächster Task); `Space c v` wählt nur den Python-Interpreter.
+`Ctrl-1..9` bei Terminal-Fokus geht an die Shell (nicht in `terminal.integrated.commandsToSkipShell`), in Zed wechselt es den Tab.
+
 ## Offen
 
-Ob Extensions bei Remote-WSL automatisch auf die WSL-Seite kommen, ist nicht verifiziert (`.agent/notes.md`).
-Bis dahin in Windows/WSL manuell prüfen.
+Manuelle Abnahme in VS Code steht aus (kein VS Code lokal, Details in `.agent/notes.md`):
+
+- Gleiches Verhalten wie in Zed: `Space f f`, `Space g g`, `Space a c`, `Ctrl-h/l`, `j k`.
+- Einzelnes `Ctrl+k` im Editor bzw. in der Seitenleiste schlägt das Akkord-Präfix `Ctrl+k …`.
+- Befehls-IDs ohne lokalen Check, z. B. `workbench.action.remote.showMenu`, `git.viewChanges`,
+  `git.revertSelectedRanges`, `filesExplorer.findInFolder`, `claude-vscode.sidebar.open`.
+- Explorer-Einzeltasten greifen nicht im Umbenennen- bzw. Filterfeld.
+- User-Tasks laufen in Remote-WSL-Fenstern auf der WSL-Seite; `type: shell` findet `claude.cmd` unter Windows.
+- Ob Extensions bei Remote-WSL automatisch auf die WSL-Seite kommen.

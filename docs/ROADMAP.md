@@ -235,7 +235,7 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
 - **Depends on:** M3, M5
 - **Size:** M, ~5 commits
 
-### M20 [~] Keybinding-Parität Zed ↔ VS Code
+### M20 [x] Keybinding-Parität Zed ↔ VS Code
 - **Goal:** Jede Zed-Taste (Leader, `ctrl-hjkl`, Projekt-Panel, Debug, Tabs, `jk`) löst in VS Code dieselbe Aktion aus oder ist dokumentierte Paritätslücke.
 - **Includes:** Spike `when`-Klauseln/Akkord-Konflikte, Leader-Tasten in VSCodeVim-Settings, `keybindings.json` (global, Panels, Terminal, Debug, Tabs), globale Tasks (Claude Code, pi, lazygit …) in User-`tasks.json`, Paritätstest Zed-Aktion → VS-Code-Befehl mit Ausnahmeliste, Kollisionsprüfung gegen `manifests/keybindings.tsv`, README `vscode-config/` + CHEATSHEET-Spalte
 - **Done when:** Paritätstest grün und schlägt bei einer neuen Zed-Taste ohne Gegenstück fehl; manuell: `<space> f f`, `<space> g g`, `<space> a c`, `ctrl-h/l`, `jk` verhalten sich in beiden Editoren gleich
@@ -284,3 +284,4 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
 - 2026-11-27: M18 Workflow-Doku + Router abgeschlossen (Skill `flow`, README mit Überblick/`.agent/`-Layout/Lizenz, CHEATSHEET-Befehlstabelle, Tests leiten Skill-Liste aus `skills/` ab; manuelle Abnahme offen: `/flow "kleiner Bug im Login"` empfiehlt `/refine fix` -> `/fix` in Claude und pi)
 - 2026-12-04: Editor-Parität Zed ↔ VS Code geplant (M19–M21, Entscheidungen #19–#23) nach `/grill`
 - 2026-12-04: M19 VS Code-Basis umgesetzt (Stow-Paket `vscode-config/`, Installation Linux/Windows, Extensions ergänzen, Settings-Parität mit Zed-Paritätstest, `dot doctor`); bleibt `[ ]`, bis Windows-Pester im CI grün ist; Remote-WSL-Extensions unter Scope „Later“
+- 2026-12-04: M20 Keybinding-Parität Zed ↔ VS Code abgeschlossen (VSCodeVim-Leader und -Motions in `settings.json`, `keybindings.json` für Panes/Terminal/Tabs/Debug/Explorer, globale `tasks.json` mit Zed-Labels, Paritätstest `tests/test_vscode_keys.py` mit `GAPS`/`TASK_GAPS`, Kollisionsprüfung gegen `manifests/keybindings.tsv`, Windows-Kopie und `dot doctor` für alle drei Dateien, README und CHEATSHEET-Spalte „VS Code“); manuelle Abnahme offen: `<space> f f`, `<space> g g`, `<space> a c`, `ctrl-h/l`, `jk` in VS Code wie in Zed, Befehls-IDs ohne lokalen VS-Code-Check (`vscode-config/README.md`, Abschnitt „Offen“), Pester im Windows-CI

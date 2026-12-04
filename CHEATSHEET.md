@@ -34,7 +34,7 @@
 | Code-Action / Rename / Format    | `Space c a` / `Space c r` / `Space c f`                    |
 | Diagnosen                        | `Space c d` (Zed) / `Space x n` / `Space x p` (Neovim)     |
 | Terminal umschalten / neu        | `Space t t` / `Space t n`                                  |
-| Split navigieren                 | `Ctrl-h/j/k/l` (Zed) / `Ctrl-W h/j/k/l` (Neovim)           |
+| Split navigieren                 | `Ctrl-h/j/k/l` (Zed, VS Code) / `Ctrl-W h/j/k/l` (Neovim)  |
 | Fenster / Workspace wechseln     | `Alt+h/j/k/l` / `Alt+1..9`                                 |
 | Dotfiles aktualisieren / prüfen  | `dot update` / `dot doctor`                                |
 | Agent in Zed                     | `Space a c` (Claude Code) / `Space a p` (pi)               |
@@ -68,76 +68,80 @@ git push
 
 ## Zed
 
-Die folgenden Kürzel kommen direkt aus `zed-config/.config/zed/keymap.json`.
+Die folgenden Kürzel kommen direkt aus `zed-config/.config/zed/keymap.json`. Spalte **VS Code**: `ja` = gleiche
+Taste, gleiche Aktion; `Lücke` = Paritätslücke, die Taste bleibt in VS Code frei (Gründe in
+[`vscode-config/README.md`](vscode-config/README.md#paritätslücken-gegenüber-zed)). Leader gilt in VS Code nur im
+Editor (Normal/Visual), nicht im Explorer oder in einer leeren Pane.
 
 ### Finden, Panels und Projekt
 
-| Kürzel                     | Aktion                                   |
-| -------------------------- | ---------------------------------------- |
-| `Space Space`, `Space f f` | Datei suchen                             |
-| `Space f g`, `Space /`     | Projektweit suchen                       |
-| `Space f b`, `Space ,`     | Tab-/Buffer-Wechsler                     |
-| `Space f s`                | Outline der aktuellen Datei              |
-| `Space f S`                | Projektsymbole                           |
-| `Space f c` / `Space f t`  | Command Palette / Theme wählen           |
-| `Space e` / `Space E`      | Project Panel / aktuelle Datei zeigen    |
-| `Space o`                  | Outline Panel                            |
-| `Space q` / `Space Q`      | Aktiven / andere Tabs schließen          |
-| `Space p r/o/w/W`          | Zuletzt geöffnet / Remote / WSL / Ordner in WSL |
-| `Space p s/k/t/d`          | Settings / Keymap / Tasks / Debug-Tasks  |
-| `Ctrl-P` / `Ctrl-Shift-P`  | Datei suchen / Command Palette           |
+| Kürzel                     | Aktion                                   | VS Code         |
+| -------------------------- | ---------------------------------------- | --------------- |
+| `Space Space`, `Space f f` | Datei suchen                             | ja              |
+| `Space f g`, `Space /`     | Projektweit suchen                       | ja              |
+| `Space f b`, `Space ,`     | Tab-/Buffer-Wechsler                     | ja              |
+| `Space f s`                | Outline der aktuellen Datei              | ja              |
+| `Space f S`                | Projektsymbole                           | ja              |
+| `Space f c` / `Space f t`  | Command Palette / Theme wählen           | ja              |
+| `Space e` / `Space E`      | Project Panel / aktuelle Datei zeigen    | ja              |
+| `Space o`                  | Outline Panel                            | ja              |
+| `Space q` / `Space Q`      | Aktiven / andere Tabs schließen          | ja              |
+| `Space p r/o`              | Zuletzt geöffnet / Remote (inkl. WSL)    | ja              |
+| `Space p s/k/t/d`          | Settings / Keymap / Tasks / Debug-Tasks  | `p d` Lücke     |
+| `Ctrl-P` / `Ctrl-Shift-P`  | Datei suchen / Command Palette           | ja (Standard)   |
 
 ### Fenster, Code und Git
 
-| Kürzel                | Aktion                                              |
-| --------------------- | --------------------------------------------------- |
-| `Space w v` / `w s`   | Split rechts / unten                                |
-| `Space w z/c/x/f`     | Zoom / zentriertes Layout / alle Docks zu / Vollbild |
-| `Space w h/l/j`       | Linkes / rechtes / unteres Dock umschalten          |
-| `Ctrl-h/j/k/l`        | Fokus zwischen Panes und Panels                     |
-| `Shift-h` / `Shift-l` | Voriger / nächster Tab                              |
-| `Ctrl-1..8` / `Ctrl-9` | Tab 1–8 / letzter Tab (`Alt+Zahl` gehört dem WM)   |
-| `Space c a/r/f`       | Code-Action / Rename / Format                       |
-| `Space c d`           | Diagnosen                                           |
-| `Space c i/t/u`       | Implementierung / Typdefinition / Referenzen        |
-| `Space c h/l/v`       | Inlay-Hints / LSP neu starten / Toolchain wählen    |
-| `Space g g`           | Git Panel                                           |
-| `Space g b` / `g B`   | Inline Blame / Blame                                |
-| `Space g d/c/C`       | Diff / Commit / Commit-Editor                       |
-| `Space g p/P/f`       | Push / Pull / Fetch                                 |
-| `Space g s/h/r/o`     | Stage umschalten / Hunks / Restore / Branch         |
-| `Space g l`           | lazygit (Task)                                      |
-| `g w`                 | Zu sichtbarem Wort springen                         |
+| Kürzel                | Aktion                                              | VS Code               |
+| --------------------- | --------------------------------------------------- | --------------------- |
+| `Space w v` / `w s`   | Split rechts / unten                                | ja                    |
+| `Space w z/c/x/f`     | Zoom / zentriertes Layout / alle Docks zu / Vollbild | ja                   |
+| `Space w h/l/j`       | Linkes / rechtes / unteres Dock umschalten          | ja                    |
+| `Ctrl-h/j/k/l`        | Fokus zwischen Panes und Panels                     | ja (Normal/Visual, Seitenleiste) |
+| `Shift-h` / `Shift-l` | Voriger / nächster Tab                              | ja                    |
+| `Ctrl-1..8` / `Ctrl-9` | Tab 1–8 / letzter Tab (`Alt+Zahl` gehört dem WM)   | ja                    |
+| `Space c a/r/f`       | Code-Action / Rename / Format                       | ja                    |
+| `Space c d`           | Diagnosen                                           | ja                    |
+| `Space c i/t/u`       | Implementierung / Typdefinition / Referenzen        | ja                    |
+| `Space c h/l/v`       | Inlay-Hints / LSP neu starten / Toolchain wählen    | nur `c v` (Python)    |
+| `Space g g`           | Git Panel                                           | ja                    |
+| `Space g b` / `g B`   | Inline Blame / Blame                                | nur `g b`             |
+| `Space g d/c/C`       | Diff / Commit / Commit-Editor                       | `g C` Lücke           |
+| `Space g p/P/f`       | Push / Pull / Fetch                                 | ja                    |
+| `Space g s/h/r/o`     | Stage umschalten / Hunks / Restore / Branch         | nur `g r/o`           |
+| `Space g l`           | lazygit (Task)                                      | ja                    |
+| `g w`                 | Zu sichtbarem Wort springen                         | Lücke                 |
 
 ### Tasks, Terminal, Debug und Markdown
 
-| Kürzel                  | Aktion                                         |
-| ----------------------- | ---------------------------------------------- |
-| `Space r r/b/t/l/f`     | `dev: run` / `build` / `test` / `lint` / `format` |
-| `Space r n/s/a`         | Nächster Task / Task wählen / letzten wiederholen |
-| `Space t t` / `Space t n` | Terminal umschalten / neues Terminal         |
-| `Ctrl+Alt+h/j/k/l`      | Im Terminal: Fokus zwischen Panes              |
-| `Space d d/c/o/i/u/p/s` | Debug starten / Continue / Over / Into / Out / Pause / Stop |
-| `Space d b` / `F9`      | Breakpoint umschalten                          |
-| `Space m p`             | Markdown-Vorschau                              |
+| Kürzel                  | Aktion                                         | VS Code              |
+| ----------------------- | ---------------------------------------------- | -------------------- |
+| `Space r r/b/t/l/f`     | `dev: run` / `build` / `test` / `lint` / `format` | ja (Tasks ab M21) |
+| `Space r n/s/a`         | Nächster Task / Task wählen / letzten wiederholen | ja (`r n`: Test an Cursor) |
+| `Space t t` / `Space t n` | Terminal umschalten / neues Terminal         | ja                   |
+| `Ctrl+Alt+h/j/k/l`      | Im Terminal: Fokus zwischen Panes              | ja                   |
+| `Space d d/c/o/i/u/p/s` | Debug starten / Continue / Over / Into / Out / Pause / Stop | ja      |
+| `Space d b` / `F9`      | Breakpoint umschalten                          | ja                   |
+| `Space m p`             | Markdown-Vorschau                              | ja                   |
 
-Die `dev: …`-Tasks kommen aus den Projektvorlagen (`dot zed-template angular|django|dotnet PFAD`).
+Die `dev: …`-Tasks kommen aus den Projektvorlagen (`dot zed-template angular|django|dotnet PFAD`); für VS Code
+folgen sie in M21.
 
 ### Agents (Claude Code / pi)
 
-| Kürzel                     | Aktion                                           |
-| -------------------------- | ------------------------------------------------ |
-| `Space a a`                | Agent Panel umschalten                           |
-| `Space a n`                | Neuer Zed-Agent-Thread                           |
-| `Space a c` / `Space a p`  | Claude Code / pi als externer Agent-Thread (ACP) |
-| `Space a C` / `Space a P`  | Claude Code / pi im Terminal (Task)              |
-| `Space a m`                | Modell wählen                                    |
-| `Space a i`                | Inline-Assist                                    |
-| `Space a s`                | Auswahl an Agent-Thread übergeben                |
-| `Space a t`                | Edit Predictions umschalten                      |
-| `Ctrl+Alt+l` / `Ctrl+Alt+j` | Edit Prediction / nächste Zeile annehmen        |
-| `Alt-w`                    | Nächstes Wort der Prediction annehmen            |
-| Visual: `S`, dann Zeichen  | Auswahl umschließen                              |
+| Kürzel                     | Aktion                                           | VS Code                  |
+| -------------------------- | ------------------------------------------------ | ------------------------ |
+| `Space a a`                | Agent Panel umschalten                           | Lücke                    |
+| `Space a n`                | Neuer Zed-Agent-Thread                           | Lücke                    |
+| `Space a c` / `Space a p`  | Claude Code / pi als externer Agent-Thread (ACP) | nur `a c` (Extension)    |
+| `Space a C` / `Space a P`  | Claude Code / pi im Terminal (Task)              | ja                       |
+| `Space a m`                | Modell wählen                                    | Lücke                    |
+| `Space a i`                | Inline-Assist                                    | Lücke                    |
+| `Space a s`                | Auswahl an Agent-Thread übergeben                | Lücke                    |
+| `Space a t`                | Edit Predictions umschalten                      | Lücke                    |
+| `Ctrl+Alt+l` / `Ctrl+Alt+j` | Edit Prediction / nächste Zeile annehmen        | Lücke                    |
+| `Alt-w`                    | Nächstes Wort der Prediction annehmen            | Lücke                    |
+| Visual: `S`, dann Zeichen  | Auswahl umschließen                              | ja (`vim.surround`)      |
 
 Anmeldung bei Claude einmalig mit `claude`. Die Befehle aus `agent-config/` gelten in Claude Code und pi:
 

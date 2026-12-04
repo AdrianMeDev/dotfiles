@@ -349,9 +349,10 @@ Konflikt-/Backup-Ablauf behandelt. `--dry-run` verändert auch bei der Migration
 Tokyo Night mit vorhandener Transparenz, Ioskeley Mono im Editor und die
 terminaloptimierte Nerd Font im integrierten Terminal. Vim-Modus, Space-Leader und Dock-Navigation bleiben.
 
-**VS Code:** Konfiguration aus dem Stow-Paket [`vscode-config/`](vscode-config/README.md) (`~/.config/Code/User/settings.json`),
+**VS Code:** Konfiguration aus dem Stow-Paket [`vscode-config/`](vscode-config/README.md) (`~/.config/Code/User/{settings,keybindings,tasks}.json`),
 mit Tokyo Night, Ioskeley Mono, VSCodeVim und den Editor-Settings von Zed; fehlende Extensions ergänzen `dot install` und
-`dot update`, `dot doctor` prüft sie. Settings Sync bleibt aus. Tasten und Projektvorlagen folgen in M20/M21.
+`dot update`, `dot doctor` prüft sie. Settings Sync bleibt aus. Dieselben Tasten (Leader, `Ctrl-h/j/k/l`, Tabs, Debug,
+Explorer, `jk`) und globalen Tasks wie in Zed, Paritätslücken im README; Projektvorlagen folgen in M21.
 Die Oberfläche nutzt einen 75-%-Tokyo-Night-Fensterhintergrund mit transparenten Editor- und Panel-Flächen.
 Lokale Edit Predictions verwenden Ollama mit `qwen2.5-coder:7b-base`; das Modell muss
 lokal geladen sein (`ollama pull qwen2.5-coder:7b-base`).
