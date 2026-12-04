@@ -228,7 +228,7 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
 - **Depends on:** M13, M14, M15, M16, M17
 - **Size:** S, ~3 commits
 
-### M19 [~] VS Code-Basis: Installation + Settings
+### M19 [x] VS Code-Basis: Installation + Settings
 - **Goal:** Nach `dot install` (Linux) bzw. `dot.ps1 install` (Windows) startet VS Code mit Tokyo Night, Ioskeley, Vim und denselben Editor-Settings wie Zed.
 - **Includes:** Paket `vscode` in `packages.tsv`/`winget.tsv`, Stow-Paket `vscode-config/` (`settings.json`, `extensions.txt`), Windows-Kopie nach `%APPDATA%\Code\User`, Extensions ergänzen im `apps`-Modul und `dot update`, Settings-Parität (Theme, Fonts, Zeilennummern, Autosave, Format on Save, Formatter je Sprache, basedpyright/ESLint, Ausschlüsse, Terminal, Git-Blame), VS-Code-Fall in `tests/test_theme.py`, `dot doctor` (Links, fehlende Extensions), Container-Matrix prüft Links
 - **Done when:** `dot install` verlinkt `~/.config/Code/User/settings.json`, fehlende Extensions werden installiert, `dot doctor` meldet nichts; Theme-Paritätstest grün; Windows-Pester grün
@@ -283,3 +283,4 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
 - 2026-11-27: M17 `/retro` + Kontextbudget sichtbar abgeschlossen (Skills `retro` im Fork und `writing-for-agents` als Referenz, Statusline mit Kontext %, Budget-Hinweise in `next`/`plan-commits`, Entscheidung #18; manuelle Abnahme offen: `/retro` nach M17 liefert Vorschläge mit Zielpfad, Statusline zeigt Kontext in %, pi-Footer-Kontext ungeprüft)
 - 2026-11-27: M18 Workflow-Doku + Router abgeschlossen (Skill `flow`, README mit Überblick/`.agent/`-Layout/Lizenz, CHEATSHEET-Befehlstabelle, Tests leiten Skill-Liste aus `skills/` ab; manuelle Abnahme offen: `/flow "kleiner Bug im Login"` empfiehlt `/refine fix` -> `/fix` in Claude und pi)
 - 2026-12-04: Editor-Parität Zed ↔ VS Code geplant (M19–M21, Entscheidungen #19–#23) nach `/grill`
+- 2026-12-04: M19 VS Code-Basis abgeschlossen (Stow-Paket `vscode-config/`, Installation Linux/Windows, Extensions ergänzen, Settings-Parität mit Zed-Paritätstest, `dot doctor`; Remote-WSL-Extensions und Pester im Windows-CI offen)
