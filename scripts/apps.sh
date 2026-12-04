@@ -50,11 +50,35 @@ install_zed() {
     upstream_installer zed https://zed.dev/install.sh sh
 }
 
-# Fedora has no VS Code in its repos: Microsoft repo plus signing key (the repo file path is overridable for tests).
+# Fedora has no VS Code in its repos: Microsoft repo plus its signing key, pinned by fingerprint
+# ("Microsoft (Release signing) <gpgsecurity@microsoft.com>"); rpm trusts an imported key for every repo.
+VSCODE_KEY_URL=https://packages.microsoft.com/keys/microsoft.asc
+VSCODE_KEY_FPR=BC528686B50D79E339D3721CEB3E94ADBE1229CF
+
+# sudo writes the repo file, so the path override only applies in tests (DOT_TEST=1).
+_vscode_repo_path() {
+    if [[ ${DOT_TEST:-} == 1 && -n ${VSCODE_REPO_FILE:-} ]]; then
+        printf '%s\n' "$VSCODE_REPO_FILE"
+    else
+        printf '%s\n' /etc/yum.repos.d/vscode.repo
+    fi
+}
+
+_vscode_import_key() {
+    workspace
+    local key="$WORK_DIR/microsoft.asc" fprs
+    download "$VSCODE_KEY_URL" "$key" || return $?
+    # Primary-key fingerprints only; the file must hold exactly the pinned key.
+    fprs=$(gpg --show-keys --with-colons "$key" | awk -F: '$1 == "pub" { p = 1; next } $1 == "fpr" && p { print $10; p = 0 }')
+    [[ $fprs == "$VSCODE_KEY_FPR" ]] ||
+        die "Microsoft-Signaturschlüssel hat einen unerwarteten Fingerprint: ${fprs:-keiner}"
+    sudo rpm --import "$key"
+}
+
 _vscode_repo_file() {
     printf '%s\n' '[code]' 'name=Visual Studio Code' 'baseurl=https://packages.microsoft.com/yumrepos/vscode' \
-        'enabled=1' 'gpgcheck=1' 'gpgkey=https://packages.microsoft.com/keys/microsoft.asc' |
-        sudo tee "${VSCODE_REPO_FILE:-/etc/yum.repos.d/vscode.repo}" >/dev/null
+        'enabled=1' 'gpgcheck=1' "gpgkey=$VSCODE_KEY_URL" |
+        sudo tee "$(_vscode_repo_path)" >/dev/null
 }
 
 install_vscode() {
@@ -65,8 +89,8 @@ install_vscode() {
     while IFS= read -r pkg; do
         if [[ $DISTRO_FAMILY == arch ]]; then pkgs+=("aur:$pkg"); else pkgs+=("$pkg"); fi
     done <<< "$resolved"
-    if [[ $DISTRO_FAMILY == fedora && ! -e ${VSCODE_REPO_FILE:-/etc/yum.repos.d/vscode.repo} ]]; then
-        run sudo rpm --import https://packages.microsoft.com/keys/microsoft.asc || return $?
+    if [[ $DISTRO_FAMILY == fedora && ! -e $(_vscode_repo_path) ]]; then
+        run _vscode_import_key || return $?
         run _vscode_repo_file || return $?
     fi
     pkg_install "${pkgs[@]}" || return $?

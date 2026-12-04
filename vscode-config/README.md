@@ -18,7 +18,15 @@ vscode-config/
 | Linux | `dot install` (Modul `apps`, Profil `desktop`) installiert VS Code (Arch AUR `visual-studio-code-bin`, Fedora `code` aus dem Microsoft-Repo; Debian und Profil `headless` ohne VS Code), Modul `dotfiles` verlinkt `~/.config/Code/User/settings.json` |
 | Windows | `.\windows\dot.ps1 install` installiert `Microsoft.VisualStudioCode` per winget und **kopiert** `settings.json` nach `%APPDATA%\Code\User` |
 
+Paketquellen: Auf Arch kommt VS Code bewusst aus dem AUR (`visual-studio-code-bin`, PKGBUILD lädt den
+Microsoft-Build). Nur dieser Build hat den Microsoft-Marketplace und die proprietären Extensions aus der Liste
+(`ms-dotnettools.csdevkit`, `ms-vscode-remote.remote-wsl`); `code` aus `extra` nutzt Open VSX, Flatpak sperrt
+Terminal und Toolchains in die Sandbox (Entscheidung #19 in `docs/ROADMAP.md`). Auf Fedora importiert `apps` den Microsoft-Schlüssel nur, wenn sein
+Fingerprint dem in `scripts/apps.sh` (`VSCODE_KEY_FPR`) hinterlegten Wert entspricht.
+
 Fehlende Extensions aus `extensions.txt` ergänzen `dot install` und `dot update` (`code --list-extensions` gegen die Liste).
+Sie laufen mit Benutzerrechten und werden unbeaufsichtigt installiert: neue IDs vor dem Eintragen prüfen
+(Publisher, exakte Schreibweise im Marketplace).
 Updates der Extensions macht VS Code selbst. `dot doctor` prüft Link bzw. Datei und fehlende Extensions.
 
 `terminal.integrated.defaultProfile.linux` ist `zsh`, `.windows` ist `PowerShell`; deshalb ist die Datei auf beiden
