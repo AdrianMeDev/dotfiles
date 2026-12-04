@@ -36,7 +36,7 @@ MAPPED = {
 }
 # Parity gaps (Paritaetsluecke): Zed settings without a VS Code counterpart in this milestone.
 GAPS = {
-    'which_key': 'VS Code has no which-key popup (decision 19); leader keys follow in M20.',
+    'which_key': 'VS Code has no which-key popup (decision 19); leader keys: tests/test_vscode_keys.py.',
     'ui_font_size': 'VS Code has no UI font size setting.',
     'experimental.theme_overrides': 'VS Code cannot blur or make its window transparent.',
     'session': 'VS Code restores unsaved buffers through hot exit; no separate setting.',
@@ -101,7 +101,7 @@ class VSCodeSettingsTests(unittest.TestCase):
         self.assertIs(v['vim.smartcase'], zed['use_smartcase_find'])
         self.assertIs(v['vim.highlightedyank.enable'], zed['highlight_on_yank_duration'] > 0)
         self.assertEqual(v['vim.highlightedyank.duration'], zed['highlight_on_yank_duration'])
-        self.assertNotIn('vim.leader', v, 'leader keys belong to M20')
+        self.assertEqual(v['vim.leader'], '<space>', 'key parity: tests/test_vscode_keys.py')
 
     def test_excludes_match_zed_scan_exclusions(self):
         expected = {glob: True for glob in ZED['file_scan_exclusions']}

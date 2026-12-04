@@ -1,0 +1,270 @@
+#!/usr/bin/env python3
+"""Key parity: every key of the Zed keymap (reference) does the same in VS Code or is a documented gap."""
+import json
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from test_keybindings import REPO, ZED_KEYMAP, jsonc  # noqa: E402
+
+VSCODE_SETTINGS = REPO / 'vscode-config/.config/Code/User/settings.json'
+
+# Zed context -> VSCodeVim modes that carry its keys. Leader keys in panels and empty panes are gaps
+# (VS Code chords have at most two key presses, see vscode-config/README.md); they follow in keybindings.json.
+LEADER_CONTEXT = ('(VimControl && !menu) || EmptyPane || SharedScreen || (ProjectPanel && not_editing) '
+                  '|| (OutlinePanel && not_editing)')
+VIM_CONTEXTS = {
+    LEADER_CONTEXT: ('normal', 'visual'),
+    'Editor && vim_mode == normal && !menu': ('normal',),
+    'Editor && vim_mode == visual && !menu': ('visual',),
+    'Editor && vim_mode == insert && !menu': ('insert',),
+}
+VIM_SETTINGS = {
+    'normal': 'vim.normalModeKeyBindingsNonRecursive',
+    'visual': 'vim.visualModeKeyBindingsNonRecursive',
+    'insert': 'vim.insertModeKeyBindings',
+}
+TASK_SPAWN = 'task::Spawn'
+RUN_TASK = 'workbench.action.tasks.runTask'
+# VS Code or VSCodeVim already binds the key to the same action; nothing to configure.
+BUILTIN = 'BUILTIN'
+
+# Zed action -> VS Code commands (or VSCodeVim `after` keys) in order. `task::Spawn <label>` maps to
+# `workbench.action.tasks.runTask <label>` automatically, so labels stay identical to Zed.
+ACTIONS = {
+    # f – find
+    'file_finder::Toggle': ('workbench.action.quickOpen',),
+    'pane::DeploySearch': ('workbench.action.findInFiles',),
+    'tab_switcher::Toggle': ('workbench.action.showEditorsInActiveGroup',),
+    'outline::Toggle': ('workbench.action.gotoSymbol',),
+    'project_symbols::Toggle': ('workbench.action.showAllSymbols',),
+    'command_palette::Toggle': ('workbench.action.showCommands',),
+    'theme_selector::Toggle': ('workbench.action.selectTheme',),
+    # p – projects and configuration
+    'projects::OpenRecent {"create_new_window":false}': ('workbench.action.openRecent',),
+    'projects::OpenRemote': ('workbench.action.remote.showMenu',),
+    'zed::OpenSettings': ('workbench.action.openSettingsJson',),
+    'zed::OpenKeymap': ('workbench.action.openGlobalKeybindingsFile',),
+    'zed::OpenTasks': ('workbench.action.tasks.openUserTasks',),
+    # panels
+    'project_panel::ToggleFocus': ('workbench.view.explorer',),
+    'pane::RevealInProjectPanel': ('workbench.files.action.showActiveFileInExplorer',),
+    'outline_panel::ToggleFocus': ('outline.focus',),
+    'pane::CloseActiveItem': ('workbench.action.closeActiveEditor',),
+    'pane::CloseOtherItems': ('workbench.action.closeOtherEditors',),
+    # w – windows, splits, docks
+    'pane::SplitRight': ('workbench.action.splitEditorRight',),
+    'pane::SplitDown': ('workbench.action.splitEditorDown',),
+    'workspace::ToggleZoom': ('workbench.action.toggleMaximizeEditorGroup',),
+    'workspace::ToggleCenteredLayout': ('workbench.action.toggleCenteredLayout',),
+    'workspace::CloseAllDocks': ('workbench.action.closeSidebar', 'workbench.action.closePanel',
+                                 'workbench.action.closeAuxiliaryBar'),
+    'workspace::ToggleLeftDock': ('workbench.action.toggleSidebarVisibility',),
+    'workspace::ToggleRightDock': ('workbench.action.toggleAuxiliaryBar',),
+    'workspace::ToggleBottomDock': ('workbench.action.togglePanel',),
+    'zed::ToggleFullScreen': ('workbench.action.toggleFullScreen',),
+    # c – code / LSP
+    'editor::ToggleCodeActions': ('editor.action.quickFix',),
+    'editor::Rename': ('editor.action.rename',),
+    'editor::Format': ('editor.action.formatDocument',),
+    'diagnostics::Deploy': ('workbench.actions.view.problems',),
+    'editor::GoToImplementation': ('editor.action.goToImplementation',),
+    'editor::GoToTypeDefinition': ('editor.action.goToTypeDefinition',),
+    'editor::FindAllReferences': ('references-view.findReferences',),
+    'toolchain::Select': ('python.setInterpreter',),
+    # g – git
+    'git_panel::ToggleFocus': ('workbench.view.scm',),
+    'editor::ToggleGitBlameInline': ('git.blame.toggleEditorDecoration',),
+    'git::Diff': ('git.viewChanges',),
+    'git::Commit': ('git.commit',),
+    'git::Push': ('git.push',),
+    'git::Pull': ('git.pull',),
+    'git::Fetch': ('git.fetch',),
+    'git::Restore': ('git.revertSelectedRanges',),
+    'git::Branch': ('git.checkout',),
+    # r – run / tasks
+    TASK_SPAWN: (RUN_TASK,),
+    'task::Rerun {"reevaluate_context":true}': ('workbench.action.tasks.reRunTask',),
+    'editor::SpawnNearestTask': ('testing.runAtCursor',),
+    # t – terminal
+    'terminal_panel::ToggleFocus': ('workbench.action.terminal.toggleTerminal',),
+    'workspace::NewTerminal': ('workbench.action.terminal.new',),
+    # d – debug
+    'debugger::Start': ('workbench.action.debug.start',),
+    'editor::ToggleBreakpoint': ('editor.debug.action.toggleBreakpoint',),
+    'editor::EditLogBreakpoint': ('editor.debug.action.addLogPoint',),
+    'debugger::Continue': ('workbench.action.debug.continue',),
+    'debugger::StepOver': ('workbench.action.debug.stepOver',),
+    'debugger::StepInto': ('workbench.action.debug.stepInto',),
+    'debugger::StepOut': ('workbench.action.debug.stepOut',),
+    'debugger::Pause': ('workbench.action.debug.pause',),
+    'debugger::Stop': ('workbench.action.debug.stop',),
+    'debugger::Restart': ('workbench.action.debug.restart',),
+    'debugger::FocusVariables': ('workbench.debug.variablesView.focus',),
+    'debugger::FocusConsole': ('workbench.debug.action.focusRepl',),
+    'debug_panel::ToggleFocus': ('workbench.view.debug',),
+    # a – AI (decision 23)
+    'agent::NewExternalAgentThread {"agent":{"custom":{"name":"claude-acp"}}}': ('claude-vscode.sidebar.open',),
+    # m – markdown
+    'markdown::OpenPreviewToTheSide': ('markdown.showPreviewToSide',),
+    # Vim normal / visual / insert
+    'pane::ActivatePreviousItem': ('workbench.action.previousEditorInGroup',),
+    'pane::ActivateNextItem': ('workbench.action.nextEditorInGroup',),
+    'editor::MoveLineDown': ('editor.action.moveLinesDownAction',),
+    'editor::MoveLineUp': ('editor.action.moveLinesUpAction',),
+    'vim::PushAddSurrounds': BUILTIN,
+    'vim::NormalBefore': ('<Esc>',),
+}
+
+# Parity gaps (Paritaetsluecke): Zed actions whose key stays free in VS Code, with the reason.
+ZED_ONLY_AI = 'Zed agent, Ollama and edit predictions stay Zed-only (decision 23).'
+GAPS = {
+    'zed::OpenDebugTasks': 'VS Code has no user-level launch.json; global launch configs live in settings.json.',
+    'editor::ToggleInlayHints': 'VS Code has no command to toggle inlay hints, only editor.inlayHints.enabled.',
+    'editor::RestartLanguageServer': 'VS Code has no generic restart; each language extension has its own.',
+    'git::Blame': 'Built-in Git has no full-file blame view (inline blame stays on `space g b`), no GitLens.',
+    'git::ExpandCommitEditor': 'VS Code commits from the SCM input box; no separate commit editor command.',
+    'git::ToggleStaged': 'Built-in Git can stage or unstage, but has no toggle.',
+    'editor::ToggleSelectedDiffHunks': 'VS Code shows hunks only as peek via next/previous change, not in place.',
+    'debugger::Rerun': 'VS Code has no separate rerun; Start runs the last selected configuration.',
+    'agent::ToggleFocus': ZED_ONLY_AI,
+    'agent::NewThread': ZED_ONLY_AI,
+    'agent::ToggleModelSelector': ZED_ONLY_AI,
+    'assistant::InlineAssist': ZED_ONLY_AI,
+    'agent::AddSelectionToThread': ZED_ONLY_AI,
+    'editor::ToggleEditPrediction': ZED_ONLY_AI,
+    'editor::ShowEditPrediction': ZED_ONLY_AI,
+    'agent::NewExternalAgentThread {"agent":{"custom":{"name":"pi-acp"}}}':
+        'pi has no VS Code extension; `space a P` starts it in the terminal (decision 23).',
+}
+
+
+def action_id(action):
+    """Return a stable text id for a Zed action (`name` or `name <args as compact JSON>`)."""
+    if isinstance(action, str):
+        return action
+    name, args = action
+    if name == TASK_SPAWN:
+        return f'{TASK_SPAWN} {args["task_name"]}'
+    return f'{name} {json.dumps(args, sort_keys=True, separators=(",", ":"))}'
+
+
+def expected(action):
+    """Return the VS Code target tuple, BUILTIN, None for a gap, or raise KeyError when unmapped."""
+    ident = action_id(action)
+    if ident in GAPS:
+        return None
+    if ident.startswith(f'{TASK_SPAWN} '):
+        return (f'{RUN_TASK} {ident.removeprefix(f"{TASK_SPAWN} ")}',)
+    return ACTIONS[ident]
+
+
+def vim_keys(chord):
+    """Translate a Zed key sequence to a VSCodeVim `before` tuple (leader = space)."""
+    keys = []
+    for part in chord.split(' '):
+        if part == 'space':
+            keys.append('<leader>')
+        elif part.startswith('shift-') and len(part) == len('shift-') + 1:
+            keys.append(part[-1].upper())
+        elif len(part) == 1:
+            keys.append(part)
+        else:
+            raise ValueError(f'no VSCodeVim notation for {part!r} in {chord!r}')
+    return tuple(keys)
+
+
+def zed_vim_bindings(keymap):
+    """Yield (context, chord, action) for the Vim contexts; `null` removes a Zed default and is skipped."""
+    for entry in keymap:
+        if entry.get('context') in VIM_CONTEXTS:
+            for chord, action in entry['bindings'].items():
+                if action is not None:
+                    yield entry['context'], chord, action
+
+
+def unmapped(keymap):
+    """Return Zed bindings of the Vim contexts that are neither mapped, BUILTIN nor a gap."""
+    missing = []
+    for _, chord, action in zed_vim_bindings(keymap):
+        try:
+            expected(action)
+        except KeyError:
+            missing.append(f'{chord}: {action_id(action)}')
+    return missing
+
+
+def expected_vim_bindings(keymap, mode):
+    """Return {before: target} that VSCodeVim must define for one mode."""
+    found = {}
+    for context, chord, action in zed_vim_bindings(keymap):
+        target = expected(action)
+        if mode in VIM_CONTEXTS[context] and target not in (None, BUILTIN):
+            found[vim_keys(chord)] = target
+    return found
+
+
+def command_text(command):
+    if isinstance(command, str):
+        return command
+    return f'{command["command"]} {command["args"]}' if 'args' in command else command['command']
+
+
+def vscode_vim_bindings(settings, mode):
+    """Return {before: target} from a VSCodeVim key binding list; duplicates raise."""
+    found = {}
+    for binding in settings.get(VIM_SETTINGS[mode], []):
+        before = tuple(binding['before'])
+        if before in found:
+            raise ValueError(f'duplicate VSCodeVim binding {before} in {mode}')
+        found[before] = tuple(binding.get('after', ())) + tuple(command_text(c) for c in binding.get('commands', ()))
+    return found
+
+
+class VSCodeKeyParityTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.keymap = jsonc(ZED_KEYMAP.read_text(encoding='utf-8'))
+        cls.settings = jsonc(VSCODE_SETTINGS.read_text(encoding='utf-8'))
+
+    def test_vim_contexts_exist_in_zed(self):
+        contexts = {entry.get('context') for entry in self.keymap}
+        self.assertEqual(set(VIM_CONTEXTS) - contexts, set(), 'Zed context renamed? update VIM_CONTEXTS')
+
+    def test_every_zed_vim_key_is_mapped_builtin_or_a_gap(self):
+        self.assertEqual(unmapped(self.keymap), [])
+
+    def test_new_zed_key_without_counterpart_is_reported(self):
+        keymap = [{'context': LEADER_CONTEXT, 'bindings': {'space z z': 'zed::Unknown'}}]
+        self.assertEqual(unmapped(keymap), ['space z z: zed::Unknown'])
+
+    def test_gaps_have_reasons_and_no_stale_entries(self):
+        used = {action_id(action) for _, _, action in zed_vim_bindings(self.keymap)}
+        for ident, reason in GAPS.items():
+            self.assertTrue(reason.strip(), ident)
+        self.assertEqual(set(GAPS) - used, set(), 'gap without Zed binding')
+        self.assertEqual(set(ACTIONS) - used, set(), 'mapping without Zed binding')
+        self.assertEqual(set(ACTIONS) & set(GAPS), set(), 'action is both mapped and a gap')
+
+    def test_leader_is_space(self):
+        self.assertEqual(self.settings['vim.leader'], '<space>')
+
+    def test_vscodevim_bindings_match_zed(self):
+        for mode in VIM_SETTINGS:
+            with self.subTest(mode=mode):
+                self.assertEqual(vscode_vim_bindings(self.settings, mode), expected_vim_bindings(self.keymap, mode))
+
+    def test_task_keys_use_zed_labels(self):
+        labels = {action[1]['task_name'] for _, _, action in zed_vim_bindings(self.keymap)
+                  if isinstance(action, list) and action[0] == TASK_SPAWN}
+        targets = vscode_vim_bindings(self.settings, 'normal').values()
+        bound = {t[0].removeprefix(f'{RUN_TASK} ') for t in targets if t[0].startswith(f'{RUN_TASK} ')}
+        self.assertEqual(bound, labels)
+
+    def test_surround_stays_enabled_for_builtin_visual_s(self):
+        self.assertIsNot(self.settings.get('vim.surround', True), False)
+
+
+if __name__ == '__main__':
+    unittest.main()
