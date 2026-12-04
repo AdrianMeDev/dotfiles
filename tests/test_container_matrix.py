@@ -127,6 +127,23 @@ class ContainerMatrixTests(unittest.TestCase):
             self.assertTrue((REPO / 'hypr/.config/hypr' / link).is_file())
         self.assertTrue((REPO / 'hypr/.config/systemd/user/hyprland-session.target').is_file())
 
+    def test_entry_script_checks_editor_template_for_both_editors(self):
+        entry = (REPO / 'scripts' / 'container-entry.sh').read_text(encoding='utf-8')
+        self.assertIn('dot editor-template dotnet /tmp/x', entry)
+        # The second run goes through both names, so the alias is exercised too.
+        self.assertIn('for cmd in editor-template zed-template', entry)
+        self.assertIn('ist bereits aktuell.', entry)
+        for editor_dir, files in (
+            ('zed-config/projects/dotnet/.zed', ('settings.json', 'tasks.json', 'debug.json')),
+            ('vscode-config/projects/dotnet/.vscode', ('settings.json', 'tasks.json', 'launch.json')),
+        ):
+            self.assertIn(f'$HOME/dotfiles/{editor_dir}/$f', entry)
+            for name in files:
+                self.assertTrue((REPO / editor_dir / name).is_file(), f'{editor_dir}/{name}')
+        # vscode-config/projects must not be stowed into $HOME.
+        vscode_block = entry.split("'==> VS Code-Links prüfen\\n'", 1)[1].split('EOF', 2)[1]
+        self.assertIn('$HOME/projects', vscode_block)
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
