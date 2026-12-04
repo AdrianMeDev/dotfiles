@@ -1,5 +1,5 @@
  Roadmap: Dotfiles – eine Dev-Umgebung für Linux und Windows 11
-Updated: 2026-11-27
+Updated: 2026-12-04
 
 ## Vision
 Mit einem Befehl entsteht auf einem frischen CachyOS/Arch, Fedora, Debian/Ubuntu oder Windows 11 (+ WSL2 Arch)
@@ -19,6 +19,8 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
 - **Agent-Workflow v2 (M12–M18):** Ideen aus mattpocock/skills (MIT) angepasst übernehmen – `/grill` + Glossar/ADR,
     `/refine` (Prompt-Refiner), `/fix`, `/inspect` (Standards + Spec), `/diagnose`, `/retro`; alle KI-Dateien lokal unter `.agent/`,
     Git-Schreibaktionen nur durch den Menschen, ≤ ~150k Token pro Agent durch Dateien als Gedächtnis
+- **Editor-Parität (M19–M21):** VS Code als zweiter Editor mit denselben Settings, Tasten (Vim + Leader), Tasks und
+    Projektvorlagen wie Zed; Zed bleibt Referenz, Lücken (Ollama-Agent, Ghost-Text, pi-ACP, Blur) sind dokumentiert
 - **Later:** Secrets/SSH-Keys über einen Passwortmanager, Visual Studio/Rider-Settings, macOS, Fedora Atomic
 - **Not planned:** Desktop auf Debian, KDE-/Treiber-/Monitor-Einstellungen verwalten, bitidentische Builds
 
@@ -40,7 +42,7 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
   ```
 - **Core data:** `manifests/packages.tsv` (logischer Name → Paketname je Distro), `mise/config.toml` (Tools),
   `manifests/keybindings.tsv` (Aktion → Linux-/Windows-Binding), `theme/tokens.toml` (Palette, Fonts, Deckkraft, Blur, Rahmen),
-  Stow-Pakete, `zed-config/`, `agent-config/`
+  Stow-Pakete, `zed-config/`, `vscode-config/` (folgt `zed-config/`, Paritätstest mit Zuordnung Zed-Aktion → VS-Code-Befehl), `agent-config/`
 - **Agent-Workflow (M12+):**
   ```
   /refine ─► .agent/prompts/<slug>.md ─┬► /plan-roadmap ─► .agent/ROADMAP.md (oder docs/ROADMAP.md)
@@ -72,6 +74,11 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
 | 16 | `/inspect` (statt `/review`) läuft in der Hauptsession ohne `context: fork` und startet die zwei Achsen per Agent-Tool als frische Subagents (parallel, Typ `general-purpose`, Modell sonnet; Haupt-Skill sonnet/medium, er orchestriert nur und schreibt den Bericht); pi: Achsen nacheinander mit frischem Lesen. Name `inspect`, weil `/review` in Claude Code eingebaut ist | Subagents starten keine weiteren Subagents (Claude-Code-Doku zu Subagents), ein Fork von `next` kann also nicht prüfen; Hauptsession-Skills können mehrere Agent-Aufrufe in einer Nachricht parallel starten; kein Namenskonflikt mit `/review` und Skill `code-review` | `/review` als Name, Prüfung im Fork |
 | 17 | Der Fehlersuche-Skill heißt `diagnose` statt `debug`; die TDD-Leitlinie ist der Referenz-Skill `tdd` (`user-invocable: false`), auf den `next`, `fix` und `diagnose` verweisen | `/debug` ist in Claude Code eingebaut (wie `/review`); eine Quelle für die Test-Regeln statt Kopien in drei Skills | Name `debug`, TDD-Regeln in jedem Skill wiederholt |
 | 18 | Die Statusline (`agent-config/claude/statusline.sh`) ist reines Bash ohne `jq` und nur für Claude Code; pi nutzt seinen Footer | `jq` ist weder in `packages.tsv` noch `winget.tsv` (keine neue Abhängigkeit); pi zeigt den Kontext bereits selbst | `jq`-Abhängigkeit, eigene pi-Statusline |
+| 19 | VS Code (Microsoft-Build) + VSCodeVim, Leader-Tasten in `vim.*KeyBindingsNonRecursive`, kein Which-Key-Popup; Zed bleibt Referenz | Remote-WSL, Marketplace und Claude-Code-Extension gibt es nur im Microsoft-Build; eine Extension weniger, einfach testbar | VSCodium/Code-OSS; `vscode-neovim`; `VSpaceCode.whichkey` |
+| 20 | `vscode-config/` von Hand gepflegt, Paritätstest gegen `zed-config/` (Keymap, Theme, Tasks); Lücken stehen als Paritätslücke in Test-Ausnahmeliste und README | gleiches Muster wie #4/#10, Zed-Kommentare bleiben erhalten | beide Keymaps aus gemeinsamer TSV generieren |
+| 21 | Linux: Stow nach `~/.config/Code/User/`; Windows: Kopie nach `%APPDATA%\Code\User\`; Extensions nur ergänzen, nie entfernen; Settings Sync bleibt aus | wie Zed (#6); Repo ist einzige Quelle | strikte Extension-Liste; Settings Sync |
+| 22 | `dot editor-template` schreibt `.zed/` und `.vscode/` (gleiche Task-Labels und Debug-Namen); `dot zed-template` bleibt Alias | ein Projekt ist danach in beiden Editoren gleich bedienbar | getrennter `dot vscode-template` |
+| 23 | KI in VS Code: `<space> a c` = Claude-Code-Extension, `a C`/`a P` = claude/pi im Terminal; kein Continue/Copilot | keine neue Abhängigkeit; Ollama-Funktionen bleiben Zed-exklusiv | Continue mit Ollama |
 
 ## Risks & unknowns
 | Risk | Impact | Mitigation |
@@ -88,6 +95,10 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
 | `next-all`/`handoff` kommen evtl. zusätzlich per claude.ai-Sync (`anthropic-skills:`) | alter Commit-Workflow bleibt aufrufbar | `deny` greift trotzdem; `dot doctor` meldet fremde Skills, Entfernen in claude.ai manuell |
 | Retro auf Session-Logs (`~/.claude/projects/*.jsonl`) ist sehr groß | Retro sprengt selbst das Budget | Retro liest primär `.agent/notes.md`, Plan-Log, Reviews; Logs nur gefiltert (Fehler, teure Tool-Calls) |
 | Umzug `.agent-plan.md` → `.agent/plan.md` | laufende Pläne in Projekten werden nicht gefunden | Lese-Fallback auf den alten Pfad, Hinweis zum Verschieben |
+| VSCodeVim/VS Code belegen Tasten anders (`ctrl-k` ist Akkord-Präfix, `ctrl-h/j/l` belegt) | Leader- oder Pane-Tasten greifen nicht oder brechen Standard-Akkorde | `ctrl-hjkl` nur im Normal/Visual-Modus und in Panels (`when`-Klauseln wie Zed-Kontexte); Spike als erster Schritt in M20 |
+| Nicht jede Zed-Aktion hat einen VS-Code-Befehl (z. B. Zoom, Docks, Inline-Blame-Toggle) | Parität nur teilweise | Zuordnung im Test, Lücken explizit in Ausnahmeliste + README statt Ersatzaktion |
+| VS Code ist nicht überall Distro-Paket (Arch: AUR `visual-studio-code-bin`, Fedora: Microsoft-Repo, Debian: kein Desktop) | Installation bricht ab | Paketzeile je Distro, Fedora über Microsoft-RPM-Repo; Container-Matrix prüft nur Config/Links, GUI manuell |
+| VS Code schreibt bei UI-Änderungen in die verlinkte `settings.json`/`keybindings.json` | Repo wird dirty | wie bei Zed akzeptiert; README-Hinweis, Änderungen bewusst committen |
 
 ## Milestones
 
@@ -217,6 +228,27 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
 - **Depends on:** M13, M14, M15, M16, M17
 - **Size:** S, ~3 commits
 
+### M19 [ ] VS Code-Basis: Installation + Settings
+- **Goal:** Nach `dot install` (Linux) bzw. `dot.ps1 install` (Windows) startet VS Code mit Tokyo Night, Ioskeley, Vim und denselben Editor-Settings wie Zed.
+- **Includes:** Paket `vscode` in `packages.tsv`/`winget.tsv`, Stow-Paket `vscode-config/` (`settings.json`, `extensions.txt`), Windows-Kopie nach `%APPDATA%\Code\User`, Extensions ergänzen im `apps`-Modul und `dot update`, Settings-Parität (Theme, Fonts, Zeilennummern, Autosave, Format on Save, Formatter je Sprache, basedpyright/ESLint, Ausschlüsse, Terminal, Git-Blame), VS-Code-Fall in `tests/test_theme.py`, `dot doctor` (Links, fehlende Extensions), Container-Matrix prüft Links
+- **Done when:** `dot install` verlinkt `~/.config/Code/User/settings.json`, fehlende Extensions werden installiert, `dot doctor` meldet nichts; Theme-Paritätstest grün; Windows-Pester grün
+- **Depends on:** M3, M5
+- **Size:** M, ~5 commits
+
+### M20 [ ] Keybinding-Parität Zed ↔ VS Code
+- **Goal:** Jede Zed-Taste (Leader, `ctrl-hjkl`, Projekt-Panel, Debug, Tabs, `jk`) löst in VS Code dieselbe Aktion aus oder ist dokumentierte Paritätslücke.
+- **Includes:** Spike `when`-Klauseln/Akkord-Konflikte, Leader-Tasten in VSCodeVim-Settings, `keybindings.json` (global, Panels, Terminal, Debug, Tabs), globale Tasks (Claude Code, pi, lazygit …) in User-`tasks.json`, Paritätstest Zed-Aktion → VS-Code-Befehl mit Ausnahmeliste, Kollisionsprüfung gegen `manifests/keybindings.tsv`, README `vscode-config/` + CHEATSHEET-Spalte
+- **Done when:** Paritätstest grün und schlägt bei einer neuen Zed-Taste ohne Gegenstück fehl; manuell: `<space> f f`, `<space> g g`, `<space> a c`, `ctrl-h/l`, `jk` verhalten sich in beiden Editoren gleich
+- **Depends on:** M19
+- **Size:** M, ~5 commits
+
+### M21 [ ] Projektvorlagen für beide Editoren
+- **Goal:** `dot editor-template <typ> PFAD` macht ein Angular-, Django- oder .NET-Projekt in Zed und VS Code gleich bedienbar (`<space> r r/b/t/l/f`, gleiche Debug-Konfigurationen).
+- **Includes:** `vscode-config/projects/<typ>/.vscode/{tasks,launch,settings}.json` mit gleichen Labels/Namen wie `.zed/`, `dot editor-template` (+ Alias `zed-template`, `--dry-run`/`--backup`), Paritätstest Task-Labels und Debug-Namen, Container-Matrix (Kopie + Idempotenz), README/CHEATSHEET
+- **Done when:** `dot editor-template dotnet /tmp/x` legt `.zed/` und `.vscode/` an, zweiter Lauf meldet „aktuell“; Test Labels/Debug-Namen Zed = VS Code grün; `dot zed-template` funktioniert weiter
+- **Depends on:** M20
+- **Size:** M, ~4 commits
+
 ## Definition of done (every milestone)
 - `bash scripts/check.sh` grün (ShellCheck, Syntax, Secret-Scan, Python-Tests; Pester, falls pwsh vorhanden)
 - Container-Matrix grün für betroffene Distros; `--dry-run` schreibt nichts
@@ -250,3 +282,4 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
 - 2026-11-27: M16 `/diagnose` + TDD-Leitlinie abgeschlossen (Skills `diagnose` im Fork und `tdd` als Referenz, `next`/`fix` arbeiten rot-grün-refactor, pi-Prompt, Doku; `/debug` in `/diagnose` umbenannt, Entscheidung #17; manuelle Abnahme `/diagnose` an eingebautem Fehler offen)
 - 2026-11-27: M17 `/retro` + Kontextbudget sichtbar abgeschlossen (Skills `retro` im Fork und `writing-for-agents` als Referenz, Statusline mit Kontext %, Budget-Hinweise in `next`/`plan-commits`, Entscheidung #18; manuelle Abnahme offen: `/retro` nach M17 liefert Vorschläge mit Zielpfad, Statusline zeigt Kontext in %, pi-Footer-Kontext ungeprüft)
 - 2026-11-27: M18 Workflow-Doku + Router abgeschlossen (Skill `flow`, README mit Überblick/`.agent/`-Layout/Lizenz, CHEATSHEET-Befehlstabelle, Tests leiten Skill-Liste aus `skills/` ab; manuelle Abnahme offen: `/flow "kleiner Bug im Login"` empfiehlt `/refine fix` -> `/fix` in Claude und pi)
+- 2026-12-04: Editor-Parität Zed ↔ VS Code geplant (M19–M21, Entscheidungen #19–#23) nach `/grill`
