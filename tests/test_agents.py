@@ -546,7 +546,7 @@ class AgentsTests(unittest.TestCase):
                 self.assertFalse(rule.startswith(prefix), rule)
         self.assertEqual(perms['defaultMode'], 'default')
         for command in ('git commit -m "feat: x"', 'git push -u origin feat/x', 'git -C repo commit -m x',
-                        'gh pr create --draft --title x --body y'):
+                        'gh pr create --draft --title x --body-file .agent/pr-body.md'):
             self.assertFalse(self.denied(perms, command), command)
 
     def test_force_push_is_denied_in_every_position(self):
@@ -584,7 +584,8 @@ class AgentsTests(unittest.TestCase):
                         'git commit -am x', 'git commit -m x -a', 'git commit -m x --all'):
             self.assertTrue(self.denied(perms, command), command)
         for command in ('git commit -m "feat(agents): add next-all skill"',
-                        'git commit -m "fix: x" -m "Co-Authored-By: Claude <noreply@anthropic.com>"'):
+                        'git commit -m "fix: x" -m "Co-Authored-By: Claude <noreply@anthropic.com>"',
+                        'git commit -F .agent/commit-msg.txt'):
             self.assertFalse(self.denied(perms, command), command)
 
     def test_forced_and_bulk_add_are_denied(self):
@@ -595,11 +596,47 @@ class AgentsTests(unittest.TestCase):
         for command in ('git add -- scripts/agents.py tests/test_agents.py', 'git add -- feat-file.md'):
             self.assertFalse(self.denied(perms, command), command)
 
+    def test_bulk_and_secret_paths_after_double_dash_are_denied(self):
+        perms = self.permissions()
+        for command in ('git add -- .', 'git add -- . x', 'git add -- ./', 'git add -- :/', 'git add -- x :!y',
+                        'git add -- secrets/x', 'git add -- config/secrets/db.txt', 'git add -- certs/a.pem',
+                        'git add -- a.key b.md', 'git add -- .env', 'git add -- app/.env x', 'git add -- .env.local',
+                        'git add -- appsettings.Development.local.json'):
+            self.assertTrue(self.denied(perms, command), command)
+        for command in ('git add -- src/keyboard.ts', 'git add -- docs/env.md', 'git add -- a.keymap'):
+            self.assertFalse(self.denied(perms, command), command)
+
+    def test_destructive_switch_is_denied(self):
+        perms = self.permissions()
+        for command in ('git switch -c x --discard-changes', 'git switch -c x --discard-changes HEAD~1',
+                        'git switch -c x -f', 'git switch -f -c x', 'git switch -c x --force', 'git switch -C main',
+                        'git switch -c x -C main'):
+            self.assertTrue(self.denied(perms, command), command)
+        for command in ('git switch -c feat/next-all', 'git switch -c fix/foo-bar'):
+            self.assertFalse(self.denied(perms, command), command)
+
     def test_pr_create_in_foreign_repo_is_denied(self):
         perms = self.permissions()
         for command in ('gh pr create --draft --repo o/r --title x', 'gh pr create --draft -R o/r --title x'):
             self.assertTrue(self.denied(perms, command), command)
         self.assertFalse(self.denied(perms, 'gh pr create --draft --title x --body-file .agent/pr-body.md'))
+
+    def test_pr_body_only_from_agent_file(self):
+        perms = self.permissions()
+        # Not denied, but outside the skill's narrowed allow rule, so Claude Code asks.
+        allow = (SRC / 'skills/next-all/claude-frontmatter.txt').read_text()
+        rule = 'gh pr create --draft --title * --body-file .agent/pr-body.md'
+        self.assertIn('Bash(%s)' % rule, allow)
+        self.assertIsNone(re.fullmatch('.*'.join(map(re.escape, rule.split('*'))),
+                                       'gh pr create --draft --title t --body-file .env'))
+        for command in ("gh pr create --draft --title 'x' --body-file .env --body-file .agent/pr-body.md",
+                        "gh pr create --draft --title 'x' --body-file=.env --body-file .agent/pr-body.md",
+                        "gh pr create --draft --title 'x' -F ~/.ssh/id_rsa --body-file .agent/pr-body.md",
+                        "gh pr create --draft --title 'x' --body s --body-file .agent/pr-body.md",
+                        "gh pr create --draft --title 'x' --body=s --body-file .agent/pr-body.md",
+                        "gh pr create --draft --title 'x' -b s --body-file .agent/pr-body.md"):
+            self.assertTrue(self.denied(perms, command), command)
+        self.assertFalse(self.denied(perms, "gh pr create --draft --title 'feat(agents): x' --body-file .agent/pr-body.md"))
 
     def test_env_overrides_targets(self):
         env = dict(self.env, CLAUDE_CONFIG_DIR=str(self.home / 'c'), PI_CODING_AGENT_DIR=str(self.home / 'p'))
@@ -731,9 +768,13 @@ class AgentsTests(unittest.TestCase):
         self.assertIn('disable-model-invocation: true', frontmatter)
         tools = [line for line in frontmatter.splitlines() if line.startswith('allowed-tools:')]
         self.assertEqual(len(tools), 1)
-        for rule in ('Bash(git switch -c *)', 'Bash(git add -- *)', 'Bash(git commit -m *)',
-                     'Bash(git push -u origin HEAD)', 'Bash(gh pr create --draft *)', 'Bash(gh auth status)'):
+        for rule in ('Bash(git switch -c *)', 'Bash(git add -- *)', 'Bash(git commit -F .agent/commit-msg.txt)',
+                     'Bash(git push -u origin HEAD)',
+                     'Bash(gh pr create --draft --title * --body-file .agent/pr-body.md)', 'Bash(gh auth status)'):
             self.assertIn(rule, tools[0])
+        # Commit only from the message file: no -m text in the shell, no options such as -qn.
+        self.assertEqual([r for r in tools[0].split(', ') if 'git commit' in r],
+                         ['Bash(git commit -F .agent/commit-msg.txt)'])
         # Push is granted without wildcards, so no option or refspec can slip in (force, delete, HEAD:main).
         self.assertEqual([r for r in tools[0].split(', ') if 'git push' in r], ['Bash(git push -u origin HEAD)'])
         # add only with `--`, so -f/-A/--all are pathspecs, never options.

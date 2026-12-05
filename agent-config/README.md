@@ -90,7 +90,7 @@ okay, wenn alles in Git ist; für fremde Repos pi in einem Container laufen lass
 - **Berechtigungen** (`claude/settings.json`):
   - *läuft ohne Nachfrage:* git lesen, Build, Tests, Lint, Format für npm/Angular, Django/pytest/ruff, .NET
   - *fragt nach:* reset, checkout, Pakete installieren, Migrations anwenden, docker, kubectl; außerdem `git commit|push` und `gh pr create` (kein Eintrag, `defaultMode` fragt) – nur `/next-all` darf sie per `allowed-tools` ohne Nachfrage. Restrisiko: ein „don't ask again“ oder ein Modus mit automatischer Freigabe hebt die Nachfrage auf; ein `ask`-Eintrag würde vermutlich auch `/next-all` ausbremsen (`ask` vor `allowed-tools`, nicht verifiziert)
-  - *verboten:* `git merge|rebase` (auch `git -C <dir> …`), Force-Push (`--force*`, `--for*`, `-f`, gebündelt wie `-uf`, `+<ref>`), Remote-Refs löschen oder spiegeln (`--delete`, `-d`, `:<ref>`, `--mirror`, `--prune`) – jeweils auch mit Optionen vor `push` (`git -C <dir>`, `-c`, `--git-dir`); die Muster sind bewusst grob und sperren auch harmlose Pushes wie `--follow-tags` oder `-u origin feat/x` mit nachgestellter Option; `git commit --no-verify|--amend|-n|-a|--all`, `git add -f|--force|-A|--all|.`, `gh pr create --repo|-R`, `gh pr merge`, `gh issue create`, `glab *`, sudo, `.env`/Secrets/Schlüssel und `~/.ssh`, `~/.aws`, `~/.azure`, `~/.kube` lesen
+  - *verboten:* `git merge|rebase` (auch `git -C <dir> …`), Force-Push (`--force*`, `--for*`, `-f`, gebündelt wie `-uf`, `+<ref>`), Remote-Refs löschen oder spiegeln (`--delete`, `-d`, `:<ref>`, `--mirror`, `--prune`) – jeweils auch mit Optionen vor `push` (`git -C <dir>`, `-c`, `--git-dir`); die Muster sind bewusst grob und sperren auch harmlose Pushes wie `--follow-tags` oder `-u origin feat/x` mit nachgestellter Option; `git commit --no-verify|--amend|-n|-a|--all`, `git add -f|--force|-A|--all|.` sowie `git add -- .|./|:<magic>` und Secret-Pfade (`secrets/`, `*.pem`, `*.key`, `.env*`, `appsettings.*.local.json`), `git switch -f|-C|--force|--discard-changes`, `gh pr create --repo|-R` und Body-Quellen außer `--body-file .agent/pr-body.md` (`--body`, `-b`, `-F`, `--body-file=`, doppeltes `--body-file`), `gh pr merge`, `gh issue create`, `glab *`, sudo, `.env`/Secrets/Schlüssel und `~/.ssh`, `~/.aws`, `~/.azure`, `~/.kube` lesen
 - **Firmenvorgaben gehen vor:** Verteilt deine Firma eigene Einstellungen (Managed Settings),
   überschreiben die diese Datei. `/status` zeigt, was aktiv ist.
 - **Pro Projekt:** `templates/PROJEKT-ANWEISUNGEN.md` als `CLAUDE.md` ins Repo legen (oder `/init`
@@ -293,7 +293,7 @@ Drei Ebenen, jede mit eigener Datei:
   Korrekturrunde, Diff berührt fremde Dateien oder Secrets, Kontextbudget fast erreicht (dann nach dem letzten Commit:
   `/clear`, erneut `/next-all`). Ein **critical**-Befund aus `/inspect` oder fehlendes `gh auth` → kein Push,
   der Skill zeigt die Befehle.
-- **Rechte:** commit, push (nur `git push -u origin HEAD`) und `gh pr create --draft` gibt nur der Skill per `allowed-tools` frei;
+- **Rechte:** commit (nur `git commit -F .agent/commit-msg.txt`), push (nur `git push -u origin HEAD`) und `gh pr create --draft` (nur mit `--body-file .agent/pr-body.md`) gibt nur der Skill per `allowed-tools` frei;
   außerhalb fragt Claude Code. Force-Push, merge, rebase, `gh pr merge`, Tickets und `glab` bleiben gesperrt.
   Den PR auf „ready“ setzen und mergen machst du.
 - **Alte Fassung abschalten:** Ist das Plugin `next-all:next-all` installiert, deaktiviere es selbst (`/plugin`),
@@ -322,8 +322,8 @@ Alles, was Agents erzeugen, liegt lokal unter `.agent/` im Projekt (nie im Repo)
 
 - **Git gehört dir:** Agents committen, pushen, mergen oder legen PRs/Tickets nie selbst an – sie
   zeigen nur die Befehle. Einzige Ausnahme ist `/next-all` (nur Claude Code, startet nur der User): Es
-  committet, pusht mit `-u origin` und legt einen Draft-PR an. Claude Code sperrt merge, rebase,
-  Force-Push, `gh pr merge`, Tickets und `glab` per `deny` und fragt bei commit/push/`gh pr create` nach (`claude/settings.json`);
+  committet, pusht (`git push -u origin HEAD`) und legt einen Draft-PR an. Claude Code sperrt merge, rebase,
+  Force-Push, `gh pr merge`, Tickets und `glab` per `deny` und fragt bei commit/push/`gh pr create` nach (über `defaultMode`, kein `ask`-Eintrag; `claude/settings.json`);
   pi hat keine Sperre, dort gilt die Regel nur als Anweisung in `AGENTS.md`. Umgehungen über Aliase
   oder Skripte, die git aufrufen, sind nicht abgedeckt.
 - **Alte Pfade:** `.agent-plan.md` und `docs/ROADMAP.md` werden weiter gelesen; geschrieben wird nur

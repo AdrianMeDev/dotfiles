@@ -34,7 +34,7 @@ For each `[ ]` step:
 3. Status not `done` → section 4.
 4. Check the diff yourself: `git status --porcelain` lists only files that belong to the step's **Changes** (plus its tests). Anything else → section 4.
 5. Run the step's **Verify** command. Fails → one fix round by a new subagent with the error output; still failing → section 4.
-6. Commit: `git add -- <the step's files>`, then `git commit -m "<message>"` – the plan's message in Conventional Commits format (normalize type, scope, imperative, ≤72 chars), followed by the commit attribution lines the environment requires. Hook fails → fix the cause once, retry; never `--no-verify`.
+6. Commit: `git add -- <the step's files>`, write the message to `.agent/commit-msg.txt` (Write tool), then exactly `git commit -F .agent/commit-msg.txt` – no `-m`, no other options. Message: the plan's, in Conventional Commits format (normalize type, scope, imperative, ≤72 chars), followed by the commit attribution lines the environment requires. Hook fails → fix the cause once, retry; never `--no-verify`.
 7. Mark the step `[x] – <short hash>`, add a Log line (deviations, notes from the report), continue.
 
 Small deviations (a file elsewhere, an extra tiny change) are fine: keep the commit self-contained and log it.
@@ -58,7 +58,7 @@ When no open step is left:
 2. Any **critical** finding → no push. Report the findings, suggest `/fix <report>#<id>`, and show the push and PR commands below for later.
 3. "no push" from section 1 → show the commands instead of running them.
 4. `git branch --show-current` is empty or the default branch (`main`, `master`, `develop`) → no push; report it and show the commands.
-5. Otherwise: `git push -u origin HEAD` (exactly this, no other options or refspec; never force; fails → show the commands and stop). Write the body per `PR-FORMAT.md` to `.agent/pr-body.md`, then `gh pr create --draft --title "<title>" --body-file .agent/pr-body.md`.
+5. Otherwise: `git push -u origin HEAD` (exactly this, no other options or refspec; never force; fails → show the commands and stop). Write the body per `PR-FORMAT.md` to `.agent/pr-body.md`, then `gh pr create --draft --title '<title>' --body-file .agent/pr-body.md` – title in single quotes (write `'` as `'\''`), without `--body`, ` -b`, ` -F`, `--repo` or ` -R` in it (rephrase; `deny` blocks them).
 
 Final report, compact:
 
