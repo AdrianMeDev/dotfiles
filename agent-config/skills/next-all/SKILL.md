@@ -1,0 +1,71 @@
+---
+name: next-all
+description: Works through the whole commit plan in .agent/plan.md without stopping between steps - creates the feature branch, implements, verifies and commits every open step, runs /inspect over the range, pushes and opens a draft pull request. Claude Code only; started by the user with /next-all. Optional argument - a step number to start from.
+---
+
+# Work through the whole plan
+
+Respond in the user's language. Conventions: see the `agent-workspace` skill. Running `/next-all` is the user's explicit go for this run: it is the **only** exception to the git and tracker rule there, and only for the commands below. Everything else in that rule stays forbidden: no force push, `merge`, `rebase`, `reset`, `--amend`, `--no-verify`, `gh pr merge`, no issues, no `glab`.
+
+You run in the main session and only orchestrate. Each step is implemented by a **fresh subagent**; you verify, commit and keep the plan. Keep only the subagents' short reports in your context, filter long output.
+
+## 1. Load the plan and check the start
+
+1. Read `.agent/plan.md` (fallback for old projects: `.agent-plan.md`). No file or no open `[ ]` step → say so, suggest `/plan-commits <task>`, stop.
+2. `git status --porcelain` (ignore `.agent/` and a legacy `.agent-plan.md`) and `git log --oneline -5`.
+   - Uncommitted changes → **stop**. Never stash, discard or commit foreign work.
+   - A `[~]` step: HEAD newer than its noted hash → mark it `[x] – <hash>`, log it, continue; otherwise stop.
+   - A `[c]` or `[!]` step → stop and name it.
+3. `gh auth status`. Fails → note "no push" and still do the steps (section 5 then shows the commands).
+4. Argument = step number → start there; earlier open steps → ask first.
+
+## 2. Branch
+
+- Current branch is the default branch (`main`, `master`, `develop`) or detached → `git switch -c <branch>`: the plan's `Branch:` value if set, else `feat/<kebab slug of the plan title>`. Never commit on the default branch.
+- Already on a non-default branch → use it.
+- Write `Branch: <name>` and `Base: <short hash of the start commit>` into the plan header (replace placeholders).
+
+## 3. Loop over the open steps, in order
+
+For each `[ ]` step:
+
+1. Announce in one line: **"Step n/N: <commit message>"**.
+2. Start one subagent with the Agent tool (`general-purpose`, model sonnet). Prompt: "Implement step n of `.agent/plan.md` following sections 3 and 4 of the `next` skill (test-first per `tdd`, Review first per `blast-radius`). Do not edit `.agent/plan.md`, do not commit, do not start another step. Return: status `done` | `blocked: <reason>` | `plan-wrong: <proposal>`, the changed files, the red test, the checks with results, and the report of the `next` skill's REPORT-FORMAT.md without the Commit and Next lines."
+3. Status not `done` → section 4.
+4. Check the diff yourself: `git status --porcelain` lists only files that belong to the step's **Changes** (plus its tests). Anything else → section 4.
+5. Run the step's **Verify** command. Fails → one fix round by a new subagent with the error output; still failing → section 4.
+6. Commit: `git add -- <the step's files>`, then `git commit -m "<message>"` – the plan's message in Conventional Commits format (normalize type, scope, imperative, ≤72 chars), followed by the commit attribution lines the environment requires. Hook fails → fix the cause once, retry; never `--no-verify`.
+7. Mark the step `[x] – <short hash>`, add a Log line (deviations, notes from the report), continue.
+
+Small deviations (a file elsewhere, an extra tiny change) are fine: keep the commit self-contained and log it.
+
+## 4. Stop rules
+
+Stop the whole run, leave the current step's changes **uncommitted**, mark it `[!]`, log the reason and report – no push, no PR – when:
+
+- the subagent is `blocked` or `plan-wrong` and it needs a decision that belongs to the user: product behavior, a new dependency, a destructive or data-changing action, an architecture change, a step much bigger than planned;
+- Verify still fails after the fix round;
+- the diff touches files outside the step, or secrets would be committed;
+- the context budget (~150k) is near: then stop after the last commit instead and tell the user to `/clear` and run `/next-all` again.
+
+Report: commits so far, the stopped step, error and diagnosis, the options. Never "fix" by skipping or disabling tests.
+
+## 5. Finish: inspect, push, draft PR
+
+When no open step is left:
+
+1. Run `/inspect <Base>` (the `inspect` skill, here in the main session; it starts its own subagents).
+2. Any **critical** finding → no push. Report the findings, suggest `/fix <report>#<id>`, and show the push and PR commands below for later.
+3. "no push" from section 1 → show the commands instead of running them.
+4. Otherwise: `git push -u origin <branch>` (never force; fails → show the commands and stop). Write the body per `PR-FORMAT.md` to `.agent/pr-body.md`, then `gh pr create --draft --title "<title>" --body-file .agent/pr-body.md`.
+
+Final report, compact:
+
+- **Branch / PR:** name and URL (or the commands not run and why)
+- **Commits:** `git log --oneline <Base>..HEAD`
+- **Inspect:** counts per axis and severity, report path, suggested `/fix` calls
+- **Checks:** each Verify command → passed / failed
+- **Open:** stopped or skipped steps, manual checks from `.agent/notes.md`, risks
+- **Next:** review the draft PR; plan step `Risk: high` → suggest `/impact <Base>`; ask whether to delete the plan file; open roadmap milestone → `/clear`, then `/plan-commits`.
+
+**Never** mark the PR ready, merge it, or push again after the PR without the user.

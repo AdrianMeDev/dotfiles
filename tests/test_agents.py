@@ -625,16 +625,44 @@ class AgentsTests(unittest.TestCase):
         self.assertEqual(self.run_agents('--backup').returncode, 0)
         self.assertEqual(self.backup_count(), 1)
 
-    def test_local_next_all_is_kept_and_not_reported(self):
+    def test_local_next_all_is_backed_up_for_claude_and_kept_for_pi(self):
         for root in (self.claude, self.pi):
             (root / 'skills/next-all').mkdir(parents=True)
             (root / 'skills/next-all/SKILL.md').write_text('local\n')
+        preview = self.run_agents('--dry-run', '--backup')
+        self.assertEqual(preview.returncode, 0, preview.stderr)
+        self.assertIn('claude: skills/next-all/SKILL.md', preview.stderr)
+        self.assertNotIn('pi: skills/next-all', preview.stdout + preview.stderr)
         result = self.run_agents('--backup')
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertNotIn('next-all', result.stdout + result.stderr)
-        for root in (self.claude, self.pi):
-            self.assertEqual((root / 'skills/next-all/SKILL.md').read_text(), 'local\n')
-        self.assertEqual(self.backup_count(), 0)
+        self.assertNotEqual((self.claude / 'skills/next-all/SKILL.md').read_text(), 'local\n')
+        saved = list(self.backups.glob('*/claude/skills/next-all/SKILL.md'))
+        self.assertEqual([f.read_text() for f in saved], ['local\n'])
+        self.assertEqual((self.pi / 'skills/next-all/SKILL.md').read_text(), 'local\n')
+        self.assertEqual(list(self.backups.glob('*/pi')), [])
+
+    def test_next_all_skill_rendered_only_for_claude(self):
+        self.run_agents()
+        for name in ('SKILL.md', 'PR-FORMAT.md'):
+            self.assertTrue((self.claude / 'skills/next-all' / name).is_file(), name)
+        self.assertFalse((self.pi / 'skills/next-all').exists())
+        self.assertFalse((self.pi / 'prompts/next-all.md').exists())
+        text = (self.claude / 'skills/next-all/SKILL.md').read_text()
+        frontmatter = text.split('\n---\n', 1)[0]
+        self.assertNotIn('context: fork', frontmatter)
+        self.assertIn('disable-model-invocation: true', frontmatter)
+        tools = [line for line in frontmatter.splitlines() if line.startswith('allowed-tools:')]
+        self.assertEqual(len(tools), 1)
+        for rule in ('Bash(git switch -c *)', 'Bash(git add *)', 'Bash(git commit -m *)',
+                     'Bash(git push -u origin *)', 'Bash(gh pr create --draft *)', 'Bash(gh auth status)'):
+            self.assertIn(rule, tools[0])
+        for banned in ('force', '-f ', 'merge', 'rebase', 'reset', 'checkout', '--amend', '--no-verify',
+                       'Bash(git commit *)', 'Bash(git push *)', 'Bash(gh pr create *)', 'Bash(*)'):
+            self.assertNotIn(banned, tools[0], banned)
+        for needle in ('.agent/plan.md', '/inspect', 'git switch -c', 'gh pr create --draft', 'PR-FORMAT.md',
+                       'critical', '`next` skill', 'Agent tool'):
+            self.assertIn(needle, text, needle)
+        self.assertLessEqual(len((SRC / 'skills/next-all/SKILL.md').read_text().splitlines()), 100)
 
     def test_claude_only_skill_is_rendered_only_for_claude(self):
         spec = importlib.util.spec_from_file_location('agents', SCRIPT)
@@ -656,11 +684,10 @@ class AgentsTests(unittest.TestCase):
 
     def test_local_next_all_is_tolerated_only_for_pi(self):
         self.run_agents()
-        for root in (self.claude, self.pi):
-            (root / 'skills/next-all').mkdir()
+        (self.pi / 'skills/next-all').mkdir()
         result = self.run_agents('--status')
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('[foreign] claude: skills/next-all', result.stdout)
+        self.assertNotIn('[foreign] claude: skills/next-all', result.stdout)
         self.assertNotIn('[foreign] pi: skills/next-all', result.stdout)
 
     def test_status_reports_foreign_skills_but_not_synced(self):

@@ -24,6 +24,7 @@ Take the first row that fits the concern:
 | Idea, terms or decision unclear | `/grill` |
 | Whole app, large feature, weeks of work | `/plan-roadmap` -> `/plan-commits` -> `/next` per step |
 | Feature or task with several commits | `/plan-commits` -> `/next` per step |
+| Approved plan to run unattended up to a draft PR (Claude Code only) | `/next-all` -> review the draft PR |
 | Learn by implementing a plan step yourself | `/next coach`, then `/next` for feedback |
 | Rough request or ticket text to sharpen first | `/refine <roadmap\|commits\|fix>` -> the matching planner or `/fix` |
 | Small, clear bug or correction | `/refine fix` -> `/fix` (task already precise: `/fix` directly) |

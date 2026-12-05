@@ -1,0 +1,4 @@
+model: sonnet
+effort: medium
+disable-model-invocation: true
+allowed-tools: Bash(git switch -c *), Bash(git add *), Bash(git commit -m *), Bash(git push -u origin *), Bash(gh pr create --draft *), Bash(gh auth status)
