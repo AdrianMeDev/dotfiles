@@ -90,7 +90,7 @@ okay, wenn alles in Git ist; für fremde Repos pi in einem Container laufen lass
 - **Berechtigungen** (`claude/settings.json`):
   - *läuft ohne Nachfrage:* git lesen, Build, Tests, Lint, Format für npm/Angular, Django/pytest/ruff, .NET
   - *fragt nach:* reset, checkout, Pakete installieren, Migrations anwenden, docker, kubectl; außerdem `git commit|push` und `gh pr create` (kein Eintrag, `defaultMode` fragt) – nur `/next-all` darf sie per `allowed-tools` ohne Nachfrage
-  - *verboten:* `git merge|rebase` (auch `git -C <dir> …`), Force-Push in jeder Form (`--force*`, `-f`, `+<ref>`, auch `git -C <dir> push …`), `gh pr merge`, `gh issue create`, `glab *`, sudo, `.env`/Secrets/Schlüssel und `~/.ssh`, `~/.aws`, `~/.azure`, `~/.kube` lesen
+  - *verboten:* `git merge|rebase` (auch `git -C <dir> …`), Force-Push in jeder Form (`--force*`, `--for*`, `-f`, gebündelt `-uf`, `+<ref>`, auch `git -C <dir> push …`), Remote-Refs löschen oder spiegeln (`--delete`, `-d`, `:<ref>`, `--mirror`, `--prune`), `gh pr merge`, `gh issue create`, `glab *`, sudo, `.env`/Secrets/Schlüssel und `~/.ssh`, `~/.aws`, `~/.azure`, `~/.kube` lesen
 - **Firmenvorgaben gehen vor:** Verteilt deine Firma eigene Einstellungen (Managed Settings),
   überschreiben die diese Datei. `/status` zeigt, was aktiv ist.
 - **Pro Projekt:** `templates/PROJEKT-ANWEISUNGEN.md` als `CLAUDE.md` ins Repo legen (oder `/init`
@@ -287,13 +287,13 @@ Drei Ebenen, jede mit eigener Datei:
   (`git switch -c`, Plan-`Branch:` oder `feat/<slug>`) und schreibt `Branch:`/`Base:` in den Plan. Jeden offenen
   Schritt setzt ein frischer Subagent nach den `next`-Regeln um (Test zuerst); der Skill in der Hauptsession
   prüft den Diff, führt **Verify** aus, committet (Conventional Commits) und markiert `[x] – <hash>`.
-  Am Ende `/inspect <Base>`, dann `git push -u origin <branch>` und `gh pr create --draft` (Body nach `PR-FORMAT.md`).
+  Am Ende `/inspect <Base>`, dann `git push -u origin HEAD` und `gh pr create --draft` (Body nach `PR-FORMAT.md`).
 - **Abbruch ohne Push** (Schritt bleibt uncommittet, `[!]` im Plan, Grund im Log): Entscheidung nötig (Produktverhalten,
   neue Abhängigkeit, destruktiv, Architektur, Schritt viel größer als geplant), Verify scheitert auch nach einer
   Korrekturrunde, Diff berührt fremde Dateien oder Secrets, Kontextbudget fast erreicht (dann nach dem letzten Commit:
   `/clear`, erneut `/next-all`). Ein **critical**-Befund aus `/inspect` oder fehlendes `gh auth` → kein Push,
   der Skill zeigt die Befehle.
-- **Rechte:** commit, push (ohne Force) und `gh pr create --draft` gibt nur der Skill per `allowed-tools` frei;
+- **Rechte:** commit, push (nur `git push -u origin HEAD`) und `gh pr create --draft` gibt nur der Skill per `allowed-tools` frei;
   außerhalb fragt Claude Code. Force-Push, merge, rebase, `gh pr merge`, Tickets und `glab` bleiben gesperrt.
   Den PR auf „ready“ setzen und mergen machst du.
 - **Alte Fassung abschalten:** Ist das Plugin `next-all:next-all` installiert, deaktiviere es selbst (`/plugin`),

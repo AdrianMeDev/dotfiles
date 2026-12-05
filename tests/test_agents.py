@@ -555,8 +555,19 @@ class AgentsTests(unittest.TestCase):
                         'git push --force-with-lease', 'git push -u origin feat/x --force',
                         'git push -u origin feat/x -f', 'git push -u origin feat/x --force-with-lease',
                         'git push origin +feat/x', 'git -C repo push --force', 'git -C repo push origin x -f',
-                        'git -C repo push origin +x'):
+                        'git -C repo push origin +x', 'git push -u origin feat/x -uf',
+                        'git push -u origin feat/x --forc', 'git push -u origin feat/x --for'):
             self.assertTrue(self.denied(perms, command), command)
+
+    def test_remote_ref_deletion_and_mirror_push_are_denied(self):
+        perms = self.permissions()
+        for command in ('git push -u origin --delete main', 'git push origin --delete feat/x',
+                        'git push origin -d feat/x', 'git push -d origin feat/x', 'git push -u origin :main',
+                        'git push -u origin --mirror', 'git push --mirror origin', 'git push --prune origin',
+                        'git push -u origin --prune'):
+            self.assertTrue(self.denied(perms, command), command)
+        for command in ('git push -u origin HEAD', 'git push -u origin feat/x', 'git push --follow-tags'):
+            self.assertFalse(self.denied(perms, command), command)
 
     def test_env_overrides_targets(self):
         env = dict(self.env, CLAUDE_CONFIG_DIR=str(self.home / 'c'), PI_CODING_AGENT_DIR=str(self.home / 'p'))
@@ -689,12 +700,15 @@ class AgentsTests(unittest.TestCase):
         tools = [line for line in frontmatter.splitlines() if line.startswith('allowed-tools:')]
         self.assertEqual(len(tools), 1)
         for rule in ('Bash(git switch -c *)', 'Bash(git add *)', 'Bash(git commit -m *)',
-                     'Bash(git push -u origin *)', 'Bash(gh pr create --draft *)', 'Bash(gh auth status)'):
+                     'Bash(git push -u origin HEAD)', 'Bash(gh pr create --draft *)', 'Bash(gh auth status)'):
             self.assertIn(rule, tools[0])
+        # Push is granted without wildcards, so no option or refspec can slip in (force, delete, HEAD:main).
+        self.assertEqual([r for r in tools[0].split(', ') if 'git push' in r], ['Bash(git push -u origin HEAD)'])
         for banned in ('force', '-f ', 'merge', 'rebase', 'reset', 'checkout', '--amend', '--no-verify',
                        'Bash(git commit *)', 'Bash(git push *)', 'Bash(gh pr create *)', 'Bash(*)'):
             self.assertNotIn(banned, tools[0], banned)
-        for needle in ('.agent/plan.md', '/inspect', 'git switch -c', 'gh pr create --draft', 'PR-FORMAT.md',
+        for needle in ('.agent/plan.md', '/inspect', 'git switch -c', 'git push -u origin HEAD',
+                       'gh pr create --draft', 'PR-FORMAT.md',
                        'critical', '`next` skill', 'Agent tool'):
             self.assertIn(needle, text, needle)
         self.assertLessEqual(len((SRC / 'skills/next-all/SKILL.md').read_text().splitlines()), 100)
