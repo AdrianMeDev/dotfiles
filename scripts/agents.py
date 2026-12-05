@@ -14,8 +14,10 @@ LEGACY = {
     'pi': ('skills/erklaeren', 'skills/projekt-erklaeren', 'prompts/plan.md', 'prompts/review.md'),
     'claude': ('skills/erklaeren', 'skills/projekt-erklaeren'),
 }
-# Skill directories tolerated as foreign (tool-managed or a kept local copy), never reported.
-MANAGED_SKILLS = ('synced', 'next-all')
+# Skill directories tolerated per tool as foreign (tool-managed or a kept local copy), never reported.
+MANAGED_SKILLS = {'claude': ('synced',), 'pi': ('synced', 'next-all')}
+# Skills rendered only into the Claude root (they rely on Claude-only features).
+CLAUDE_ONLY_SKILLS = ('next-all',)
 
 
 def source_files(base):
@@ -51,7 +53,8 @@ def render(repo):
             continue
         data = path.read_bytes()
         key = 'skills/' + rel.as_posix()
-        out['pi'][key] = data
+        if rel.parts[0] not in CLAUDE_ONLY_SKILLS:
+            out['pi'][key] = data
         extra = path.parent / FRONTMATTER
         if rel.name == 'SKILL.md' and rel.parent.parent == Path('.') and extra.is_file():
             data = inject(data, extra.read_bytes(), key)
@@ -113,7 +116,7 @@ def foreign_skills(rendered, root_map):
             continue
         known = {rel.split('/')[1] for rel in files if rel.startswith('skills/')}
         known |= {Path(rel).name for rel in LEGACY[tool] if rel.startswith('skills/')}
-        known |= set(MANAGED_SKILLS)
+        known |= set(MANAGED_SKILLS[tool])
         found += [(tool, p.name) for p in sorted(skills.iterdir()) if p.is_dir() and not p.name.startswith('.') and p.name not in known]
     return found
 

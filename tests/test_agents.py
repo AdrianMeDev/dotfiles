@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Tests for the agent-config renderer and sync."""
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -634,6 +635,33 @@ class AgentsTests(unittest.TestCase):
         for root in (self.claude, self.pi):
             self.assertEqual((root / 'skills/next-all/SKILL.md').read_text(), 'local\n')
         self.assertEqual(self.backup_count(), 0)
+
+    def test_claude_only_skill_is_rendered_only_for_claude(self):
+        spec = importlib.util.spec_from_file_location('agents', SCRIPT)
+        agents = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(agents)
+        repo = Path(self.temp.name) / 'repo'
+        for rel in ('claude/CLAUDE.md', 'pi/AGENTS.md', 'skills/shared/SKILL.md'):
+            (repo / 'agent-config' / rel).parent.mkdir(parents=True, exist_ok=True)
+            (repo / 'agent-config' / rel).write_text('---\nname: x\n---\n')
+        only = agents.CLAUDE_ONLY_SKILLS[0]
+        (repo / 'agent-config/skills' / only).mkdir()
+        (repo / 'agent-config/skills' / only / 'SKILL.md').write_text('---\nname: only\n---\n')
+        (repo / 'agent-config/skills' / only / 'claude-frontmatter.txt').write_text('model: x\n')
+        out = agents.render(repo)
+        self.assertEqual(out['claude'][f'skills/{only}/SKILL.md'], b'---\nmodel: x\nname: only\n---\n')
+        self.assertFalse([k for k in out['pi'] if k.startswith(f'skills/{only}/')])
+        for tool in ('claude', 'pi'):
+            self.assertEqual(out[tool]['skills/shared/SKILL.md'], b'---\nname: x\n---\n')
+
+    def test_local_next_all_is_tolerated_only_for_pi(self):
+        self.run_agents()
+        for root in (self.claude, self.pi):
+            (root / 'skills/next-all').mkdir()
+        result = self.run_agents('--status')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('[foreign] claude: skills/next-all', result.stdout)
+        self.assertNotIn('[foreign] pi: skills/next-all', result.stdout)
 
     def test_status_reports_foreign_skills_but_not_synced(self):
         self.run_agents()
