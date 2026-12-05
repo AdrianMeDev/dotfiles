@@ -58,7 +58,7 @@
       "label": "dotnet: test (Filter = Auswahl)",
       "type": "shell",
       "command": "dotnet",
-      "args": ["test", "--filter", "${selectedText}"],
+      "args": ["test", "--filter", { "value": "${selectedText}", "quoting": "strong" }],
       "options": { "cwd": "${workspaceFolder}" },
       "presentation": { "reveal": "always", "focus": true },
       "problemMatcher": []
@@ -85,7 +85,7 @@
       "label": "ef: migrations add (Name = Auswahl)",
       "type": "shell",
       "command": "dotnet",
-      "args": ["ef", "migrations", "add", "${selectedText}", "--project", "src/MyApp.Api"],
+      "args": ["ef", "migrations", "add", { "value": "${selectedText}", "quoting": "strong" }, "--project", "src/MyApp.Api"],
       "options": { "cwd": "${workspaceFolder}" },
       "presentation": { "reveal": "always", "focus": true },
       "problemMatcher": []

@@ -1,5 +1,5 @@
  Roadmap: Dotfiles – eine Dev-Umgebung für Linux und Windows 11
-Updated: 2026-12-04
+Updated: 2026-12-05
 
 ## Vision
 Mit einem Befehl entsteht auf einem frischen CachyOS/Arch, Fedora, Debian/Ubuntu oder Windows 11 (+ WSL2 Arch)

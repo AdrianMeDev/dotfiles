@@ -57,7 +57,7 @@
       "label": "ng: Tests aktuelle Datei",
       "type": "shell",
       "command": "npx",
-      "args": ["ng", "test", "--watch=false", "--include=${relativeFile}"],
+      "args": ["ng", "test", "--watch=false", { "value": "--include=${relativeFile}", "quoting": "strong" }],
       "options": { "cwd": "${workspaceFolder}" },
       "presentation": { "reveal": "always", "focus": true },
       "problemMatcher": []
@@ -76,7 +76,7 @@
       "label": "ng: generate component (Name = Auswahl)",
       "type": "shell",
       "command": "npx",
-      "args": ["ng", "generate", "component", "${selectedText}"],
+      "args": ["ng", "generate", "component", { "value": "${selectedText}", "quoting": "strong" }],
       "options": { "cwd": "${workspaceFolder}" },
       "presentation": { "reveal": "always", "focus": true },
       "problemMatcher": []
@@ -85,7 +85,7 @@
       "label": "ng: generate service (Name = Auswahl)",
       "type": "shell",
       "command": "npx",
-      "args": ["ng", "generate", "service", "${selectedText}"],
+      "args": ["ng", "generate", "service", { "value": "${selectedText}", "quoting": "strong" }],
       "options": { "cwd": "${workspaceFolder}" },
       "presentation": { "reveal": "always", "focus": true },
       "problemMatcher": []

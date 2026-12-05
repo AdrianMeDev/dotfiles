@@ -18,6 +18,65 @@ dot zed-template    ...  (Alias, identisches Verhalten)
 USAGE
 }
 
+# Pass 1: check every target of every editor before anything is written.
+# Uses the caller's locals (bash dynamic scope): reads editors, srcs, targets;
+# appends "<editor>/<file>" to todo and differing target paths to differing.
+editor_template_check() {
+    local editor src target file name out
+    for editor in "${editors[@]}"; do
+        src=${srcs[$editor]} target=${targets[$editor]}
+        [[ -d $src ]] || die "Vorlage nicht gefunden: $src"
+        if [[ -L $target ]]; then die "Ziel ist ein Symlink: $target"; fi
+        if [[ -e $target && ! -d $target ]]; then die "Ziel ist kein Verzeichnis: $target"; fi
+        for file in "$src"/*.json; do
+            name=${file##*/}
+            out="$target/$name"
+            if [[ -L $out ]]; then die "Zieldatei ist ein Symlink: $out"; fi
+            if [[ ! -e $out ]]; then
+                todo+=("$editor/$name")
+            elif [[ ! -f $out ]]; then
+                die "Zieldatei ist keine reguläre Datei: $out"
+            elif ! cmp -s "$file" "$out"; then
+                todo+=("$editor/$name")
+                differing+=("$out")
+            fi
+        done
+    done
+}
+
+# Pass 2: copy the files listed in todo, backing up differing targets.
+# Uses the caller's locals: editors, labels, srcs, targets, todo, template.
+editor_template_write() {
+    local editor src target entry name out stamp bak n any=0
+    local -a names
+    stamp=$(date +%Y%m%d%H%M%S)
+    for editor in "${editors[@]}"; do
+        src=${srcs[$editor]} target=${targets[$editor]}
+        names=()
+        for entry in "${todo[@]}"; do
+            [[ ${entry%%/*} == "$editor" ]] && names+=("${entry#*/}")
+        done
+        if ((!${#names[@]})); then
+            printf 'Projektvorlage %s (%s): %s ist bereits aktuell.\n' "$template" "${labels[$editor]}" "$target"
+            continue
+        fi
+        any=1
+        log "Projektvorlage $template (${labels[$editor]}) -> $target"
+        run mkdir -p "$target" || return $?
+        for name in "${names[@]}"; do
+            out="$target/$name"
+            if [[ -e $out ]]; then
+                bak="$out.bak-$stamp"
+                n=0
+                while [[ -e $bak ]]; do n=$((n + 1)); bak="$out.bak-$stamp-$n"; done
+                run mv -- "$out" "$bak" || return $?
+            fi
+            run cp -- "$src/$name" "$out" || return $?
+        done
+    done
+    if ((DRY_RUN && any)); then printf '\nVorschau abgeschlossen.\n'; fi
+}
+
 dot_editor_template() {
     DRY_RUN=0
     local backup=0 template='' dest='' arg
@@ -44,68 +103,21 @@ dot_editor_template() {
     [[ -n $dest ]] || die 'Zielpfad fehlt.'
     if [[ -e $dest && ! -d $dest ]]; then die "Zielpfad ist kein Verzeichnis: $dest"; fi
 
-    # One entry per editor: display name, source directory, target directory.
-    local -a editors=(Zed VS-Code)
+    # Editor keys (no "/", used as todo prefix), display names, source and target directories.
+    local -a editors=(zed vscode)
+    local -A labels=([zed]='Zed' [vscode]='VS Code')
     local -A srcs=(
-        [Zed]="$REPO_DIR/zed-config/projects/$template/.zed"
-        [VS-Code]="$REPO_DIR/vscode-config/projects/$template/.vscode"
+        [zed]="$REPO_DIR/zed-config/projects/$template/.zed"
+        [vscode]="$REPO_DIR/vscode-config/projects/$template/.vscode"
     )
-    local -A targets=([Zed]="$dest/.zed" [VS-Code]="$dest/.vscode")
+    local -A targets=([zed]="$dest/.zed" [vscode]="$dest/.vscode")
+    local -a todo=() differing=()
 
-    # Pass 1: check every target of every editor before writing anything.
-    local editor src target file name out
-    local -a differing=()
-    local -A todo=()
-    for editor in "${editors[@]}"; do
-        src=${srcs[$editor]} target=${targets[$editor]}
-        [[ -d $src ]] || die "Vorlage nicht gefunden: $src"
-        if [[ -L $target ]]; then die "Ziel ist ein Symlink: $target"; fi
-        if [[ -e $target && ! -d $target ]]; then die "Ziel ist kein Verzeichnis: $target"; fi
-        todo[$editor]=''
-        for file in "$src"/*.json; do
-            name=${file##*/}
-            out="$target/$name"
-            if [[ -L $out ]]; then die "Zieldatei ist ein Symlink: $out"; fi
-            if [[ ! -e $out ]]; then
-                todo[$editor]+="$name "
-            elif [[ ! -f $out ]]; then
-                die "Zieldatei ist keine reguläre Datei: $out"
-            elif ! cmp -s "$file" "$out"; then
-                todo[$editor]+="$name "
-                differing+=("$out")
-            fi
-        done
-    done
+    editor_template_check
     if ((${#differing[@]} && !backup)); then
         printf 'Fehler: Abweichende Dateien: %s\n' "${differing[*]}" >&2
         printf 'Nichts geschrieben. Mit --backup werden sie gesichert und ersetzt.\n' >&2
         return 1
     fi
-
-    # Pass 2: write.
-    local stamp bak n any=0
-    local -a names
-    stamp=$(date +%Y%m%d%H%M%S)
-    for editor in "${editors[@]}"; do
-        src=${srcs[$editor]} target=${targets[$editor]}
-        read -r -a names <<< "${todo[$editor]}"
-        if ((!${#names[@]})); then
-            printf '%s-Vorlage %s: %s ist bereits aktuell.\n' "$editor" "$template" "$target"
-            continue
-        fi
-        any=1
-        log "$editor-Vorlage $template -> $target"
-        run mkdir -p "$target" || return $?
-        for name in "${names[@]}"; do
-            out="$target/$name"
-            if [[ -e $out ]]; then
-                bak="$out.bak-$stamp"
-                n=0
-                while [[ -e $bak ]]; do n=$((n + 1)); bak="$out.bak-$stamp-$n"; done
-                run mv -- "$out" "$bak" || return $?
-            fi
-            run cp -- "$src/$name" "$out" || return $?
-        done
-    done
-    if ((DRY_RUN && any)); then printf '\nVorschau abgeschlossen.\n'; fi
+    editor_template_write
 }

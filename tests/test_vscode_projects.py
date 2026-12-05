@@ -21,6 +21,8 @@ DEBUG_GAPS = {name: {} for name in TEMPLATES}
 ADAPTERS = {'JavaScript': None, 'Debugpy': 'debugpy', 'netcoredbg': 'coreclr'}
 # Long-running tasks: VS Code must not wait for them to finish.
 BACKGROUND = {'dev: run', 'ng: Tests (watch)'}
+# VS Code variables with untrusted content (selection, file name): shell task args holding them need strong quoting.
+UNTRUSTED_VARIABLES = ('${selectedText}', '${relativeFile}', '${file}')
 # Zed task variable -> VS Code variable. ${ZED_SELECTED_TEXT:default} loses its default:
 # VS Code has none, an empty selection passes an empty argument (documented in vscode-config/README.md).
 VARIABLES = (
@@ -43,12 +45,17 @@ def arg_text(arg):
     return arg['value'] if isinstance(arg, dict) else arg
 
 
+def unquoted_untrusted_args(task):
+    """Return the args of a shell task that hold an untrusted variable without strong quoting."""
+    if task.get('type') != 'shell':
+        return []
+    return [arg_text(a) for a in task.get('args', [])
+            if any(v in arg_text(a) for v in UNTRUSTED_VARIABLES)
+            and not (isinstance(a, dict) and a.get('quoting') == 'strong')]
+
+
 def zed_tasks(name):
     return {t['label']: t for t in jsonc((ZED_PROJECTS / name / '.zed/tasks.json').read_text(encoding='utf-8'))}
-
-
-def vscode_tasks(name):
-    return jsonc((VSCODE_PROJECTS / name / '.vscode/tasks.json').read_text(encoding='utf-8'))
 
 
 def zed_debug(name):
@@ -76,7 +83,7 @@ class ProjectTaskParityTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.zed = {name: zed_tasks(name) for name in TEMPLATES}
-        cls.files = {name: vscode_tasks(name) for name in TEMPLATES}
+        cls.files = {name: vscode_file(name, 'tasks.json') for name in TEMPLATES}
         cls.vscode = {name: {t['label']: t for t in cls.files[name]['tasks']} for name in TEMPLATES}
 
     def each_task(self):
@@ -129,6 +136,14 @@ class ProjectTaskParityTests(unittest.TestCase):
                              [to_vscode(a) for a in zed.get('args', [])])
             self.assertNotIn('ZED_', str(task))
 
+    def test_untrusted_variables_are_strongly_quoted(self):
+        for task, _ in self.each_task():
+            self.assertEqual(unquoted_untrusted_args(task), [])
+        bare = {'type': 'shell', 'args': ['test', '${selectedText}', {'value': '${relativeFile}'}]}
+        self.assertEqual(unquoted_untrusted_args(bare), ['${selectedText}', '${relativeFile}'])
+        quoted = {'type': 'shell', 'args': [{'value': '${selectedText}', 'quoting': 'strong'}]}
+        self.assertEqual(unquoted_untrusted_args(quoted), [])
+
     def test_tasks_run_in_workspace_folder(self):
         for task, zed in self.each_task():
             self.assertEqual(task['options']['cwd'], to_vscode(zed['cwd']))
@@ -158,7 +173,7 @@ class ProjectDebugParityTests(unittest.TestCase):
         cls.zed = {name: zed_debug(name) for name in TEMPLATES}
         cls.files = {name: vscode_file(name, 'launch.json') for name in TEMPLATES}
         cls.vscode = {name: {c['name']: c for c in cls.files[name]['configurations']} for name in TEMPLATES}
-        cls.tasks = {name: {t['label']: t for t in vscode_tasks(name)['tasks']} for name in TEMPLATES}
+        cls.tasks = {name: {t['label']: t for t in vscode_file(name, 'tasks.json')['tasks']} for name in TEMPLATES}
 
     def each_config(self):
         for name in TEMPLATES:

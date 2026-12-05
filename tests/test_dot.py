@@ -752,9 +752,9 @@ class DotCliTests(unittest.TestCase):
     }
     EDITOR_SOURCES = {'.zed': 'zed-config/projects', '.vscode': 'vscode-config/projects'}
 
-    def editor_mtimes(self, dest):
+    def editor_mtimes(self, dest, dirs=None):
         return {(d, f): (dest / d / f).stat().st_mtime_ns
-                for d, files in self.EDITOR_FILES.items() for f in files}
+                for d, files in self.EDITOR_FILES.items() if dirs is None or d in dirs for f in files}
 
     def assert_editor_files_match(self, dest, name):
         for d, files in self.EDITOR_FILES.items():
@@ -778,6 +778,8 @@ class DotCliTests(unittest.TestCase):
         result = self.run_dot('editor-template', '--backup', 'dotnet', str(dest))
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(result.stdout.count('bereits aktuell'), 2, result.stdout)
+        self.assertIn(f'Projektvorlage dotnet (Zed): {dest}/.zed ist bereits aktuell.', result.stdout)
+        self.assertIn(f'Projektvorlage dotnet (VS Code): {dest}/.vscode ist bereits aktuell.', result.stdout)
         self.assert_editor_files_match(dest, 'dotnet')
         self.assertEqual(before, self.editor_mtimes(dest))
 
@@ -785,12 +787,12 @@ class DotCliTests(unittest.TestCase):
         dest = self.base / 'x'
         self.assertEqual(self.run_dot('editor-template', 'django', str(dest)).returncode, 0)
         shutil.rmtree(dest / '.vscode')
-        zed_before = {f: (dest / '.zed' / f).stat().st_mtime_ns for f in self.EDITOR_FILES['.zed']}
+        zed_before = self.editor_mtimes(dest, ['.zed'])
         result = self.run_dot('editor-template', 'django', str(dest))
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn('bereits aktuell', result.stdout)
+        self.assertIn(f'Projektvorlage django (Zed): {dest}/.zed ist bereits aktuell.', result.stdout)
         self.assert_editor_files_match(dest, 'django')
-        self.assertEqual(zed_before, {f: (dest / '.zed' / f).stat().st_mtime_ns for f in self.EDITOR_FILES['.zed']})
+        self.assertEqual(zed_before, self.editor_mtimes(dest, ['.zed']))
 
     def test_editor_template_dry_run_writes_nothing(self):
         dest = self.base / 'x'

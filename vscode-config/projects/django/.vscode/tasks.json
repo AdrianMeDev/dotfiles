@@ -59,7 +59,7 @@
       "label": "pytest: aktuelle Datei",
       "type": "shell",
       "command": "python",
-      "args": ["-m", "pytest", "${relativeFile}", "-x", "-q"],
+      "args": ["-m", "pytest", { "value": "${relativeFile}", "quoting": "strong" }, "-x", "-q"],
       "options": { "cwd": "${workspaceFolder}" },
       "presentation": { "reveal": "always", "focus": true },
       "problemMatcher": []

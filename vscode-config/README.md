@@ -122,13 +122,13 @@ einem der beiden Ordner ab, wird ohne `--backup` nichts geschrieben; ein zweiter
 
 | Datei | Inhalt |
 |---|---|
-| `tasks.json` | alle Tasks der Zed-Vorlage mit denselben Labels (`dev: run/build/test/lint/format` für `Space r r/b/t/l/f`) |
+| `tasks.json` | alle Tasks der Zed-Projektvorlage mit denselben Labels (`dev: run/build/test/lint/format` für `Space r r/b/t/l/f`) |
 | `launch.json` | Debug-Konfigurationen mit den Namen aus Zeds `debug.json`; Zed `build: "dev: build"` → `preLaunchTask` |
 | `settings.json` | Projekteinstellungen, soweit VS Code sie kennt (Ausschlüsse, ESLint-Fix, Django-Templates, basedpyright, C#) |
 
 **Paritätstest:** `tests/test_vscode_projects.py` prüft je Vorlage Task-Labels und Befehle (nach Variablen-Mapping
 `$ZED_WORKTREE_ROOT` → `${workspaceFolder}`, `$ZED_FILE` → `${file}` …), Debug-Namen, `request` und `preLaunchTask`
-gegen die Zed-Vorlage. Ein neuer Zed-Task oder eine neue Debug-Konfiguration ohne Gegenstück lässt ihn fehlschlagen.
+gegen die Zed-Projektvorlage. Ein neuer Zed-Task oder eine neue Debug-Konfiguration ohne Gegenstück lässt ihn fehlschlagen.
 
 **Abweichungen zu Zed:**
 

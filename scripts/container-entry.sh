@@ -205,20 +205,20 @@ sudo --preserve-env=GITHUB_TOKEN -u dev -i bash -s <<'EOF'
     zsh -c "dot editor-template dotnet /tmp/x"
     for f in settings.json tasks.json debug.json; do
         cmp -s "/tmp/x/.zed/$f" "$HOME/dotfiles/zed-config/projects/dotnet/.zed/$f" || {
-            printf 'Zed-Vorlage fehlt oder weicht ab: %s\n' "$f" >&2
+            printf 'Projektvorlage dotnet (Zed) fehlt oder weicht ab: %s\n' "$f" >&2
             exit 1
         }
     done
     for f in settings.json tasks.json launch.json; do
         cmp -s "/tmp/x/.vscode/$f" "$HOME/dotfiles/vscode-config/projects/dotnet/.vscode/$f" || {
-            printf 'VS Code-Vorlage fehlt oder weicht ab: %s\n' "$f" >&2
+            printf 'Projektvorlage dotnet (VS Code) fehlt oder weicht ab: %s\n' "$f" >&2
             exit 1
         }
     done
     # Second run (editor-template, then the zed-template alias) must leave both directories untouched.
     for cmd in editor-template zed-template; do
         out=$(zsh -c "dot $cmd dotnet /tmp/x")
-        for expected in 'Zed-Vorlage dotnet: /tmp/x/.zed' 'VS-Code-Vorlage dotnet: /tmp/x/.vscode'; do
+        for expected in 'Projektvorlage dotnet (Zed): /tmp/x/.zed' 'Projektvorlage dotnet (VS Code): /tmp/x/.vscode'; do
             grep -qF "$expected ist bereits aktuell." <<< "$out" || {
                 printf 'dot %s nicht idempotent (%s): %s\n' "$cmd" "$expected" "$out" >&2
                 exit 1
