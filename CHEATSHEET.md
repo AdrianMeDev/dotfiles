@@ -164,7 +164,8 @@ Anmeldung bei Claude einmalig mit `claude`. Die Befehle aus `agent-config/` gelt
 | `/explain`        | Code oder letzte Änderung verstehen         | Erklärung im Chat                        |
 | `/explain-project`| In ein Projekt einsteigen                   | Projektüberblick im Chat                 |
 
-Ablauf: `/grill` -> `/plan-roadmap` -> `/plan-commits` -> `/next` (prüfen, selbst committen) -> `/inspect` -> `/fix <report>#small` -> `/retro`. Optional vor dem PR `/impact <base>`; fremder PR: `/impact <PR-nr>`.
+Ablauf: `/grill` -> `/plan-roadmap` -> `/plan-commits` -> `/next` (prüfen, selbst committen) -> `/inspect` -> `/fix <report>#small` -> `/retro`.
+Autonom (nur Claude Code): `/plan-commits` -> `/next-all` (committet, `/inspect`, Push, Draft-PR) -> PR prüfen und selbst mergen. Optional vor dem PR `/impact <base>`; fremder PR: `/impact <PR-nr>`.
 Referenz-Skills ohne Befehl: `agent-workspace`, `blast-radius`, `tdd`, `writing-for-agents`.
 
 

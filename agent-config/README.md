@@ -102,7 +102,7 @@ okay, wenn alles in Git ist; für fremde Repos pi in einem Container laufen lass
 
 ```
 Idee unklar?          /grill  →  großes Vorhaben?  /plan-roadmap  →  /plan-commits  →  /next → committen → …  →  /inspect  →  /retro
-Aufgabe mit Commits?  /plan-commits  →  /next
+Aufgabe mit Commits?  /plan-commits  →  /next        ganz autonom (nur Claude Code)?  /plan-commits  →  /next-all  →  Draft-PR prüfen
 Kleiner Fehler?       /refine fix  →  /fix        Schwerer Fehler?  /diagnose
 Verstehen?            /explain · /explain-project
 ```
@@ -164,6 +164,7 @@ Drei Ebenen, jede mit eigener Datei:
 |---|---|
 | Kleine Korrektur | `/fix` → committen |
 | Kleine bis mittlere Umsetzung | `/plan-commits` → `/next` → committen → … → `/inspect` |
+| Freigegebenen Plan am Stück (nur Claude Code) | `/plan-commits` → `/next-all` → Draft-PR prüfen und selbst mergen |
 | Großes Feature | `/grill` → `/plan-roadmap` → je Meilenstein `/plan-commits` → `/next` … → `/inspect` → `/retro` |
 | Selbst lernen | `/next coach` (du schreibst den Code, Agent liefert roten Test, Hinweise, Feedback) |
 
@@ -274,6 +275,33 @@ Drei Ebenen, jede mit eigener Datei:
   der Agent und schlägt eine Plan-Änderung vor.
 - Claude Code fragt beim ersten Mal pro Repo, ob es in `.git/info/exclude` schreiben darf – das ist gewollt.
 
+### `/next-all`: ganzen Plan bis zum Draft-PR (nur Claude Code)
+
+```
+/plan-commits <aufgabe>   → Plan prüfen und freigeben
+/next-all                 → Branch, je Schritt: Subagent setzt um → Verify → Commit → … → /inspect → Push → Draft-PR
+                            du: PR reviewen, auf „ready“ setzen und mergen
+```
+
+- **Ablauf:** startet nur bei sauberem Baum, legt auf `main`/`master`/`develop` einen Branch an
+  (`git switch -c`, Plan-`Branch:` oder `feat/<slug>`) und schreibt `Branch:`/`Base:` in den Plan. Jeden offenen
+  Schritt setzt ein frischer Subagent nach den `next`-Regeln um (Test zuerst); der Skill in der Hauptsession
+  prüft den Diff, führt **Verify** aus, committet (Conventional Commits) und markiert `[x] – <hash>`.
+  Am Ende `/inspect <Base>`, dann `git push -u origin <branch>` und `gh pr create --draft` (Body nach `PR-FORMAT.md`).
+- **Abbruch ohne Push** (Schritt bleibt uncommittet, `[!]` im Plan, Grund im Log): Entscheidung nötig (Produktverhalten,
+  neue Abhängigkeit, destruktiv, Architektur, Schritt viel größer als geplant), Verify scheitert auch nach einer
+  Korrekturrunde, Diff berührt fremde Dateien oder Secrets, Kontextbudget fast erreicht (dann nach dem letzten Commit:
+  `/clear`, erneut `/next-all`). Ein **critical**-Befund aus `/inspect` oder fehlendes `gh auth` → kein Push,
+  der Skill zeigt die Befehle.
+- **Rechte:** commit, push (ohne Force) und `gh pr create --draft` gibt nur der Skill per `allowed-tools` frei;
+  außerhalb fragt Claude Code. Force-Push, merge, rebase, `gh pr merge`, Tickets und `glab` bleiben gesperrt.
+  Den PR auf „ready“ setzen und mergen machst du.
+- **Alte Fassung abschalten:** Ist das Plugin `next-all:next-all` installiert, deaktiviere es selbst (`/plugin`),
+  sonst gibt es zwei Skills gleichen Namens. Eine lokale `~/.claude/skills/next-all` ersetzt
+  `dot install --only agents --backup` (alte Fassung wird vorher gesichert).
+- **Kein pi-Gegenstück:** pi hat weder Subagents noch `deny`-Regeln; dort bleibt `/plan-commits` → `/next`.
+  Eine lokale `~/.pi/agent/skills/next-all` bleibt unangetastet.
+
 ### `.agent/`-Ablage und Git-Regel
 
 Alles, was Agents erzeugen, liegt lokal unter `.agent/` im Projekt (nie im Repo):
@@ -300,9 +328,9 @@ Alles, was Agents erzeugen, liegt lokal unter `.agent/` im Projekt (nie im Repo)
   oder Skripte, die git aufrufen, sind nicht abgedeckt.
 - **Alte Pfade:** `.agent-plan.md` und `docs/ROADMAP.md` werden weiter gelesen; geschrieben wird nur
   unter `.agent/`. Migration eines laufenden Plans: `mv .agent-plan.md .agent/plan.md`.
-- **`next-all` wird nicht mehr ausgeliefert** (es committete selbst). Eine lokal installierte Kopie
-  bleibt unangetastet und wird nicht gemeldet; `dot doctor` meldet andere Skills, die nicht aus dem
-  Repo stammen (`synced/` ausgenommen), nur als Hinweis.
+- **Fremde Skills:** `dot doctor` meldet Skills, die nicht aus dem Repo stammen (`synced/` ausgenommen), nur als
+  Hinweis. `next-all` wird nur nach `~/.claude` gerendert (siehe `/next-all` oben); eine lokale Kopie unter
+  `~/.pi/agent/skills/next-all` wird nicht gemeldet.
 
 ## 5. Verstehen: `/explain` und `/explain-project`
 
