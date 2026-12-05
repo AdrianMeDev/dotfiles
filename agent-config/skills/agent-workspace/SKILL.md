@@ -61,6 +61,8 @@ Append one entry per finding, newest last. Keep entries short; link files as `pa
 
 Agents never run git write actions or tracker commands: no `git commit`, `push`, `merge`, `rebase`, no `gh pr|issue create`, `gh pr merge`, no `glab`. Show the exact commands (commit message, PR text) and let the user run them. Read-only git (`status`, `diff`, `log`) is fine.
 
+Only exception: Claude Code's `next-all` skill, which only the user starts, runs `git switch -c`, `git add`, `git commit -m`, `git push -u origin` and `gh pr create --draft` itself (granted by its `allowed-tools`). Force-push, `merge`, `rebase`, `gh pr merge`, `gh issue create` and `glab` stay forbidden there too.
+
 ## Context budget
 
 Stay below ~150k tokens per agent. Persist state in `.agent/plan.md` and `.agent/notes.md` instead of the conversation, read files in parts, filter long command output, and suggest `/clear` between steps. Check usage in the Claude Code statusline (context %, tokens/150k) or the pi footer.

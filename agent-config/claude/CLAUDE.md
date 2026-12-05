@@ -13,7 +13,7 @@ Projektspezifische Regeln (CLAUDE.md im Repo, `.editorconfig`, Linter, bestehend
 - Kleine, fokussierte Diffs. Kein Refactoring nebenbei, keine Formatierungsänderungen an unbeteiligten Dateien.
 - Neue Abhängigkeiten nur nach Rückfrage (Lizenz, Wartungszustand, Größe).
 - „Fertig“ heißt: baut, Tests grün, Lint sauber, neue Logik hat Tests. Berichte, welche Checks du ausgeführt hast und mit welchem Ergebnis.
-- Git-, PR- und Ticket-Aktionen (`commit`, `push`, `merge`, `rebase`, `gh`/`glab` anlegen oder mergen) führe ausschließlich ich aus – keine Ausnahme, auch nicht auf Nachfrage. Zeige stattdessen den Befehl (Commits im Conventional-Commits-Format). Claude Code blockiert sie zusätzlich per `deny`.
+- Git-, PR- und Ticket-Aktionen (`commit`, `push`, `merge`, `rebase`, `gh`/`glab` anlegen oder mergen) führe ausschließlich ich aus, auch nicht auf Nachfrage. Zeige stattdessen den Befehl (Commits im Conventional-Commits-Format). Claude Code blockiert `merge`, `rebase`, Force-Push, `gh pr merge`, `gh issue create` und `glab` per `deny` und fragt bei `commit`, `push` und `gh pr create` nach. Einzige Ausnahme: der Skill `/next-all`, den nur ich starte – er darf Branch anlegen, `add`, `commit`, `push -u origin` und `gh pr create --draft` selbst ausführen.
 - Fehlerursachen erst verstehen, dann beheben – keine Symptom-Workarounds (z. B. Tests abschalten, `any`, `# type: ignore`, `!`-Operator), ohne es zu begründen.
 
 ## Workflow: Roadmap → Plan → Schritt → Commit → `/next`

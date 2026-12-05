@@ -89,8 +89,8 @@ okay, wenn alles in Git ist; für fremde Repos pi in einem Container laufen lass
   Wer beim Arbeiten mitlernen will: `/output-style explanatory` – kostet aber bei jeder Antwort mehr Tokens.
 - **Berechtigungen** (`claude/settings.json`):
   - *läuft ohne Nachfrage:* git lesen, Build, Tests, Lint, Format für npm/Angular, Django/pytest/ruff, .NET
-  - *fragt nach:* reset, checkout, Pakete installieren, Migrations anwenden, docker, kubectl
-  - *verboten:* `git commit|push|merge|rebase` (auch `git -C <dir> …`), `gh pr create|merge`, `gh issue create`, `glab *`, sudo, Force-Push, `.env`/Secrets/Schlüssel und `~/.ssh`, `~/.aws`, `~/.azure`, `~/.kube` lesen
+  - *fragt nach:* reset, checkout, Pakete installieren, Migrations anwenden, docker, kubectl; außerdem `git commit|push` und `gh pr create` (kein Eintrag, `defaultMode` fragt) – nur `/next-all` darf sie per `allowed-tools` ohne Nachfrage
+  - *verboten:* `git merge|rebase` (auch `git -C <dir> …`), Force-Push in jeder Form (`--force*`, `-f`, `+<ref>`, auch `git -C <dir> push …`), `gh pr merge`, `gh issue create`, `glab *`, sudo, `.env`/Secrets/Schlüssel und `~/.ssh`, `~/.aws`, `~/.azure`, `~/.kube` lesen
 - **Firmenvorgaben gehen vor:** Verteilt deine Firma eigene Einstellungen (Managed Settings),
   überschreiben die diese Datei. `/status` zeigt, was aktiv ist.
 - **Pro Projekt:** `templates/PROJEKT-ANWEISUNGEN.md` als `CLAUDE.md` ins Repo legen (oder `/init`
@@ -293,7 +293,9 @@ Alles, was Agents erzeugen, liegt lokal unter `.agent/` im Projekt (nie im Repo)
 `prompts/` (aus `/refine`), `reviews/` (aus `/inspect`) und `retro/` (aus `/retro`). Die Konventionen stehen einmal im Skill `agent-workspace`.
 
 - **Git gehört dir:** Agents committen, pushen, mergen oder legen PRs/Tickets nie selbst an – sie
-  zeigen nur die Befehle. Claude Code erzwingt das mit `deny`-Regeln (`claude/settings.json`);
+  zeigen nur die Befehle. Einzige Ausnahme ist `/next-all` (nur Claude Code, startet nur der User): Es
+  committet, pusht mit `-u origin` und legt einen Draft-PR an. Claude Code sperrt merge, rebase,
+  Force-Push, `gh pr merge`, Tickets und `glab` per `deny` und fragt bei commit/push/`gh pr create` nach (`claude/settings.json`);
   pi hat keine Sperre, dort gilt die Regel nur als Anweisung in `AGENTS.md`. Umgehungen über Aliase
   oder Skripte, die git aufrufen, sind nicht abgedeckt.
 - **Alte Pfade:** `.agent-plan.md` und `docs/ROADMAP.md` werden weiter gelesen; geschrieben wird nur

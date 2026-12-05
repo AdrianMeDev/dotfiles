@@ -511,17 +511,52 @@ class AgentsTests(unittest.TestCase):
             self.assertIn('.agent/plan.md', (tool / 'skills/plan-commits/SKILL.md').read_text())
             self.assertIn('.agent/plan.md', (tool / 'skills/next/SKILL.md').read_text())
 
-    def test_git_write_and_tracker_commands_are_denied(self):
-        perms = json.loads((SRC / 'claude/settings.json').read_text())['permissions']
-        guarded = ['Bash(git %s%s)' % (verb, tail)
-                   for verb in ('commit', 'push', 'merge', 'rebase') for tail in ('', ' *')]
-        guarded += ['Bash(git -C * %s%s)' % (verb, tail)
-                    for verb in ('commit', 'push', 'merge', 'rebase') for tail in ('', ' *')]
-        guarded += ['Bash(gh pr create *)', 'Bash(gh pr merge *)', 'Bash(gh issue create *)', 'Bash(glab *)']
+    @staticmethod
+    def permissions():
+        return json.loads((SRC / 'claude/settings.json').read_text())['permissions']
+
+    @staticmethod
+    def denied(perms, command):
+        import re
+        rules = [r[len('Bash('):-1] for r in perms['deny'] if r.startswith('Bash(')]
+        return any(re.fullmatch('.*'.join(map(re.escape, r.split('*'))), command) for r in rules)
+
+    def test_merge_rebase_and_tracker_commands_stay_denied(self):
+        perms = self.permissions()
+        guarded = ['Bash(git %s%s)' % (verb, tail) for verb in ('merge', 'rebase') for tail in ('', ' *')]
+        guarded += ['Bash(git -C * %s%s)' % (verb, tail) for verb in ('merge', 'rebase') for tail in ('', ' *')]
+        guarded += ['Bash(gh pr merge *)', 'Bash(gh issue create *)', 'Bash(glab *)']
         for rule in guarded:
             self.assertIn(rule, perms['deny'])
             self.assertNotIn(rule, perms['allow'])
             self.assertNotIn(rule, perms['ask'])
+
+    def test_commit_push_and_pr_create_are_left_to_next_all(self):
+        # Released from deny so next-all's allowed-tools can run them; outside the skill
+        # defaultMode asks, so they must not be allowed globally either.
+        perms = self.permissions()
+        released = ['Bash(git %s%s)' % (verb, tail) for verb in ('commit', 'push') for tail in ('', ' *')]
+        released += ['Bash(git -C * %s%s)' % (verb, tail) for verb in ('commit', 'push') for tail in ('', ' *')]
+        released += ['Bash(gh pr create *)']
+        for rule in released:
+            for kind in ('allow', 'ask', 'deny'):
+                self.assertNotIn(rule, perms[kind], (kind, rule))
+        for rule in perms['allow'] + perms['ask']:
+            for prefix in ('Bash(git commit', 'Bash(git push', 'Bash(git -C', 'Bash(gh pr create'):
+                self.assertFalse(rule.startswith(prefix), rule)
+        self.assertEqual(perms['defaultMode'], 'default')
+        for command in ('git commit -m "feat: x"', 'git push -u origin feat/x', 'git -C repo commit -m x',
+                        'gh pr create --draft --title x --body y'):
+            self.assertFalse(self.denied(perms, command), command)
+
+    def test_force_push_is_denied_in_every_position(self):
+        perms = self.permissions()
+        for command in ('git push --force origin x', 'git push -f origin x', 'git push --force',
+                        'git push --force-with-lease', 'git push -u origin feat/x --force',
+                        'git push -u origin feat/x -f', 'git push -u origin feat/x --force-with-lease',
+                        'git push origin +feat/x', 'git -C repo push --force', 'git -C repo push origin x -f',
+                        'git -C repo push origin +x'):
+            self.assertTrue(self.denied(perms, command), command)
 
     def test_env_overrides_targets(self):
         env = dict(self.env, CLAUDE_CONFIG_DIR=str(self.home / 'c'), PI_CODING_AGENT_DIR=str(self.home / 'p'))
