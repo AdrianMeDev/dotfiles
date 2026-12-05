@@ -44,167 +44,586 @@
   "jumpy2.checkered.active": false,
   "vim.leader": "<space>",
   "vim.normalModeKeyBindingsNonRecursive": [
-    { "before": ["<leader>", "<leader>"], "commands": ["workbench.action.quickOpen"] },
-    { "before": ["<leader>", "f", "f"], "commands": ["workbench.action.quickOpen"] },
-    { "before": ["<leader>", "f", "g"], "commands": ["workbench.action.findInFiles"] },
-    { "before": ["<leader>", "/"], "commands": ["workbench.action.findInFiles"] },
-    { "before": ["<leader>", "f", "b"], "commands": ["workbench.action.showEditorsInActiveGroup"] },
-    { "before": ["<leader>", ","], "commands": ["workbench.action.showEditorsInActiveGroup"] },
-    { "before": ["<leader>", "f", "s"], "commands": ["workbench.action.gotoSymbol"] },
-    { "before": ["<leader>", "f", "S"], "commands": ["workbench.action.showAllSymbols"] },
-    { "before": ["<leader>", "f", "c"], "commands": ["workbench.action.showCommands"] },
-    { "before": ["<leader>", "f", "t"], "commands": ["workbench.action.selectTheme"] },
-    { "before": ["<leader>", "p", "r"], "commands": ["workbench.action.openRecent"] },
-    { "before": ["<leader>", "p", "o"], "commands": ["workbench.action.remote.showMenu"] },
-    { "before": ["<leader>", "p", "s"], "commands": ["workbench.action.openSettingsJson"] },
-    { "before": ["<leader>", "p", "k"], "commands": ["workbench.action.openGlobalKeybindingsFile"] },
-    { "before": ["<leader>", "p", "t"], "commands": ["workbench.action.tasks.openUserTasks"] },
+    {
+      "before": ["<leader>", "<leader>"],
+      "commands": ["workbench.action.quickOpen"],
+    },
+    {
+      "before": ["<leader>", "f", "f"],
+      "commands": ["workbench.action.quickOpen"],
+    },
+    {
+      "before": ["<leader>", "f", "g"],
+      "commands": ["workbench.action.findInFiles"],
+    },
+    {
+      "before": ["<leader>", "/"],
+      "commands": ["workbench.action.findInFiles"],
+    },
+    {
+      "before": ["<leader>", "f", "b"],
+      "commands": ["workbench.action.showEditorsInActiveGroup"],
+    },
+    {
+      "before": ["<leader>", ","],
+      "commands": ["workbench.action.showEditorsInActiveGroup"],
+    },
+    {
+      "before": ["<leader>", "f", "s"],
+      "commands": ["workbench.action.gotoSymbol"],
+    },
+    {
+      "before": ["<leader>", "f", "S"],
+      "commands": ["workbench.action.showAllSymbols"],
+    },
+    {
+      "before": ["<leader>", "f", "c"],
+      "commands": ["workbench.action.showCommands"],
+    },
+    {
+      "before": ["<leader>", "f", "t"],
+      "commands": ["workbench.action.selectTheme"],
+    },
+    {
+      "before": ["<leader>", "p", "r"],
+      "commands": ["workbench.action.openRecent"],
+    },
+    {
+      "before": ["<leader>", "p", "o"],
+      "commands": ["workbench.action.remote.showMenu"],
+    },
+    {
+      "before": ["<leader>", "p", "s"],
+      "commands": ["workbench.action.openSettingsJson"],
+    },
+    {
+      "before": ["<leader>", "p", "k"],
+      "commands": ["workbench.action.openGlobalKeybindingsFile"],
+    },
+    {
+      "before": ["<leader>", "p", "t"],
+      "commands": ["workbench.action.tasks.openUserTasks"],
+    },
     { "before": ["<leader>", "e"], "commands": ["workbench.view.explorer"] },
-    { "before": ["<leader>", "E"], "commands": ["workbench.files.action.showActiveFileInExplorer"] },
+    {
+      "before": ["<leader>", "E"],
+      "commands": ["workbench.files.action.showActiveFileInExplorer"],
+    },
     { "before": ["<leader>", "o"], "commands": ["outline.focus"] },
-    { "before": ["<leader>", "q"], "commands": ["workbench.action.closeActiveEditor"] },
-    { "before": ["<leader>", "Q"], "commands": ["workbench.action.closeOtherEditors"] },
-    { "before": ["<leader>", "w", "v"], "commands": ["workbench.action.splitEditorRight"] },
-    { "before": ["<leader>", "w", "s"], "commands": ["workbench.action.splitEditorDown"] },
-    { "before": ["<leader>", "w", "z"], "commands": ["workbench.action.toggleMaximizeEditorGroup"] },
-    { "before": ["<leader>", "w", "c"], "commands": ["workbench.action.toggleCenteredLayout"] },
-    { "before": ["<leader>", "w", "x"], "commands": ["workbench.action.closeSidebar", "workbench.action.closePanel", "workbench.action.closeAuxiliaryBar"] },
-    { "before": ["<leader>", "w", "h"], "commands": ["workbench.action.toggleSidebarVisibility"] },
-    { "before": ["<leader>", "w", "l"], "commands": ["workbench.action.toggleAuxiliaryBar"] },
-    { "before": ["<leader>", "w", "j"], "commands": ["workbench.action.togglePanel"] },
-    { "before": ["<leader>", "w", "f"], "commands": ["workbench.action.toggleFullScreen"] },
-    { "before": ["<leader>", "c", "a"], "commands": ["editor.action.quickFix"] },
+    {
+      "before": ["<leader>", "q"],
+      "commands": ["workbench.action.closeActiveEditor"],
+    },
+    {
+      "before": ["<leader>", "Q"],
+      "commands": ["workbench.action.closeOtherEditors"],
+    },
+    {
+      "before": ["<leader>", "w", "v"],
+      "commands": ["workbench.action.splitEditorRight"],
+    },
+    {
+      "before": ["<leader>", "w", "s"],
+      "commands": ["workbench.action.splitEditorDown"],
+    },
+    {
+      "before": ["<leader>", "w", "z"],
+      "commands": ["workbench.action.toggleMaximizeEditorGroup"],
+    },
+    {
+      "before": ["<leader>", "w", "c"],
+      "commands": ["workbench.action.toggleCenteredLayout"],
+    },
+    {
+      "before": ["<leader>", "w", "x"],
+      "commands": [
+        "workbench.action.closeSidebar",
+        "workbench.action.closePanel",
+        "workbench.action.closeAuxiliaryBar",
+      ],
+    },
+    {
+      "before": ["<leader>", "w", "h"],
+      "commands": ["workbench.action.toggleSidebarVisibility"],
+    },
+    {
+      "before": ["<leader>", "w", "l"],
+      "commands": ["workbench.action.toggleAuxiliaryBar"],
+    },
+    {
+      "before": ["<leader>", "w", "j"],
+      "commands": ["workbench.action.togglePanel"],
+    },
+    {
+      "before": ["<leader>", "w", "f"],
+      "commands": ["workbench.action.toggleFullScreen"],
+    },
+    {
+      "before": ["<leader>", "c", "a"],
+      "commands": ["editor.action.quickFix"],
+    },
     { "before": ["<leader>", "c", "r"], "commands": ["editor.action.rename"] },
-    { "before": ["<leader>", "c", "f"], "commands": ["editor.action.formatDocument"] },
-    { "before": ["<leader>", "c", "d"], "commands": ["workbench.actions.view.problems"] },
-    { "before": ["<leader>", "c", "i"], "commands": ["editor.action.goToImplementation"] },
-    { "before": ["<leader>", "c", "t"], "commands": ["editor.action.goToTypeDefinition"] },
-    { "before": ["<leader>", "c", "u"], "commands": ["references-view.findReferences"] },
+    {
+      "before": ["<leader>", "c", "f"],
+      "commands": ["editor.action.formatDocument"],
+    },
+    {
+      "before": ["<leader>", "c", "d"],
+      "commands": ["workbench.actions.view.problems"],
+    },
+    {
+      "before": ["<leader>", "c", "i"],
+      "commands": ["editor.action.goToImplementation"],
+    },
+    {
+      "before": ["<leader>", "c", "t"],
+      "commands": ["editor.action.goToTypeDefinition"],
+    },
+    {
+      "before": ["<leader>", "c", "u"],
+      "commands": ["references-view.findReferences"],
+    },
     { "before": ["<leader>", "c", "v"], "commands": ["python.setInterpreter"] },
     { "before": ["<leader>", "g", "g"], "commands": ["workbench.view.scm"] },
-    { "before": ["<leader>", "g", "b"], "commands": ["git.blame.toggleEditorDecoration"] },
+    {
+      "before": ["<leader>", "g", "b"],
+      "commands": ["git.blame.toggleEditorDecoration"],
+    },
     { "before": ["<leader>", "g", "d"], "commands": ["git.viewChanges"] },
     { "before": ["<leader>", "g", "c"], "commands": ["git.commit"] },
     { "before": ["<leader>", "g", "p"], "commands": ["git.push"] },
     { "before": ["<leader>", "g", "P"], "commands": ["git.pull"] },
     { "before": ["<leader>", "g", "f"], "commands": ["git.fetch"] },
-    { "before": ["<leader>", "g", "r"], "commands": ["git.revertSelectedRanges"] },
+    {
+      "before": ["<leader>", "g", "r"],
+      "commands": ["git.revertSelectedRanges"],
+    },
     { "before": ["<leader>", "g", "o"], "commands": ["git.checkout"] },
-    { "before": ["<leader>", "g", "l"], "commands": [{ "command": "workbench.action.tasks.runTask", "args": "lazygit" }] },
-    { "before": ["<leader>", "r", "r"], "commands": [{ "command": "workbench.action.tasks.runTask", "args": "dev: run" }] },
-    { "before": ["<leader>", "r", "b"], "commands": [{ "command": "workbench.action.tasks.runTask", "args": "dev: build" }] },
-    { "before": ["<leader>", "r", "t"], "commands": [{ "command": "workbench.action.tasks.runTask", "args": "dev: test" }] },
-    { "before": ["<leader>", "r", "l"], "commands": [{ "command": "workbench.action.tasks.runTask", "args": "dev: lint" }] },
-    { "before": ["<leader>", "r", "f"], "commands": [{ "command": "workbench.action.tasks.runTask", "args": "dev: format" }] },
+    {
+      "before": ["<leader>", "g", "l"],
+      "commands": [
+        { "command": "workbench.action.tasks.runTask", "args": "lazygit" },
+      ],
+    },
+    {
+      "before": ["<leader>", "r", "r"],
+      "commands": [
+        { "command": "workbench.action.tasks.runTask", "args": "dev: run" },
+      ],
+    },
+    {
+      "before": ["<leader>", "r", "b"],
+      "commands": [
+        { "command": "workbench.action.tasks.runTask", "args": "dev: build" },
+      ],
+    },
+    {
+      "before": ["<leader>", "r", "t"],
+      "commands": [
+        { "command": "workbench.action.tasks.runTask", "args": "dev: test" },
+      ],
+    },
+    {
+      "before": ["<leader>", "r", "l"],
+      "commands": [
+        { "command": "workbench.action.tasks.runTask", "args": "dev: lint" },
+      ],
+    },
+    {
+      "before": ["<leader>", "r", "f"],
+      "commands": [
+        { "command": "workbench.action.tasks.runTask", "args": "dev: format" },
+      ],
+    },
     { "before": ["<leader>", "r", "n"], "commands": ["testing.runAtCursor"] },
-    { "before": ["<leader>", "r", "s"], "commands": ["workbench.action.tasks.runTask"] },
-    { "before": ["<leader>", "r", "a"], "commands": ["workbench.action.tasks.reRunTask"] },
-    { "before": ["<leader>", "t", "t"], "commands": ["workbench.action.terminal.toggleTerminal"] },
-    { "before": ["<leader>", "t", "n"], "commands": ["workbench.action.terminal.new"] },
-    { "before": ["<leader>", "d", "d"], "commands": ["workbench.action.debug.start"] },
-    { "before": ["<leader>", "d", "b"], "commands": ["editor.debug.action.toggleBreakpoint"] },
-    { "before": ["<leader>", "d", "l"], "commands": ["editor.debug.action.addLogPoint"] },
-    { "before": ["<leader>", "d", "c"], "commands": ["workbench.action.debug.continue"] },
-    { "before": ["<leader>", "d", "o"], "commands": ["workbench.action.debug.stepOver"] },
-    { "before": ["<leader>", "d", "i"], "commands": ["workbench.action.debug.stepInto"] },
-    { "before": ["<leader>", "d", "u"], "commands": ["workbench.action.debug.stepOut"] },
-    { "before": ["<leader>", "d", "p"], "commands": ["workbench.action.debug.pause"] },
-    { "before": ["<leader>", "d", "s"], "commands": ["workbench.action.debug.stop"] },
-    { "before": ["<leader>", "d", "R"], "commands": ["workbench.action.debug.restart"] },
-    { "before": ["<leader>", "d", "v"], "commands": ["workbench.debug.variablesView.focus"] },
-    { "before": ["<leader>", "d", "e"], "commands": ["workbench.debug.action.focusRepl"] },
+    {
+      "before": ["<leader>", "r", "s"],
+      "commands": ["workbench.action.tasks.runTask"],
+    },
+    {
+      "before": ["<leader>", "r", "a"],
+      "commands": ["workbench.action.tasks.reRunTask"],
+    },
+    {
+      "before": ["<leader>", "t", "t"],
+      "commands": ["workbench.action.terminal.toggleTerminal"],
+    },
+    {
+      "before": ["<leader>", "t", "n"],
+      "commands": ["workbench.action.terminal.new"],
+    },
+    {
+      "before": ["<leader>", "d", "d"],
+      "commands": ["workbench.action.debug.start"],
+    },
+    {
+      "before": ["<leader>", "d", "b"],
+      "commands": ["editor.debug.action.toggleBreakpoint"],
+    },
+    {
+      "before": ["<leader>", "d", "l"],
+      "commands": ["editor.debug.action.addLogPoint"],
+    },
+    {
+      "before": ["<leader>", "d", "c"],
+      "commands": ["workbench.action.debug.continue"],
+    },
+    {
+      "before": ["<leader>", "d", "o"],
+      "commands": ["workbench.action.debug.stepOver"],
+    },
+    {
+      "before": ["<leader>", "d", "i"],
+      "commands": ["workbench.action.debug.stepInto"],
+    },
+    {
+      "before": ["<leader>", "d", "u"],
+      "commands": ["workbench.action.debug.stepOut"],
+    },
+    {
+      "before": ["<leader>", "d", "p"],
+      "commands": ["workbench.action.debug.pause"],
+    },
+    {
+      "before": ["<leader>", "d", "s"],
+      "commands": ["workbench.action.debug.stop"],
+    },
+    {
+      "before": ["<leader>", "d", "R"],
+      "commands": ["workbench.action.debug.restart"],
+    },
+    {
+      "before": ["<leader>", "d", "v"],
+      "commands": ["workbench.debug.variablesView.focus"],
+    },
+    {
+      "before": ["<leader>", "d", "e"],
+      "commands": ["workbench.debug.action.focusRepl"],
+    },
     { "before": ["<leader>", "d", "t"], "commands": ["workbench.view.debug"] },
-    { "before": ["<leader>", "a", "c"], "commands": ["claude-vscode.sidebar.open"] },
-    { "before": ["<leader>", "a", "C"], "commands": [{ "command": "workbench.action.tasks.runTask", "args": "Claude Code (Terminal)" }] },
-    { "before": ["<leader>", "a", "P"], "commands": [{ "command": "workbench.action.tasks.runTask", "args": "pi (Terminal)" }] },
-    { "before": ["<leader>", "m", "p"], "commands": ["markdown.showPreviewToSide"] },
+    {
+      "before": ["<leader>", "a", "c"],
+      "commands": ["claude-vscode.sidebar.open"],
+    },
+    {
+      "before": ["<leader>", "a", "C"],
+      "commands": [
+        {
+          "command": "workbench.action.tasks.runTask",
+          "args": "Claude Code (Terminal)",
+        },
+      ],
+    },
+    {
+      "before": ["<leader>", "a", "P"],
+      "commands": [
+        {
+          "command": "workbench.action.tasks.runTask",
+          "args": "pi (Terminal)",
+        },
+      ],
+    },
+    {
+      "before": ["<leader>", "m", "p"],
+      "commands": ["markdown.showPreviewToSide"],
+    },
     { "before": ["H"], "commands": ["workbench.action.previousEditorInGroup"] },
     { "before": ["L"], "commands": ["workbench.action.nextEditorInGroup"] },
-    { "before": ["-"], "commands": ["workbench.files.action.showActiveFileInExplorer"] },
-    { "before": ["g", "w"], "commands": ["jumpy2.toggle"] }
+    {
+      "before": ["-"],
+      "commands": ["workbench.files.action.showActiveFileInExplorer"],
+    },
+    { "before": ["g", "w"], "commands": ["jumpy2.toggle"] },
   ],
   "vim.visualModeKeyBindingsNonRecursive": [
-    { "before": ["<leader>", "<leader>"], "commands": ["workbench.action.quickOpen"] },
-    { "before": ["<leader>", "f", "f"], "commands": ["workbench.action.quickOpen"] },
-    { "before": ["<leader>", "f", "g"], "commands": ["workbench.action.findInFiles"] },
-    { "before": ["<leader>", "/"], "commands": ["workbench.action.findInFiles"] },
-    { "before": ["<leader>", "f", "b"], "commands": ["workbench.action.showEditorsInActiveGroup"] },
-    { "before": ["<leader>", ","], "commands": ["workbench.action.showEditorsInActiveGroup"] },
-    { "before": ["<leader>", "f", "s"], "commands": ["workbench.action.gotoSymbol"] },
-    { "before": ["<leader>", "f", "S"], "commands": ["workbench.action.showAllSymbols"] },
-    { "before": ["<leader>", "f", "c"], "commands": ["workbench.action.showCommands"] },
-    { "before": ["<leader>", "f", "t"], "commands": ["workbench.action.selectTheme"] },
-    { "before": ["<leader>", "p", "r"], "commands": ["workbench.action.openRecent"] },
-    { "before": ["<leader>", "p", "o"], "commands": ["workbench.action.remote.showMenu"] },
-    { "before": ["<leader>", "p", "s"], "commands": ["workbench.action.openSettingsJson"] },
-    { "before": ["<leader>", "p", "k"], "commands": ["workbench.action.openGlobalKeybindingsFile"] },
-    { "before": ["<leader>", "p", "t"], "commands": ["workbench.action.tasks.openUserTasks"] },
+    {
+      "before": ["<leader>", "<leader>"],
+      "commands": ["workbench.action.quickOpen"],
+    },
+    {
+      "before": ["<leader>", "f", "f"],
+      "commands": ["workbench.action.quickOpen"],
+    },
+    {
+      "before": ["<leader>", "f", "g"],
+      "commands": ["workbench.action.findInFiles"],
+    },
+    {
+      "before": ["<leader>", "/"],
+      "commands": ["workbench.action.findInFiles"],
+    },
+    {
+      "before": ["<leader>", "f", "b"],
+      "commands": ["workbench.action.showEditorsInActiveGroup"],
+    },
+    {
+      "before": ["<leader>", ","],
+      "commands": ["workbench.action.showEditorsInActiveGroup"],
+    },
+    {
+      "before": ["<leader>", "f", "s"],
+      "commands": ["workbench.action.gotoSymbol"],
+    },
+    {
+      "before": ["<leader>", "f", "S"],
+      "commands": ["workbench.action.showAllSymbols"],
+    },
+    {
+      "before": ["<leader>", "f", "c"],
+      "commands": ["workbench.action.showCommands"],
+    },
+    {
+      "before": ["<leader>", "f", "t"],
+      "commands": ["workbench.action.selectTheme"],
+    },
+    {
+      "before": ["<leader>", "p", "r"],
+      "commands": ["workbench.action.openRecent"],
+    },
+    {
+      "before": ["<leader>", "p", "o"],
+      "commands": ["workbench.action.remote.showMenu"],
+    },
+    {
+      "before": ["<leader>", "p", "s"],
+      "commands": ["workbench.action.openSettingsJson"],
+    },
+    {
+      "before": ["<leader>", "p", "k"],
+      "commands": ["workbench.action.openGlobalKeybindingsFile"],
+    },
+    {
+      "before": ["<leader>", "p", "t"],
+      "commands": ["workbench.action.tasks.openUserTasks"],
+    },
     { "before": ["<leader>", "e"], "commands": ["workbench.view.explorer"] },
-    { "before": ["<leader>", "E"], "commands": ["workbench.files.action.showActiveFileInExplorer"] },
+    {
+      "before": ["<leader>", "E"],
+      "commands": ["workbench.files.action.showActiveFileInExplorer"],
+    },
     { "before": ["<leader>", "o"], "commands": ["outline.focus"] },
-    { "before": ["<leader>", "q"], "commands": ["workbench.action.closeActiveEditor"] },
-    { "before": ["<leader>", "Q"], "commands": ["workbench.action.closeOtherEditors"] },
-    { "before": ["<leader>", "w", "v"], "commands": ["workbench.action.splitEditorRight"] },
-    { "before": ["<leader>", "w", "s"], "commands": ["workbench.action.splitEditorDown"] },
-    { "before": ["<leader>", "w", "z"], "commands": ["workbench.action.toggleMaximizeEditorGroup"] },
-    { "before": ["<leader>", "w", "c"], "commands": ["workbench.action.toggleCenteredLayout"] },
-    { "before": ["<leader>", "w", "x"], "commands": ["workbench.action.closeSidebar", "workbench.action.closePanel", "workbench.action.closeAuxiliaryBar"] },
-    { "before": ["<leader>", "w", "h"], "commands": ["workbench.action.toggleSidebarVisibility"] },
-    { "before": ["<leader>", "w", "l"], "commands": ["workbench.action.toggleAuxiliaryBar"] },
-    { "before": ["<leader>", "w", "j"], "commands": ["workbench.action.togglePanel"] },
-    { "before": ["<leader>", "w", "f"], "commands": ["workbench.action.toggleFullScreen"] },
-    { "before": ["<leader>", "c", "a"], "commands": ["editor.action.quickFix"] },
+    {
+      "before": ["<leader>", "q"],
+      "commands": ["workbench.action.closeActiveEditor"],
+    },
+    {
+      "before": ["<leader>", "Q"],
+      "commands": ["workbench.action.closeOtherEditors"],
+    },
+    {
+      "before": ["<leader>", "w", "v"],
+      "commands": ["workbench.action.splitEditorRight"],
+    },
+    {
+      "before": ["<leader>", "w", "s"],
+      "commands": ["workbench.action.splitEditorDown"],
+    },
+    {
+      "before": ["<leader>", "w", "z"],
+      "commands": ["workbench.action.toggleMaximizeEditorGroup"],
+    },
+    {
+      "before": ["<leader>", "w", "c"],
+      "commands": ["workbench.action.toggleCenteredLayout"],
+    },
+    {
+      "before": ["<leader>", "w", "x"],
+      "commands": [
+        "workbench.action.closeSidebar",
+        "workbench.action.closePanel",
+        "workbench.action.closeAuxiliaryBar",
+      ],
+    },
+    {
+      "before": ["<leader>", "w", "h"],
+      "commands": ["workbench.action.toggleSidebarVisibility"],
+    },
+    {
+      "before": ["<leader>", "w", "l"],
+      "commands": ["workbench.action.toggleAuxiliaryBar"],
+    },
+    {
+      "before": ["<leader>", "w", "j"],
+      "commands": ["workbench.action.togglePanel"],
+    },
+    {
+      "before": ["<leader>", "w", "f"],
+      "commands": ["workbench.action.toggleFullScreen"],
+    },
+    {
+      "before": ["<leader>", "c", "a"],
+      "commands": ["editor.action.quickFix"],
+    },
     { "before": ["<leader>", "c", "r"], "commands": ["editor.action.rename"] },
-    { "before": ["<leader>", "c", "f"], "commands": ["editor.action.formatDocument"] },
-    { "before": ["<leader>", "c", "d"], "commands": ["workbench.actions.view.problems"] },
-    { "before": ["<leader>", "c", "i"], "commands": ["editor.action.goToImplementation"] },
-    { "before": ["<leader>", "c", "t"], "commands": ["editor.action.goToTypeDefinition"] },
-    { "before": ["<leader>", "c", "u"], "commands": ["references-view.findReferences"] },
+    {
+      "before": ["<leader>", "c", "f"],
+      "commands": ["editor.action.formatDocument"],
+    },
+    {
+      "before": ["<leader>", "c", "d"],
+      "commands": ["workbench.actions.view.problems"],
+    },
+    {
+      "before": ["<leader>", "c", "i"],
+      "commands": ["editor.action.goToImplementation"],
+    },
+    {
+      "before": ["<leader>", "c", "t"],
+      "commands": ["editor.action.goToTypeDefinition"],
+    },
+    {
+      "before": ["<leader>", "c", "u"],
+      "commands": ["references-view.findReferences"],
+    },
     { "before": ["<leader>", "c", "v"], "commands": ["python.setInterpreter"] },
     { "before": ["<leader>", "g", "g"], "commands": ["workbench.view.scm"] },
-    { "before": ["<leader>", "g", "b"], "commands": ["git.blame.toggleEditorDecoration"] },
+    {
+      "before": ["<leader>", "g", "b"],
+      "commands": ["git.blame.toggleEditorDecoration"],
+    },
     { "before": ["<leader>", "g", "d"], "commands": ["git.viewChanges"] },
     { "before": ["<leader>", "g", "c"], "commands": ["git.commit"] },
     { "before": ["<leader>", "g", "p"], "commands": ["git.push"] },
     { "before": ["<leader>", "g", "P"], "commands": ["git.pull"] },
     { "before": ["<leader>", "g", "f"], "commands": ["git.fetch"] },
-    { "before": ["<leader>", "g", "r"], "commands": ["git.revertSelectedRanges"] },
+    {
+      "before": ["<leader>", "g", "r"],
+      "commands": ["git.revertSelectedRanges"],
+    },
     { "before": ["<leader>", "g", "o"], "commands": ["git.checkout"] },
-    { "before": ["<leader>", "g", "l"], "commands": [{ "command": "workbench.action.tasks.runTask", "args": "lazygit" }] },
-    { "before": ["<leader>", "r", "r"], "commands": [{ "command": "workbench.action.tasks.runTask", "args": "dev: run" }] },
-    { "before": ["<leader>", "r", "b"], "commands": [{ "command": "workbench.action.tasks.runTask", "args": "dev: build" }] },
-    { "before": ["<leader>", "r", "t"], "commands": [{ "command": "workbench.action.tasks.runTask", "args": "dev: test" }] },
-    { "before": ["<leader>", "r", "l"], "commands": [{ "command": "workbench.action.tasks.runTask", "args": "dev: lint" }] },
-    { "before": ["<leader>", "r", "f"], "commands": [{ "command": "workbench.action.tasks.runTask", "args": "dev: format" }] },
+    {
+      "before": ["<leader>", "g", "l"],
+      "commands": [
+        { "command": "workbench.action.tasks.runTask", "args": "lazygit" },
+      ],
+    },
+    {
+      "before": ["<leader>", "r", "r"],
+      "commands": [
+        { "command": "workbench.action.tasks.runTask", "args": "dev: run" },
+      ],
+    },
+    {
+      "before": ["<leader>", "r", "b"],
+      "commands": [
+        { "command": "workbench.action.tasks.runTask", "args": "dev: build" },
+      ],
+    },
+    {
+      "before": ["<leader>", "r", "t"],
+      "commands": [
+        { "command": "workbench.action.tasks.runTask", "args": "dev: test" },
+      ],
+    },
+    {
+      "before": ["<leader>", "r", "l"],
+      "commands": [
+        { "command": "workbench.action.tasks.runTask", "args": "dev: lint" },
+      ],
+    },
+    {
+      "before": ["<leader>", "r", "f"],
+      "commands": [
+        { "command": "workbench.action.tasks.runTask", "args": "dev: format" },
+      ],
+    },
     { "before": ["<leader>", "r", "n"], "commands": ["testing.runAtCursor"] },
-    { "before": ["<leader>", "r", "s"], "commands": ["workbench.action.tasks.runTask"] },
-    { "before": ["<leader>", "r", "a"], "commands": ["workbench.action.tasks.reRunTask"] },
-    { "before": ["<leader>", "t", "t"], "commands": ["workbench.action.terminal.toggleTerminal"] },
-    { "before": ["<leader>", "t", "n"], "commands": ["workbench.action.terminal.new"] },
-    { "before": ["<leader>", "d", "d"], "commands": ["workbench.action.debug.start"] },
-    { "before": ["<leader>", "d", "b"], "commands": ["editor.debug.action.toggleBreakpoint"] },
-    { "before": ["<leader>", "d", "l"], "commands": ["editor.debug.action.addLogPoint"] },
-    { "before": ["<leader>", "d", "c"], "commands": ["workbench.action.debug.continue"] },
-    { "before": ["<leader>", "d", "o"], "commands": ["workbench.action.debug.stepOver"] },
-    { "before": ["<leader>", "d", "i"], "commands": ["workbench.action.debug.stepInto"] },
-    { "before": ["<leader>", "d", "u"], "commands": ["workbench.action.debug.stepOut"] },
-    { "before": ["<leader>", "d", "p"], "commands": ["workbench.action.debug.pause"] },
-    { "before": ["<leader>", "d", "s"], "commands": ["workbench.action.debug.stop"] },
-    { "before": ["<leader>", "d", "R"], "commands": ["workbench.action.debug.restart"] },
-    { "before": ["<leader>", "d", "v"], "commands": ["workbench.debug.variablesView.focus"] },
-    { "before": ["<leader>", "d", "e"], "commands": ["workbench.debug.action.focusRepl"] },
+    {
+      "before": ["<leader>", "r", "s"],
+      "commands": ["workbench.action.tasks.runTask"],
+    },
+    {
+      "before": ["<leader>", "r", "a"],
+      "commands": ["workbench.action.tasks.reRunTask"],
+    },
+    {
+      "before": ["<leader>", "t", "t"],
+      "commands": ["workbench.action.terminal.toggleTerminal"],
+    },
+    {
+      "before": ["<leader>", "t", "n"],
+      "commands": ["workbench.action.terminal.new"],
+    },
+    {
+      "before": ["<leader>", "d", "d"],
+      "commands": ["workbench.action.debug.start"],
+    },
+    {
+      "before": ["<leader>", "d", "b"],
+      "commands": ["editor.debug.action.toggleBreakpoint"],
+    },
+    {
+      "before": ["<leader>", "d", "l"],
+      "commands": ["editor.debug.action.addLogPoint"],
+    },
+    {
+      "before": ["<leader>", "d", "c"],
+      "commands": ["workbench.action.debug.continue"],
+    },
+    {
+      "before": ["<leader>", "d", "o"],
+      "commands": ["workbench.action.debug.stepOver"],
+    },
+    {
+      "before": ["<leader>", "d", "i"],
+      "commands": ["workbench.action.debug.stepInto"],
+    },
+    {
+      "before": ["<leader>", "d", "u"],
+      "commands": ["workbench.action.debug.stepOut"],
+    },
+    {
+      "before": ["<leader>", "d", "p"],
+      "commands": ["workbench.action.debug.pause"],
+    },
+    {
+      "before": ["<leader>", "d", "s"],
+      "commands": ["workbench.action.debug.stop"],
+    },
+    {
+      "before": ["<leader>", "d", "R"],
+      "commands": ["workbench.action.debug.restart"],
+    },
+    {
+      "before": ["<leader>", "d", "v"],
+      "commands": ["workbench.debug.variablesView.focus"],
+    },
+    {
+      "before": ["<leader>", "d", "e"],
+      "commands": ["workbench.debug.action.focusRepl"],
+    },
     { "before": ["<leader>", "d", "t"], "commands": ["workbench.view.debug"] },
-    { "before": ["<leader>", "a", "c"], "commands": ["claude-vscode.sidebar.open"] },
-    { "before": ["<leader>", "a", "C"], "commands": [{ "command": "workbench.action.tasks.runTask", "args": "Claude Code (Terminal)" }] },
-    { "before": ["<leader>", "a", "P"], "commands": [{ "command": "workbench.action.tasks.runTask", "args": "pi (Terminal)" }] },
-    { "before": ["<leader>", "m", "p"], "commands": ["markdown.showPreviewToSide"] },
+    {
+      "before": ["<leader>", "a", "c"],
+      "commands": ["claude-vscode.sidebar.open"],
+    },
+    {
+      "before": ["<leader>", "a", "C"],
+      "commands": [
+        {
+          "command": "workbench.action.tasks.runTask",
+          "args": "Claude Code (Terminal)",
+        },
+      ],
+    },
+    {
+      "before": ["<leader>", "a", "P"],
+      "commands": [
+        {
+          "command": "workbench.action.tasks.runTask",
+          "args": "pi (Terminal)",
+        },
+      ],
+    },
+    {
+      "before": ["<leader>", "m", "p"],
+      "commands": ["markdown.showPreviewToSide"],
+    },
     { "before": ["J"], "commands": ["editor.action.moveLinesDownAction"] },
     { "before": ["K"], "commands": ["editor.action.moveLinesUpAction"] },
-    { "before": ["g", "w"], "commands": ["jumpy2.toggle"] }
+    { "before": ["g", "w"], "commands": ["jumpy2.toggle"] },
   ],
-  "vim.insertModeKeyBindings": [
-    { "before": ["j", "k"], "after": ["<Esc>"] }
-  ],
+  "vim.insertModeKeyBindings": [{ "before": ["j", "k"], "after": ["<Esc>"] }],
 
   // ── Oberfläche ────────────────────────────────────────────────────────────
   "workbench.editor.showIcons": true,
@@ -226,7 +645,7 @@
     "workbench.action.navigateRight",
     "workbench.action.navigateUp",
     "workbench.action.navigateDown",
-    "workbench.action.toggleMaximizedPanel"
+    "workbench.action.toggleMaximizedPanel",
   ],
 
   "git.blame.editorDecoration.enabled": true,
@@ -245,7 +664,7 @@
     "**/.ruff_cache": true,
     "**/bin/Debug": true,
     "**/bin/Release": true,
-    "**/obj": true
+    "**/obj": true,
   },
   "search.exclude": {
     "**/.git": true,
@@ -261,7 +680,7 @@
     "**/.ruff_cache": true,
     "**/bin/Debug": true,
     "**/bin/Release": true,
-    "**/obj": true
+    "**/obj": true,
   },
 
   "telemetry.telemetryLevel": "off",
@@ -270,26 +689,44 @@
   "[python]": {
     "editor.tabSize": 4,
     "editor.defaultFormatter": "charliermarsh.ruff",
-    "editor.codeActionsOnSave": { "source.organizeImports.ruff": "explicit" }
+    "editor.codeActionsOnSave": { "source.organizeImports.ruff": "explicit" },
   },
   "[typescript]": {
     "editor.tabSize": 2,
     "editor.defaultFormatter": "esbenp.prettier-vscode",
-    "editor.codeActionsOnSave": { "source.fixAll.eslint": "explicit" }
+    "editor.codeActionsOnSave": { "source.fixAll.eslint": "explicit" },
   },
-  "[typescriptreact]": { "editor.tabSize": 2, "editor.defaultFormatter": "esbenp.prettier-vscode" },
-  "[javascript]": { "editor.tabSize": 2, "editor.defaultFormatter": "esbenp.prettier-vscode" },
-  "[html]": { "editor.tabSize": 2, "editor.defaultFormatter": "esbenp.prettier-vscode" },
-  "[css]": { "editor.tabSize": 2, "editor.defaultFormatter": "esbenp.prettier-vscode" },
-  "[scss]": { "editor.tabSize": 2, "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[typescriptreact]": {
+    "editor.tabSize": 2,
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+  },
+  "[javascript]": {
+    "editor.tabSize": 2,
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+  },
+  "[html]": {
+    "editor.tabSize": 2,
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+  },
+  "[css]": {
+    "editor.tabSize": 2,
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+  },
+  "[scss]": {
+    "editor.tabSize": 2,
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+  },
   "[json]": { "editor.tabSize": 2 },
   "[jsonc]": { "editor.tabSize": 2 },
   "[yaml]": { "editor.tabSize": 2 },
-  "[csharp]": { "editor.tabSize": 4, "editor.defaultFormatter": "ms-dotnettools.csharp" },
+  "[csharp]": {
+    "editor.tabSize": 4,
+    "editor.defaultFormatter": "ms-dotnettools.csharp",
+  },
   "[markdown]": {
     "editor.wordWrap": "on",
     "editor.formatOnSave": false,
-    "files.trimTrailingWhitespace": false
+    "files.trimTrailingWhitespace": false,
   },
 
   // basedpyright ersetzt den Python-Sprachserver der Microsoft-Extension.
@@ -297,5 +734,6 @@
   "basedpyright.analysis.typeCheckingMode": "standard",
   "eslint.workingDirectories": [{ "mode": "auto" }],
   "typescript.inlayHints.parameterNames.enabled": "literals",
-  "typescript.inlayHints.functionLikeReturnTypes.enabled": true
+  "typescript.inlayHints.functionLikeReturnTypes.enabled": true,
+  "claudeCode.preferredLocation": "sidebar",
 }
