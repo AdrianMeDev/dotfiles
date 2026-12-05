@@ -27,13 +27,14 @@ Tokyo-Night- + Ioskeley-Theme (`theme/tokens.toml`) an.
 
 **Windows + WSL:** Zed läuft unter Windows, WSL-Ordner werden als Remote-Projekt geöffnet
 (`<space> p o` = *projects: open remote*, dort die WSL-Distribution wählen). Deshalb gehören die globalen Dateien nach
-`%APPDATA%\Zed`. Die Projektvorlagen (`.zed/`) kopierst du **unter Linux/WSL** mit `dot zed-template`
-ins Projekt (optional mit `--dry-run` und `--backup`):
+`%APPDATA%\Zed`. Die Projektvorlagen kopierst du **unter Linux/WSL** mit `dot editor-template`
+ins Projekt (optional mit `--dry-run` und `--backup`). Der Befehl schreibt `.zed/` und die passende `.vscode/`-Vorlage
+aus [`vscode-config/projects/`](../vscode-config/README.md#projektvorlagen); `dot zed-template` ist ein Alias:
 
 ```bash
-dot zed-template angular ~/code/mein-frontend
-dot zed-template django  ~/code/mein-backend
-dot zed-template dotnet  ~/code/meine-api
+dot editor-template angular ~/code/mein-frontend
+dot editor-template django  ~/code/mein-backend
+dot editor-template dotnet  ~/code/meine-api
 ```
 
 Alle Werkzeuge, die im Projekt laufen (node, python/venv, dotnet, claude, pi, lazygit, ruff),

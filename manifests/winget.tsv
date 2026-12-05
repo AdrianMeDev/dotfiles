@@ -2,6 +2,7 @@
 # group: base (always) or vs (only with -Extra vs).
 wezterm	base	wez.wezterm
 zed	base	ZedIndustries.Zed
+vscode	base	Microsoft.VisualStudioCode
 glazewm	base	glzr-io.glazewm
 zebar	base	glzr-io.zebar
 flow	base	Flow-Launcher.Flow-Launcher

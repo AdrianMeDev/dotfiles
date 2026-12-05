@@ -13,3 +13,4 @@ lazygit
 btop
 yazi
 hypr
+vscode-config

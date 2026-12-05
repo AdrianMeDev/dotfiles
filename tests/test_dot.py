@@ -13,6 +13,9 @@ CORNE_RULE = ('KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{serial}=="vial:f64c
 DOT = REPO / 'dot/.local/bin/dot'
 
 
+VSCODE_EXTENSIONS = (REPO / 'vscode-config/extensions.txt').read_text(encoding='utf-8').split()
+
+
 class DotCliTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix='dotfiles-dot-')
@@ -297,6 +300,43 @@ class DotCliTests(unittest.TestCase):
                      'https://ollama.com/install.sh'):
             self.assertIn(step, result.stdout)
 
+    def setup_vscode_update(self, installed, fail=False):
+        self.setup_update('fedora', tools=('sudo', 'dnf', 'mise'))
+        code = self.base / 'fakebin/code'
+        code.write_text(f'#!/bin/sh\nif [ "$1" = --list-extensions ]; then printf \'%s\\n\' {installed}; exit 0; fi\n'
+                        f'echo "code $*" >> "{self.log}"\n' + ('exit 4\n' if fail else ''))
+        code.chmod(0o755)
+
+    def test_update_adds_missing_vscode_extensions_only(self):
+        self.setup_vscode_update('Vscodevim.Vim enkia.tokyo-night')
+        result = self.run_dot('update', '--profile', 'desktop')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        installs = [c for c in self.calls() if c.startswith('code ')]
+        self.assertIn('code --install-extension anthropic.claude-code', installs)
+        self.assertNotIn('code --install-extension vscodevim.vim', installs)
+        self.assertNotIn('code --install-extension enkia.tokyo-night', installs)
+        self.assertFalse([c for c in self.calls() if 'uninstall' in c])
+
+    def test_update_skips_vscode_extensions_on_headless_and_without_code(self):
+        self.setup_vscode_update('')
+        self.assertEqual(self.run_dot('update', '--profile', 'headless').returncode, 0)
+        self.assertFalse([c for c in self.calls() if c.startswith('code ')])
+        (self.base / 'fakebin/code').unlink()
+        result = self.run_dot('update', '--profile', 'desktop')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertNotIn('VS Code-Extensions', result.stdout)
+
+    def test_update_vscode_extension_failure_propagates(self):
+        self.setup_vscode_update('', fail=True)
+        self.assertNotEqual(self.run_dot('update', '--profile', 'desktop').returncode, 0)
+
+    def test_update_vscode_dry_run_installs_nothing(self):
+        self.setup_vscode_update('')
+        result = self.run_dot('update', '--dry-run', '--profile', 'desktop')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertFalse([c for c in self.calls() if c.startswith('code ')])
+        self.assertIn('code --install-extension vscodevim.vim', result.stdout)
+
     def test_update_agent_failure_propagates(self):
         self.setup_agent_update(fail='claude')
         result = self.run_dot('update', '--profile', 'headless')
@@ -315,6 +355,23 @@ class DotCliTests(unittest.TestCase):
     DOCTOR_TOOLS = ('mise', 'nvim', 'node', 'uv', 'starship', 'tree-sitter', 'lazygit', 'rg', 'fd', 'fzf', 'bat',
                     'delta', 'shfmt', 'shellcheck', 'eza', 'yazi', 'tldr', 'just', 'lazydocker',
                     'zsh', 'tmux', 'git', 'stow', 'podman', 'claude', 'pi', 'ollama')
+
+    VSCODE_USER = REPO / 'vscode-config/.config/Code/User'
+    VSCODE_FILES = ('settings.json', 'keybindings.json', 'tasks.json')
+
+    def link_vscode(self):
+        for name in self.VSCODE_FILES:
+            link = self.home / '.config/Code/User' / name
+            link.parent.mkdir(parents=True, exist_ok=True)
+            link.symlink_to(self.VSCODE_USER / name)
+
+    def fake_code(self, installed=()):
+        """Install a stub `code` that lists `installed` extensions."""
+        listing = ''.join(f'{ext}\\n' for ext in installed)
+        script = (f'#!/bin/sh\necho "code $*" >> "{self.log}"\n'
+                  f'case "$1" in --list-extensions) printf "{listing}";; esac\n')
+        (self.base / 'fakebin/code').write_text(script)
+        (self.base / 'fakebin/code').chmod(0o755)
 
     def setup_doctor(self, omit=(), nvim='NVIM v0.12.1', missing='', extra=(), agents=True):
         bindir = self.base / 'fakebin'
@@ -344,6 +401,7 @@ class DotCliTests(unittest.TestCase):
         for var in ('WAYLAND_DISPLAY', 'DISPLAY', 'XDG_CURRENT_DESKTOP', 'XDG_SESSION_TYPE', 'HYPRLAND_INSTANCE_SIGNATURE'):
             self.env.pop(var, None)
         self.env['container'] = 'podman'
+        self.link_vscode()
         local = self.home / '.gitconfig-local'
         local.write_text('[user]\n\tname = T\n\temail = t@example.invalid\n')
         local.chmod(0o600)
@@ -352,7 +410,8 @@ class DotCliTests(unittest.TestCase):
                            capture_output=True, stdin=subprocess.DEVNULL)
 
     def agent_files(self):
-        return sorted(p for p in self.home.rglob('*') if p.is_file() and p.name != '.gitconfig-local')
+        return sorted(p for p in self.home.rglob('*') if p.is_file() and p.name != '.gitconfig-local'
+                      and '.config/Code' not in p.as_posix())
 
     def test_doctor_agent_tools(self):
         self.setup_doctor(omit=('claude', 'pi', 'ollama'))
@@ -502,6 +561,67 @@ class DotCliTests(unittest.TestCase):
         result = self.desktop_doctor(rule='# custom\n', setup=False)
         self.assertIn('[WARN]    Vial-udev-Regel weicht ab', result.stdout)
 
+    def desktop_vscode_doctor(self, installed=None, unlink=None):
+        self.setup_doctor()
+        self.env.pop('container')
+        self.env['WAYLAND_DISPLAY'] = 'wayland-0'
+        if unlink:
+            (self.home / '.config/Code/User' / unlink).unlink()
+        if installed is not None:
+            self.fake_code(installed)
+        before = self.snapshot()
+        result = self.run_dot('doctor')
+        self.assertEqual(self.snapshot(), before)
+        return result
+
+    def test_doctor_vscode_ok(self):
+        result = self.desktop_vscode_doctor(installed=[e.upper() for e in VSCODE_EXTENSIONS])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('[OK]      VS Code-Link:', result.stdout)
+        self.assertIn('[OK]      VS Code-Extensions: vollständig.', result.stdout)
+        self.assertNotIn('code install', self.log.read_text())
+
+    def test_doctor_vscode_missing_extensions_warn(self):
+        result = self.desktop_vscode_doctor(installed=VSCODE_EXTENSIONS[2:])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f'[WARN]    VS Code-Extensions fehlen: {VSCODE_EXTENSIONS[0]} {VSCODE_EXTENSIONS[1]} (dot update).',
+                      result.stdout)
+
+    def test_doctor_vscode_without_code_hints(self):
+        result = self.desktop_vscode_doctor()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('[WARN]    VS Code fehlt; Extensions nicht geprüft', result.stdout)
+
+    def test_doctor_vscode_missing_link_fails(self):
+        result = self.desktop_vscode_doctor(installed=VSCODE_EXTENSIONS, unlink='settings.json')
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('[FEHLER]  VS Code-Link: Link fehlt', result.stdout)
+
+    def test_doctor_vscode_missing_keybindings_link_fails(self):
+        result = self.desktop_vscode_doctor(installed=VSCODE_EXTENSIONS, unlink='keybindings.json')
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('[FEHLER]  VS Code-Link: Link fehlt: '
+                      f'{self.home}/.config/Code/User/keybindings.json', result.stdout)
+        self.assertIn('[OK]      VS Code-Link: '
+                      f'{self.home}/.config/Code/User/tasks.json zeigt ins Repo.', result.stdout)
+
+    def test_doctor_vscode_foreign_file_fails(self):
+        self.setup_doctor()
+        self.env.pop('container')
+        self.env['WAYLAND_DISPLAY'] = 'wayland-0'
+        link = self.home / '.config/Code/User/settings.json'
+        link.unlink()
+        link.write_text('{}\n')
+        result = self.run_dot('doctor')
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('[FEHLER]  VS Code-Link:', result.stdout)
+        self.assertIn('zeigt nicht ins Repo', result.stdout)
+
+    def test_doctor_vscode_headless_is_silent(self):
+        self.setup_doctor()
+        result = self.run_dot('doctor')
+        self.assertNotIn('VS Code', result.stdout)
+
     def test_doctor_corne_headless_is_silent(self):
         self.setup_doctor()
         result = self.run_dot('doctor')
@@ -624,79 +744,144 @@ class DotCliTests(unittest.TestCase):
         self.assertEqual(self.run_dot('doctor', '--help').returncode, 0)
         self.assertNotEqual(self.run_dot('doctor', '--bogus').returncode, 0)
 
-    # --- dot zed-template -------------------------------------------------
+    # --- dot editor-template (alias: zed-template) ---------------------------
 
-    ZED_FILES = ('settings.json', 'tasks.json', 'debug.json')
+    EDITOR_FILES = {
+        '.zed': ('settings.json', 'tasks.json', 'debug.json'),
+        '.vscode': ('settings.json', 'tasks.json', 'launch.json'),
+    }
+    EDITOR_SOURCES = {'.zed': 'zed-config/projects', '.vscode': 'vscode-config/projects'}
 
-    def test_zed_template_creates_files(self):
+    def editor_mtimes(self, dest, dirs=None):
+        return {(d, f): (dest / d / f).stat().st_mtime_ns
+                for d, files in self.EDITOR_FILES.items() if dirs is None or d in dirs for f in files}
+
+    def assert_editor_files_match(self, dest, name):
+        for d, files in self.EDITOR_FILES.items():
+            self.assertEqual(sorted(p.name for p in (dest / d).iterdir()), sorted(files))
+            for f in files:
+                self.assertEqual((dest / d / f).read_bytes(),
+                                 (REPO / self.EDITOR_SOURCES[d] / name / d / f).read_bytes(), f'{d}/{f}')
+
+    def test_editor_template_creates_files_for_both_editors(self):
         for name in ('angular', 'django', 'dotnet'):
             with self.subTest(template=name):
                 dest = self.base / f'proj {name}' / 'nested'
-                result = self.run_dot('zed-template', name, str(dest))
+                result = self.run_dot('editor-template', name, str(dest))
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-                for f in self.ZED_FILES:
-                    self.assertEqual((dest / '.zed' / f).read_bytes(),
-                                     (REPO / 'zed-config/projects' / name / '.zed' / f).read_bytes())
+                self.assert_editor_files_match(dest, name)
 
-    def test_zed_template_idempotent(self):
+    def test_editor_template_idempotent(self):
         dest = self.base / 'x'
-        self.assertEqual(self.run_dot('zed-template', 'dotnet', str(dest)).returncode, 0)
-        before = {f: (dest / '.zed' / f).stat().st_mtime_ns for f in self.ZED_FILES}
-        result = self.run_dot('zed-template', '--backup', 'dotnet', str(dest))
+        self.assertEqual(self.run_dot('editor-template', 'dotnet', str(dest)).returncode, 0)
+        before = self.editor_mtimes(dest)
+        result = self.run_dot('editor-template', '--backup', 'dotnet', str(dest))
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual(sorted(p.name for p in (dest / '.zed').iterdir()), sorted(self.ZED_FILES))
-        self.assertEqual(before, {f: (dest / '.zed' / f).stat().st_mtime_ns for f in self.ZED_FILES})
+        self.assertEqual(result.stdout.count('bereits aktuell'), 2, result.stdout)
+        self.assertIn(f'Projektvorlage dotnet (Zed): {dest}/.zed ist bereits aktuell.', result.stdout)
+        self.assertIn(f'Projektvorlage dotnet (VS Code): {dest}/.vscode ist bereits aktuell.', result.stdout)
+        self.assert_editor_files_match(dest, 'dotnet')
+        self.assertEqual(before, self.editor_mtimes(dest))
 
-    def test_zed_template_dry_run_writes_nothing(self):
+    def test_editor_template_completes_partially_present_editor(self):
         dest = self.base / 'x'
-        result = self.run_dot('zed-template', '--dry-run', 'django', str(dest))
+        self.assertEqual(self.run_dot('editor-template', 'django', str(dest)).returncode, 0)
+        shutil.rmtree(dest / '.vscode')
+        zed_before = self.editor_mtimes(dest, ['.zed'])
+        result = self.run_dot('editor-template', 'django', str(dest))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f'Projektvorlage django (Zed): {dest}/.zed ist bereits aktuell.', result.stdout)
+        self.assert_editor_files_match(dest, 'django')
+        self.assertEqual(zed_before, self.editor_mtimes(dest, ['.zed']))
+
+    def test_editor_template_dry_run_writes_nothing(self):
+        dest = self.base / 'x'
+        result = self.run_dot('editor-template', '--dry-run', 'django', str(dest))
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn('Vorschau abgeschlossen', result.stdout)
         self.assertFalse(dest.exists())
-        (dest / '.zed').mkdir(parents=True)
-        (dest / '.zed/settings.json').write_text('mine')
-        result = self.run_dot('zed-template', '--dry-run', '--backup', 'django', str(dest))
+        for d in self.EDITOR_FILES:
+            (dest / d).mkdir(parents=True)
+            (dest / d / 'settings.json').write_text('mine')
+        result = self.run_dot('editor-template', '--dry-run', '--backup', 'django', str(dest))
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual(sorted(p.name for p in (dest / '.zed').iterdir()), ['settings.json'])
-        self.assertEqual((dest / '.zed/settings.json').read_text(), 'mine')
+        for d in self.EDITOR_FILES:
+            self.assertEqual(sorted(p.name for p in (dest / d).iterdir()), ['settings.json'])
+            self.assertEqual((dest / d / 'settings.json').read_text(), 'mine')
 
-    def test_zed_template_conflict_and_backup(self):
+    def test_editor_template_conflict_and_backup(self):
         dest = self.base / 'x'
         (dest / '.zed').mkdir(parents=True)
         (dest / '.zed/tasks.json').write_text('mine')
-        result = self.run_dot('zed-template', 'angular', str(dest))
+        result = self.run_dot('editor-template', 'angular', str(dest))
         self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(sorted(p.name for p in dest.iterdir()), ['.zed'])
         self.assertEqual(sorted(p.name for p in (dest / '.zed').iterdir()), ['tasks.json'])
         self.assertEqual((dest / '.zed/tasks.json').read_text(), 'mine')
-        result = self.run_dot('zed-template', '--backup', 'angular', str(dest))
+        result = self.run_dot('editor-template', '--backup', 'angular', str(dest))
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         backups = list((dest / '.zed').glob('tasks.json.bak-*'))
         self.assertEqual([b.read_text() for b in backups], ['mine'])
-        self.assertEqual((dest / '.zed/tasks.json').read_bytes(),
-                         (REPO / 'zed-config/projects/angular/.zed/tasks.json').read_bytes())
-        self.assertTrue((dest / '.zed/settings.json').is_file())
+        for b in backups:
+            b.unlink()
+        self.assert_editor_files_match(dest, 'angular')
 
-    def test_zed_template_rejects_symlinks_and_non_directories(self):
+    def test_editor_template_conflict_only_in_vscode_writes_nothing(self):
         dest = self.base / 'x'
-        (dest / '.zed').mkdir(parents=True)
-        (dest / '.zed/settings.json').symlink_to(self.base / 'elsewhere')
-        result = self.run_dot('zed-template', '--backup', 'dotnet', str(dest))
+        (dest / '.vscode').mkdir(parents=True)
+        (dest / '.vscode/launch.json').write_text('mine')
+        result = self.run_dot('editor-template', 'dotnet', str(dest))
         self.assertNotEqual(result.returncode, 0)
-        self.assertEqual(sorted(p.name for p in (dest / '.zed').iterdir()), ['settings.json'])
-        link = self.base / 'y'
-        (link).mkdir()
-        (link / '.zed').symlink_to(self.base)
-        self.assertNotEqual(self.run_dot('zed-template', 'dotnet', str(link)).returncode, 0)
+        self.assertIn('.vscode', result.stderr)
+        self.assertIn('launch.json', result.stderr)
+        self.assertEqual(sorted(p.name for p in dest.iterdir()), ['.vscode'])
+        self.assertEqual(sorted(p.name for p in (dest / '.vscode').iterdir()), ['launch.json'])
+        self.assertEqual((dest / '.vscode/launch.json').read_text(), 'mine')
+
+    def test_editor_template_rejects_symlinks_and_non_directories(self):
+        for d in self.EDITOR_FILES:
+            with self.subTest(editor=d):
+                dest = self.base / f'x{d}'
+                (dest / d).mkdir(parents=True)
+                (dest / d / 'settings.json').symlink_to(self.base / 'elsewhere')
+                result = self.run_dot('editor-template', '--backup', 'dotnet', str(dest))
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(sorted(p.name for p in dest.iterdir()), [d])
+                self.assertEqual(sorted(p.name for p in (dest / d).iterdir()), ['settings.json'])
+                link = self.base / f'y{d}'
+                link.mkdir()
+                (link / d).symlink_to(self.base)
+                self.assertNotEqual(self.run_dot('editor-template', 'dotnet', str(link)).returncode, 0)
+                self.assertEqual(sorted(p.name for p in link.iterdir()), [d])
+                notdir = self.base / f'z{d}'
+                notdir.mkdir()
+                (notdir / d).write_text('')
+                self.assertNotEqual(self.run_dot('editor-template', 'dotnet', str(notdir)).returncode, 0)
+                self.assertEqual(sorted(p.name for p in notdir.iterdir()), [d])
         afile = self.base / 'file'
         afile.write_text('')
-        self.assertNotEqual(self.run_dot('zed-template', 'dotnet', str(afile)).returncode, 0)
+        self.assertNotEqual(self.run_dot('editor-template', 'dotnet', str(afile)).returncode, 0)
 
-    def test_zed_template_invalid_arguments(self):
-        self.assertIn('dot zed-template', self.run_dot('--help').stdout)
-        self.assertEqual(self.run_dot('zed-template', '--help').returncode, 0)
-        for args in [(), ('dotnet',), ('rails', 'x'), ('--bogus', 'dotnet', 'x'), ('dotnet', 'x', 'y')]:
-            with self.subTest(args=args):
-                self.assertNotEqual(self.run_dot('zed-template', *args).returncode, 0)
+    def test_zed_template_alias_behaves_like_editor_template(self):
+        alias, main = self.base / 'alias', self.base / 'main'
+        a = self.run_dot('zed-template', 'dotnet', str(alias))
+        m = self.run_dot('editor-template', 'dotnet', str(main))
+        self.assertEqual((a.returncode, m.returncode), (0, 0), a.stderr + m.stderr)
+        self.assert_editor_files_match(alias, 'dotnet')
+        self.assertEqual(a.stdout.replace(str(alias), '<dest>'), m.stdout.replace(str(main), '<dest>'))
+        self.assertIn('bereits aktuell', self.run_dot('zed-template', 'dotnet', str(alias)).stdout)
+
+    def test_editor_template_invalid_arguments(self):
+        help_text = self.run_dot('--help').stdout
+        self.assertIn('dot editor-template', help_text)
+        self.assertIn('zed-template', help_text)
+        for cmd in ('editor-template', 'zed-template'):
+            result = self.run_dot(cmd, '--help')
+            self.assertEqual(result.returncode, 0)
+            self.assertIn('editor-template', result.stdout)
+            for args in [(), ('dotnet',), ('rails', 'x'), ('--bogus', 'dotnet', 'x'), ('dotnet', 'x', 'y')]:
+                with self.subTest(cmd=cmd, args=args):
+                    self.assertNotEqual(self.run_dot(cmd, *args).returncode, 0)
         self.assertFalse((self.base / 'x').exists())
 
     def test_unknown_subcommand_fails_cleanly(self):

@@ -31,6 +31,7 @@ mesa-gl	desktop	mesa	mesa-libGL	libgl1
 dotnet-sdk	dev	dotnet-sdk	dotnet-sdk-10.0	-
 wezterm	dev	wezterm	wezterm	-
 zed	dev	zed	-	-
+vscode	dev	visual-studio-code-bin	code	-
 ollama	dev	ollama	-	-
 vial	dev	vial-appimage	-	-
 hyprland	hypr	hyprland	hyprland	-

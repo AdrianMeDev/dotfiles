@@ -1,0 +1,62 @@
+// ============================================================================
+//  VS Code – Tastenbelegung außerhalb von VSCodeVim (folgt zed-config/.config/zed/keymap.json)
+//  Leader-Tasten und Vim-Bewegungen stehen in settings.json (vim.*KeyBindings*).
+//  Zuordnung und Paritätslücken: tests/test_vscode_keys.py.
+//
+//  Linux:   ~/.config/Code/User/keybindings.json   (Stow, --no-folding)
+//  Windows: %APPDATA%\Code\User\keybindings.json   (Kopie durch den Installer)
+// ============================================================================
+[
+  // ── Global: ctrl-p, ctrl-shift-p/e/g, ctrl-`, F5/F6/F10/F11 sind VS-Code-Standard.
+  //    f4 überschreibt „nächstes Suchergebnis“.
+  { "key": "f4", "command": "workbench.action.debug.start" },
+
+  // ── Tabs per Nummer (wie Zed: alt-1..9 gehört dem Fenstermanager).
+  //    Überschreibt ctrl+1..3 (Editorgruppe fokussieren).
+  { "key": "ctrl+1", "command": "workbench.action.openEditorAtIndex1" },
+  { "key": "ctrl+2", "command": "workbench.action.openEditorAtIndex2" },
+  { "key": "ctrl+3", "command": "workbench.action.openEditorAtIndex3" },
+  { "key": "ctrl+4", "command": "workbench.action.openEditorAtIndex4" },
+  { "key": "ctrl+5", "command": "workbench.action.openEditorAtIndex5" },
+  { "key": "ctrl+6", "command": "workbench.action.openEditorAtIndex6" },
+  { "key": "ctrl+7", "command": "workbench.action.openEditorAtIndex7" },
+  { "key": "ctrl+8", "command": "workbench.action.openEditorAtIndex8" },
+  { "key": "ctrl+9", "command": "workbench.action.lastEditorInGroup" },
+
+  // ── Vim Normal + Visual: ctrl-hjkl wechselt Editor/Panel. Überschreibt ctrl+h (Ersetzen),
+  //    ctrl+l und das Akkord-Präfix ctrl+k – nur hier, im Insert-Modus bleiben sie. f9 ist Standard.
+  { "key": "ctrl+h", "command": "workbench.action.navigateLeft", "when": "editorTextFocus && vim.active && vim.mode != 'Insert'" },
+  { "key": "ctrl+l", "command": "workbench.action.navigateRight", "when": "editorTextFocus && vim.active && vim.mode != 'Insert'" },
+  { "key": "ctrl+k", "command": "workbench.action.navigateUp", "when": "editorTextFocus && vim.active && vim.mode != 'Insert'" },
+  { "key": "ctrl+j", "command": "workbench.action.navigateDown", "when": "editorTextFocus && vim.active && vim.mode != 'Insert'" },
+
+  // ── Terminal: ctrl+alt+hjkl statt ctrl (die Shell braucht ctrl-h/l/k/w),
+  //    ctrl+shift+hjkl als Fallback für Windows (AltGr). Befehle stehen in
+  //    terminal.integrated.commandsToSkipShell (settings.json), sonst schluckt die Shell sie.
+  { "key": "ctrl+alt+h", "command": "workbench.action.navigateLeft", "when": "terminalFocus" },
+  { "key": "ctrl+alt+l", "command": "workbench.action.navigateRight", "when": "terminalFocus" },
+  { "key": "ctrl+alt+k", "command": "workbench.action.navigateUp", "when": "terminalFocus" },
+  { "key": "ctrl+alt+j", "command": "workbench.action.navigateDown", "when": "terminalFocus" },
+  { "key": "ctrl+shift+h", "command": "workbench.action.navigateLeft", "when": "terminalFocus" },
+  { "key": "ctrl+shift+l", "command": "workbench.action.navigateRight", "when": "terminalFocus" },
+  { "key": "ctrl+shift+k", "command": "workbench.action.navigateUp", "when": "terminalFocus" },
+  { "key": "ctrl+shift+j", "command": "workbench.action.navigateDown", "when": "terminalFocus" },
+  { "key": "alt+z", "command": "workbench.action.toggleMaximizedPanel", "when": "terminalFocus" },
+
+  // ── Seitenleiste (Explorer, Outline, Git): ctrl+hjkl zum Wechseln
+  { "key": "ctrl+h", "command": "workbench.action.navigateLeft", "when": "sideBarFocus && !inputFocus" },
+  { "key": "ctrl+l", "command": "workbench.action.navigateRight", "when": "sideBarFocus && !inputFocus" },
+  { "key": "ctrl+k", "command": "workbench.action.navigateUp", "when": "sideBarFocus && !inputFocus" },
+  { "key": "ctrl+j", "command": "workbench.action.navigateDown", "when": "sideBarFocus && !inputFocus" },
+
+  // ── Explorer (netrw/oil-artig). Ersetzt dort die Tippen-zum-Springen-Suche.
+  { "key": "a", "command": "explorer.newFile", "when": "filesExplorerFocus && !inputFocus" },
+  { "key": "shift+a", "command": "explorer.newFolder", "when": "filesExplorerFocus && !inputFocus" },
+  { "key": "r", "command": "renameFile", "when": "filesExplorerFocus && !inputFocus" },
+  { "key": "d", "command": "deleteFile", "when": "filesExplorerFocus && !inputFocus" },
+  { "key": "x", "command": "filesExplorer.cut", "when": "filesExplorerFocus && !inputFocus" },
+  { "key": "y", "command": "filesExplorer.copy", "when": "filesExplorerFocus && !inputFocus" },
+  { "key": "p", "command": "filesExplorer.paste", "when": "filesExplorerFocus && !inputFocus" },
+  { "key": "/", "command": "filesExplorer.findInFolder", "when": "filesExplorerFocus && !inputFocus" },
+  { "key": "q", "command": "workbench.action.toggleSidebarVisibility", "when": "filesExplorerFocus && !inputFocus" }
+]

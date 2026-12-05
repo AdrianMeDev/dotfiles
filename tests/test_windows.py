@@ -42,7 +42,7 @@ class WindowsSetupTests(unittest.TestCase):
         self.assertEqual(len(names), len(set(names)))
         self.assertLessEqual({row[1] for row in rows}, {"base", "vs"})
         base = {row[0] for row in rows if row[1] == "base"}
-        self.assertEqual(base, {"wezterm", "zed", "glazewm", "zebar", "flow", "powershell", "git", "dotnet-sdk", "ollama", "claude-code"})
+        self.assertEqual(base, {"wezterm", "zed", "vscode", "glazewm", "zebar", "flow", "powershell", "git", "dotnet-sdk", "ollama", "claude-code"})
         self.assertEqual([row[0] for row in rows if row[1] == "vs"], ["visualstudio"])
 
     @unittest.skipUnless(shutil.which("pwsh"), "PowerShell fehlt")

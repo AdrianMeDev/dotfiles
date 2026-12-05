@@ -201,6 +201,33 @@ _doc_corne() {
     fi
 }
 
+_doc_vscode() {
+    local profile=$1 family=$2 name link want missing
+    if [[ $profile != desktop || $family == debian ]] || is_wsl; then return 0; fi
+    for name in settings.json keybindings.json tasks.json; do
+        link=$HOME/.config/Code/User/$name
+        want=$REPO_DIR/vscode-config/.config/Code/User/$name
+        if [[ ! -e $link && ! -L $link ]]; then
+            _doc_err "VS Code-Link: Link fehlt: $link (dot install --only dotfiles)."
+        elif [[ -L $link && $(readlink -f -- "$link") == "$(readlink -f -- "$want")" ]]; then
+            _doc_ok "VS Code-Link: $link zeigt ins Repo."
+        else
+            _doc_err "VS Code-Link: $link zeigt nicht ins Repo (dot install --only dotfiles --backup)."
+        fi
+    done
+    if ! have code; then
+        _doc_warn 'VS Code fehlt; Extensions nicht geprüft (dot install --only apps --profile desktop).'
+        return 0
+    fi
+    if ! missing=$(vscode_missing_extensions 2>&1); then
+        _doc_warn "VS Code-Extensions: Prüfung fehlgeschlagen: $missing"
+    elif [[ -n $missing ]]; then
+        _doc_warn "VS Code-Extensions fehlen: ${missing//$'\n'/ } (dot update)."
+    else
+        _doc_ok 'VS Code-Extensions: vollständig.'
+    fi
+}
+
 dot_doctor() {
     (($# == 0)) || { case "$1" in
         -h|--help) printf 'dot doctor\n  Read-only Diagnose: Umgebung, Tool-Versionen, mise, Stow-Links, Agent-Config, Git-Identität, fnm.\n'; return 0 ;;
@@ -242,6 +269,7 @@ dot_doctor() {
 
     _doc_desktop "${profile:-}" "${family:-}"
     _doc_corne "${profile:-}"
+    _doc_vscode "${profile:-}" "${family:-}"
     _doc_agents
     _doc_git_identity
     _doc_fnm

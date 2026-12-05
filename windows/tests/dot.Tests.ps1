@@ -11,6 +11,8 @@ Describe 'Windows dot commands' {
             [Environment]::SetEnvironmentVariable($name, (Join-Path $TestDrive $name))
         }
         function Assert-WindowsPrerequisites {}
+        $script:vscodeCli = $null
+        function Get-VSCodeCli { return $script:vscodeCli }
         function Select-WslDistro {
             param([string]$Requested)
             if ($Requested -and $Requested -ne $script:wslDistro) { throw "WSL-Distribution nicht gefunden: $Requested" }
@@ -43,6 +45,11 @@ Describe 'Windows dot commands' {
                 $script:wslCalls += , ($Arguments -join ' ')
                 return [pscustomobject]@{ Code = $script:wslCode; Output = @('wsl doctor output') }
             }
+            if ($Program -eq 'code.cmd') {
+                if ($Arguments[0] -eq '--list-extensions') { return [pscustomobject]@{ Code = 0; Output = @($script:installedExtensions) } }
+                $script:extensionInstalls += $Arguments[1]
+                return [pscustomobject]@{ Code = 0; Output = @() }
+            }
             if ($Program -eq 'claude' -and $Arguments[0] -eq '--version') {
                 return [pscustomobject]@{ Code = 0; Output = @('test version') }
             }
@@ -66,6 +73,9 @@ Describe 'Windows dot commands' {
         foreach ($name in 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA', 'CLAUDE_CONFIG_DIR', 'PI_CODING_AGENT_DIR') {
             [Environment]::SetEnvironmentVariable($name, (Join-Path $TestDrive "$script:run/$name"))
         }
+        $script:vscodeCli = $null
+        $script:installedExtensions = @()
+        $script:extensionInstalls = @()
         $script:mismatchId = $null
         $script:upgradeCode = -1978335189
         $script:listed = @()
@@ -95,6 +105,26 @@ Describe 'Windows dot commands' {
         $script:upgraded | Should -Be @($script:ids | Where-Object { $_ -ne 'Git.Git' })
         Test-Path "$env:APPDATA/Zed/settings.json" | Should -BeTrue
         Test-Path "$env:CLAUDE_CONFIG_DIR/CLAUDE.md" | Should -BeTrue
+    }
+    It 'installs missing VS Code extensions on update and stages the settings' {
+        $script:vscodeCli = 'code.cmd'
+        $wanted = @(Get-Content "$script:source/../vscode-config/extensions.txt" | Where-Object { $_.Trim() -and -not $_.StartsWith('#') })
+        $script:installedExtensions = @($wanted | Select-Object -Skip 1)
+        Update-WindowsDesktop $script:source -NoWsl 6>$null
+        $script:extensionInstalls | Should -Be @($wanted | Select-Object -First 1)
+        foreach ($name in 'settings.json', 'keybindings.json', 'tasks.json') {
+            Test-Path "$env:APPDATA/Code/User/$name" | Should -BeTrue
+        }
+    }
+    It 'reports missing VS Code extensions in the doctor and stays quiet without VS Code' {
+        $wanted = @(Get-Content "$script:source/../vscode-config/extensions.txt" | Where-Object { $_.Trim() -and -not $_.StartsWith('#') })
+        $quiet = @(Get-DoctorReport $script:source -NoWsl | Where-Object { $_.Message -like 'VS Code:*' })
+        $quiet.Problem | Should -BeFalse
+        $script:vscodeCli = 'code.cmd'
+        $script:installedExtensions = @($wanted | Select-Object -Skip 1)
+        $issues = @(Get-DoctorReport $script:source -NoWsl | Where-Object Problem | ForEach-Object Message)
+        $issues | Should -Contain "VS Code: Extensions fehlen: $($wanted[0])"
+        $script:extensionInstalls.Count | Should -Be 0
     }
     It 'skips a package with an install technology mismatch, names the fix and continues' {
         $script:mismatchId = $script:ids[1]

@@ -1,0 +1,43 @@
+// ============================================================================
+//  Django – Debug-Konfigurationen (folgt zed-config/projects/django/.zed/debug.json)
+//  Debugger: debugpy (Extension ms-python.debugpy), gleiche Namen wie in Zed. Start: F5.
+//  Python-Umgebung: <space> c v (Interpreter wählen) – gilt auch für den Debugger.
+// ============================================================================
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Django: runserver",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/manage.py",
+      "args": ["runserver"],
+      "django": true,
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "Django: Tests",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/manage.py",
+      "args": ["test"],
+      "django": true,
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "pytest: aktuelle Datei",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["${file}", "-x"],
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "Python: aktuelle Datei",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${file}",
+      "cwd": "${workspaceFolder}"
+    }
+  ]
+}

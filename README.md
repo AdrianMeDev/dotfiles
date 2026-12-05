@@ -11,7 +11,7 @@ Terminal-Layout bleiben erhalten. Keine Atomic-/rpm-ostree-Systeme.
 | **Fedora** | alles, inkl. Hyprland (COPR `sdegler/hyprland`), Theme und Corne | `bootstrap.sh` |
 | **Debian / Ubuntu** | nur CLI: kein `desktop`-/`theme`-Modul; Corne/Vial nur als AppImage | `bootstrap.sh` |
 | **WSL2 Arch** (unter Windows 11) | Profil `headless`, kein systemd nötig; wird vom Windows-Bootstrap eingerichtet | `bootstrap.ps1` |
-| **Windows 11** | WezTerm, Zed, GlazeWM, Zebar, Flow Launcher, Vial; plus WSL2 Arch | `bootstrap.ps1` |
+| **Windows 11** | WezTerm, Zed, VS Code, GlazeWM, Zebar, Flow Launcher, Vial; plus WSL2 Arch | `bootstrap.ps1` |
 
 Die Windows-Seite ist in [`windows/README.md`](windows/README.md) beschrieben
 (manuelle Variante: [`windows/MANUAL.md`](windows/MANUAL.md)).
@@ -66,7 +66,7 @@ Nach der Installation steht `dot` (Stow-Paket `dot`, `~/.local/bin/dot`) bereit:
 | `dot install [OPTIONEN]` | ruft `install.sh` mit den Optionen auf |
 | `dot update [--dry-run] [--profile …]` | aktualisiert Systempakete, mise-Tools, Flatpaks, zsh-Plugins sowie Claude Code, pi und die Agent-Config |
 | `dot doctor` | read-only; prüft Tool-Versionen, mise, Stow-Links, Hyprland/Waybar (Version, Lua-Config, fehlende Desktop-Tools), Vial/udev, Git-Identität, fnm-Überreste und Abweichungen der Agent-Config; Exit 1 bei `[FEHLER]` |
-| `dot zed-template [--dry-run] [--backup] angular\|django\|dotnet <PFAD>` | kopiert eine Zed-Projektvorlage nach `<PFAD>/.zed/` |
+| `dot editor-template [--dry-run] [--backup] angular\|django\|dotnet <PFAD>` | kopiert die Projektvorlage nach `<PFAD>/.zed/` und `<PFAD>/.vscode/` (Alias: `dot zed-template`) |
 
 Bestehende Konfigurationsdateien stoppen den Installer **vor** den Systemänderungen.
 Nach Prüfung der gemeldeten Pfade kannst du sie sichern und ersetzen lassen:
@@ -103,7 +103,7 @@ Fremde Verzeichnis-Symlinks müssen vorab manuell aufgelöst werden; der Install
 | `system` | System-Update (`pacman`/`dnf`/`apt-get`), Compiler/Build-Werkzeuge, Git/GitHub CLI, Stow, zsh, tmux, zoxide, direnv, fzf, ripgrep, fd, bat, jq, btop/htop, tree, ShellCheck, shfmt (Arch/Debian), Clipboard, Podman, Flatpak (bei `desktop`) sowie auf Arch der AUR-Helfer |
 | `desktop` | Hyprland-Stack aus der Manifest-Gruppe `hypr` (Hyprland, Waybar, fuzzel, mako, hyprlock, hypridle, hyprpaper, cliphist, grim, slurp, Portal, Polkit-Agent, gnome-keyring, pavucontrol, nmtui, Blueman); nur Arch/Fedora, nur Profil `desktop`, nicht unter WSL (Fedora über COPR `sdegler/hyprland`) |
 | `tools` | mise und alle Dev-CLI-Tools über mise in der neuesten Version (Neovim >= 0.12, Node LTS, uv, Starship, tree-sitter, lazygit, ripgrep, fd, fzf, bat, delta, eza, yazi, tealdeer, just, lazydocker; Konfiguration: `mise/.config/mise/config.toml`), Extras `java`/`rust` |
-| `apps` | .NET SDK 10 (Arch/Fedora), WezTerm, Zed, Claude Code (nativer Installer), pi (npm über mise-Node), optional Ollama (Extras `ollama`, `ollama-models`) |
+| `apps` | .NET SDK 10 (Arch/Fedora), WezTerm, Zed, VS Code (Profil `desktop`, Extensions aus `vscode-config/extensions.txt`), Claude Code (nativer Installer), pi (npm über mise-Node), optional Ollama (Extras `ollama`, `ollama-models`) |
 | `flatpak` | Flathub für den Benutzer; ausgewählte optionale Desktop-Apps (nur bei `--profile desktop`) |
 | `fonts` | Ioskeley Mono und Ioskeley Mono Term Nerd Font 2.1.0 im Benutzerverzeichnis |
 | `theme` | GTK/Qt dunkel, Cursor, Icons und Wallpaper (siehe [Theme-Modul](#theme-modul)); gleiche Bedingungen wie `desktop` |
@@ -348,6 +348,12 @@ Konflikt-/Backup-Ablauf behandelt. `--dry-run` verändert auch bei der Migration
 **Zed:** Konfiguration aus dem Stow-Paket [`zed-config/`](zed-config/README.md) (`~/.config/zed/{settings,keymap,tasks,debug}.json`).
 Tokyo Night mit vorhandener Transparenz, Ioskeley Mono im Editor und die
 terminaloptimierte Nerd Font im integrierten Terminal. Vim-Modus, Space-Leader und Dock-Navigation bleiben.
+
+**VS Code:** Konfiguration aus dem Stow-Paket [`vscode-config/`](vscode-config/README.md) (`~/.config/Code/User/{settings,keybindings,tasks}.json`),
+mit Tokyo Night, Ioskeley Mono, VSCodeVim und den Editor-Settings von Zed; fehlende Extensions ergänzen `dot install` und
+`dot update`, `dot doctor` prüft sie. Settings Sync bleibt aus. Dieselben Tasten (Leader, `Ctrl-h/j/k/l`, Tabs, Debug,
+Explorer, `jk`) und globalen Tasks wie in Zed, Paritätslücken im README; Projektvorlagen mit denselben Task-Labels und
+Debug-Namen wie Zed.
 Die Oberfläche nutzt einen 75-%-Tokyo-Night-Fensterhintergrund mit transparenten Editor- und Panel-Flächen.
 Lokale Edit Predictions verwenden Ollama mit `qwen2.5-coder:7b-base`; das Modell muss
 lokal geladen sein (`ollama pull qwen2.5-coder:7b-base`).
@@ -355,7 +361,8 @@ Web-Dateien (TS/JS/HTML/CSS) formatiert Prettier, TypeScript wendet zusätzlich 
 Python nutzt basedpyright/Ruff, C# die C#-Extension mit Roslyn.
 Die globale `tasks.json` enthält Claude Code, pi, lazygit, Git-Log, TODO-Suche und Ollama-Modelle.
 Die Projekt-Tasks (`dev: run/build/test/lint/format` plus Angular-, Django-/pytest- bzw. dotnet-/EF-Aufgaben)
-kommen mit `dot zed-template angular|django|dotnet <PFAD>` nach `<PFAD>/.zed/`; sie starten nur manuell und
+kommen mit `dot editor-template angular|django|dotnet <PFAD>` nach `<PFAD>/.zed/` und `<PFAD>/.vscode/`
+(dieselben Labels und Debug-Konfigurationen in beiden Editoren, Alias `dot zed-template`); sie starten nur manuell und
 erwarten passende Projektdateien im Worktree-Root (in Monorepos `cwd` anpassen).
 Claude Code und pi laufen als ACP-Agents im Editor (Befehlspalette `zed: acp registry`);
 sie starten nie automatisch. Details: [`zed-config/README.md`](zed-config/README.md).
@@ -467,7 +474,7 @@ Zum Entfernen der Links im Repo ausführen:
 
 ```bash
 stow --dir "$PWD" --target "$HOME" --no-folding --delete \
-  nvim zed-config wezterm zsh tmux starship git ssh mise dot bat lazygit btop yazi hypr
+  nvim zed-config vscode-config wezterm zsh tmux starship git ssh mise dot bat lazygit btop yazi hypr
 ```
 
 Anschließend die benötigten Dateien aus dem gemeldeten Backup an ihre ursprünglichen Pfade

@@ -50,6 +50,63 @@ install_zed() {
     upstream_installer zed https://zed.dev/install.sh sh
 }
 
+# Fedora has no VS Code in its repos: Microsoft repo plus its signing key, pinned by fingerprint
+# ("Microsoft (Release signing) <gpgsecurity@microsoft.com>"); rpm trusts an imported key for every repo.
+VSCODE_KEY_URL=https://packages.microsoft.com/keys/microsoft.asc
+VSCODE_KEY_FPR=BC528686B50D79E339D3721CEB3E94ADBE1229CF
+
+# sudo writes the repo file, so the path override only applies in tests (DOT_TEST=1).
+_vscode_repo_path() {
+    if [[ ${DOT_TEST:-} == 1 && -n ${VSCODE_REPO_FILE:-} ]]; then
+        printf '%s\n' "$VSCODE_REPO_FILE"
+    else
+        printf '%s\n' /etc/yum.repos.d/vscode.repo
+    fi
+}
+
+_vscode_import_key() {
+    workspace
+    local key="$WORK_DIR/microsoft.asc" fprs
+    download "$VSCODE_KEY_URL" "$key" || return $?
+    # Primary-key fingerprints only; the file must hold exactly the pinned key.
+    fprs=$(gpg --show-keys --with-colons "$key" | awk -F: '$1 == "pub" { p = 1; next } $1 == "fpr" && p { print $10; p = 0 }')
+    [[ $fprs == "$VSCODE_KEY_FPR" ]] ||
+        die "Microsoft-Signaturschlüssel hat einen unerwarteten Fingerprint: ${fprs:-keiner}"
+    sudo rpm --import "$key"
+}
+
+_vscode_repo_file() {
+    printf '%s\n' '[code]' 'name=Visual Studio Code' 'baseurl=https://packages.microsoft.com/yumrepos/vscode' \
+        'enabled=1' 'gpgcheck=1' "gpgkey=$VSCODE_KEY_URL" |
+        sudo tee "$(_vscode_repo_path)" >/dev/null
+}
+
+install_vscode() {
+    if have code; then log 'VS Code ist vorhanden.'; return 0; fi
+    local resolved pkgs=() pkg
+    resolved=$(pkg_names vscode)
+    if [[ -z $resolved ]]; then log "VS Code: kein Paket für ${DISTRO_FAMILY:-?}; übersprungen."; return 0; fi
+    while IFS= read -r pkg; do
+        if [[ $DISTRO_FAMILY == arch ]]; then pkgs+=("aur:$pkg"); else pkgs+=("$pkg"); fi
+    done <<< "$resolved"
+    if [[ $DISTRO_FAMILY == fedora && ! -e $(_vscode_repo_path) ]]; then
+        run _vscode_import_key || return $?
+        run _vscode_repo_file || return $?
+    fi
+    pkg_install "${pkgs[@]}" || return $?
+    if ((!DRY_RUN)); then have code || die 'VS Code-Paket enthält kein ausführbares code.'; fi
+}
+
+install_vscode_extensions() {
+    if ! have code; then
+        # Dry run: preview the plan only where a package exists.
+        if ((DRY_RUN)) && [[ -n $(pkg_names vscode) ]]; then vscode_sync_extensions; return; fi
+        log 'VS Code fehlt: Extensions werden übersprungen.'
+        return 0
+    fi
+    vscode_sync_extensions
+}
+
 install_claude() {
     if have claude; then log 'Claude Code ist vorhanden.'; return; fi
     upstream_installer claude https://claude.ai/install.sh bash
@@ -92,7 +149,9 @@ install_apps() {
     install_pi
     install_ollama
     install_ollama_models
-    if [[ ${PROFILE:-desktop} == headless ]]; then log 'Profil headless: GUI-Apps (WezTerm, Zed) werden übersprungen.'; return; fi
+    if [[ ${PROFILE:-desktop} == headless ]]; then log 'Profil headless: GUI-Apps (WezTerm, Zed, VS Code) werden übersprungen.'; return; fi
     install_wezterm
     install_zed
+    install_vscode || return $?
+    install_vscode_extensions
 }

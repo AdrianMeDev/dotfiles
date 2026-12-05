@@ -1,0 +1,70 @@
+// ============================================================================
+//  VS Code – globale User-Tasks (folgt zed-config/.config/zed/tasks.json)
+//  Gleiche Labels wie in Zed, damit `<space> g l`, `a C`, `a P` dieselben Tasks starten.
+//  Projektspezifische Tasks (`dev: …`) liegen in <projekt>/.vscode/tasks.json.
+//  Paritätslücken (z. B. Ollama, Entscheidung #23): tests/test_vscode_keys.py.
+//
+//  Linux:   ~/.config/Code/User/tasks.json   (Stow, --no-folding)
+//  Windows: %APPDATA%\Code\User\tasks.json   (Kopie durch den Installer)
+// ============================================================================
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Claude Code (Terminal)",
+      "type": "shell",
+      "command": "claude",
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "panel": "new", "focus": true, "echo": false, "showReuseMessage": false },
+      "runOptions": { "instanceLimit": 10 },
+      "problemMatcher": []
+    },
+    {
+      "label": "Claude Code: letzte Session fortsetzen",
+      "type": "shell",
+      "command": "claude",
+      "args": ["--continue"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "panel": "new", "focus": true, "echo": false, "showReuseMessage": false },
+      "runOptions": { "instanceLimit": 10 },
+      "problemMatcher": []
+    },
+    {
+      "label": "pi (Terminal)",
+      "type": "shell",
+      "command": "pi",
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "panel": "new", "focus": true, "echo": false, "showReuseMessage": false },
+      "runOptions": { "instanceLimit": 10 },
+      "problemMatcher": []
+    },
+    {
+      // Zed: hide on_success – VS Code schließt das Terminal nach jedem Ende.
+      "label": "lazygit",
+      "type": "shell",
+      "command": "lazygit",
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "panel": "new", "focus": true, "echo": false, "showReuseMessage": false, "close": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "git: Log (Graph)",
+      "type": "shell",
+      "command": "git",
+      "args": ["log", "--oneline", "--graph", "--decorate", "-n", "40"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Suche: TODO / FIXME",
+      "type": "shell",
+      "command": "rg",
+      // strong quoting: `|` darf nicht als Pipe an die Shell gehen.
+      "args": ["-n", "--no-heading", { "value": "TODO|FIXME|HACK", "quoting": "strong" }],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always" },
+      "problemMatcher": []
+    }
+  ]
+}

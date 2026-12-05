@@ -1,0 +1,21 @@
+// ============================================================================
+//  C# / .NET – Projekteinstellungen (folgt zed-config/projects/dotnet/.zed/settings.json)
+//  Sprachserver: Roslyn aus der C#-Extension (ms-dotnettools.csdevkit).
+//  "files.exclude" wird mit den globalen Ausschlüssen zusammengeführt.
+// ============================================================================
+{
+  "[csharp]": {
+    "editor.tabSize": 4,
+    "editor.defaultFormatter": "ms-dotnettools.csharp"
+  },
+  "files.exclude": {
+    "**/bin": true,
+    "**/obj": true,
+    "**/TestResults": true
+  },
+  "search.exclude": {
+    "**/bin": true,
+    "**/obj": true,
+    "**/TestResults": true
+  }
+}

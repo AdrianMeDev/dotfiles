@@ -16,16 +16,37 @@ PI_INSTALL = f'mise[{CONFIG}] exec -- npm install -g @earendil-works/pi-coding-a
 PI_RESHIM = f'mise[{CONFIG}] reshim'
 OLLAMA = 'upstream ollama https://ollama.com/install.sh sh'
 PULL = 'ollama pull qwen2.5-coder:7b-base'
+REPO = Path(__file__).resolve().parents[1]
+EXTENSIONS = (REPO / 'vscode-config/extensions.txt').read_text(encoding='utf-8').split()
+KEY_URL = 'https://packages.microsoft.com/keys/microsoft.asc'
+KEY_FPR = 'BC528686B50D79E339D3721CEB3E94ADBE1229CF'
+INSTALL_ALL = [f'code install {ext}' for ext in EXTENSIONS]
 MOCKS = '''
 # Installing ollama (package or upstream script) makes the binary available, like the real thing.
 upstream_installer() { printf "upstream %s %s %s\\n" "$1" "$2" "$3" >> "$CMD_LOG"; [[ $1 != ollama ]] || ollama() { printf "ollama %s\\n" "$*" >> "$CMD_LOG"; }; }
-pkg_install() { printf "pkg_install %s\\n" "$*" >> "$CMD_LOG"; ollama() { printf "ollama %s\\n" "$*" >> "$CMD_LOG"; }; }
+pkg_install() { printf "pkg_install %s\\n" "$*" >> "$CMD_LOG"; code() { _code "$@"; }; ollama() { printf "ollama %s\\n" "$*" >> "$CMD_LOG"; }; }
 mise() { printf "mise[%s] %s\\n" "${MISE_GLOBAL_CONFIG_FILE:-}" "$*" >> "$CMD_LOG"; }
 install_wezterm() { printf "wezterm\\n" >> "$CMD_LOG"; }
+sudo() { printf "sudo %s\\n" "$*" >> "$CMD_LOG"; if [[ $1 == tee ]]; then "$@" >/dev/null; fi; }
+# `code` fake: lists $CODE_INSTALLED, logs installs; it exists once pkg_install ran.
+# Key download and gpg fake: the key's primary fingerprint comes from $KEY_FPR.
+WORK_DIR=$HOME/work; mkdir -p "$WORK_DIR"
+download() { printf "download %s\\n" "$1" >> "$CMD_LOG"; : > "$2"; }
+gpg() { printf "pub:-:4096:1:EB3E94ADBE1229CF:::::\\nfpr:::::::::%s:\\n" "$KEY_FPR"; }
+_code() { case "$1" in --list-extensions) printf "%s\\n" ${CODE_INSTALLED:-} ;; --install-extension) printf "code install %s\\n" "$2" >> "$CMD_LOG" ;; esac; }
 '''
 
 
 class AppsTests(ModuleTestCase):
+    def setUp(self):
+        super().setUp()
+        self.repo_file = self.base / 'vscode.repo'
+        self.env.update(DOT_TEST='1', VSCODE_REPO_FILE=str(self.repo_file), KEY_FPR=KEY_FPR)
+        self.key = [f'download {KEY_URL}', f'sudo rpm --import {self.base}/work/microsoft.asc']
+
+    def fedora_vscode(self):
+        return [*self.key, f'sudo tee {self.repo_file}', 'pkg_install code']
+
     def apps(self, mocks='', **kwargs):
         # Only functions defined here count as installed binaries, never host ones.
         isolated = 'have() { declare -F "$1" >/dev/null 2>&1; }\n' + MOCKS + mocks
@@ -39,12 +60,89 @@ class AppsTests(ModuleTestCase):
     def test_desktop_installs_agents_and_gui_apps(self):
         _, commands = self.ok()
         self.assertEqual(commands, [CLAUDE, PI_INSTALL, PI_RESHIM, 'wezterm',
-                                    'upstream zed https://zed.dev/install.sh sh'])
+                                    'upstream zed https://zed.dev/install.sh sh',
+                                    *self.fedora_vscode(), *INSTALL_ALL])
 
     def test_headless_installs_cli_agents_only(self):
         result, commands = self.ok(profile='headless')
         self.assertEqual(commands, [CLAUDE, PI_INSTALL, PI_RESHIM])
         self.assertIn('headless', result.stdout)
+
+    def test_vscode_repo_file_points_to_microsoft(self):
+        self.ok()
+        repo = self.repo_file.read_text()
+        self.assertIn('[code]', repo)
+        self.assertIn('baseurl=https://packages.microsoft.com/yumrepos/vscode', repo)
+        self.assertIn('gpgcheck=1', repo)
+
+    def test_vscode_repo_file_uses_pinned_key(self):
+        self.ok()
+        self.assertIn(f'gpgkey={KEY_URL}', self.repo_file.read_text())
+
+    def test_wrong_key_fingerprint_aborts_before_import(self):
+        self.env['KEY_FPR'] = '0' * 40
+        result, commands = self.apps()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('unerwarteten Fingerprint', result.stderr)
+        self.assertNotIn(self.key[1], commands)
+        self.assertFalse(self.repo_file.exists())
+        self.assertNotIn('pkg_install code', commands)
+
+    def test_repo_path_override_needs_dot_test(self):
+        mocks = '_vscode_repo_path >> "$CMD_LOG"; exit 0'
+        _, commands = self.ok(mocks=mocks)
+        self.assertEqual(commands, [str(self.repo_file)])
+        self.log.unlink()
+        del self.env['DOT_TEST']
+        _, commands = self.ok(mocks=mocks)
+        self.assertEqual(commands, ['/etc/yum.repos.d/vscode.repo'])
+
+    def test_vscode_uses_aur_on_arch(self):
+        _, commands = self.ok(family='arch', mocks='zeditor() { :; }')
+        self.assertEqual(commands[4:], ['pkg_install aur:visual-studio-code-bin', *INSTALL_ALL])
+
+    def test_vscode_is_skipped_on_debian(self):
+        result, commands = self.ok(family='debian')
+        self.assertFalse([c for c in commands if 'code' in c], commands)
+        self.assertIn('kein Paket', result.stdout)
+
+    def test_existing_vscode_and_repo_are_kept(self):
+        self.repo_file.write_text('x')
+        _, commands = self.ok(mocks='code() { _code "$@"; }')
+        self.assertEqual(commands[5:], INSTALL_ALL)
+        self.assertNotIn('pkg_install code', commands)
+        self.assertFalse([c for c in commands if c in self.key], commands)
+
+    def test_existing_repo_skips_key_and_repo_write(self):
+        self.repo_file.write_text('x')
+        _, commands = self.ok()
+        self.assertEqual(commands[5:], ['pkg_install code', *INSTALL_ALL])
+
+    def test_only_missing_extensions_are_installed_case_insensitively(self):
+        installed = ' '.join(ext.upper() for ext in EXTENSIONS[:-1])
+        _, commands = self.ok(mocks=f'code() {{ _code "$@"; }}\nCODE_INSTALLED="{installed}"')
+        self.assertEqual(commands[-1], f'code install {EXTENSIONS[-1]}')
+        self.assertEqual(len([c for c in commands if c.startswith('code install')]), 1)
+
+    def test_complete_extensions_install_nothing(self):
+        result, commands = self.ok(mocks=f'code() {{ _code "$@"; }}\nCODE_INSTALLED="{" ".join(EXTENSIONS)}"')
+        self.assertFalse([c for c in commands if c.startswith('code install')])
+        self.assertIn('vollständig', result.stdout)
+
+    def test_headless_skips_vscode(self):
+        _, commands = self.ok(profile='headless')
+        self.assertFalse([c for c in commands if 'code' in c or c in self.key])
+
+    def test_failing_extension_install_propagates_after_trying_all(self):
+        mocks = '_code() { [[ $1 != --install-extension ]] || { printf "code install %s\\n" "$2" >> "$CMD_LOG"; return 6; }; }'
+        result, commands = self.apps(mocks=mocks)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual([c for c in commands if c.startswith('code install')], INSTALL_ALL)
+
+    def test_failing_vscode_install_propagates(self):
+        result, commands = self.apps(mocks='pkg_install() { [[ $1 != code ]] || return 8; }')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse([c for c in commands if c.startswith('code install')])
 
     def test_claude_installer_can_use_mise_shims_before_stow(self):
         self.env.pop('MISE_GLOBAL_CONFIG_FILE', None)
@@ -125,7 +223,16 @@ pi() { :; }
         self.assertFalse([c for c in commands if c.startswith(('mise', 'ollama '))], commands)
         self.assertIn('mise exec -- npm install -g @earendil-works/pi-coding-agent', result.stdout)
         self.assertIn('ollama pull qwen2.5-coder:7b-base', result.stdout)
+        self.assertFalse([c for c in commands if c.startswith('code install')], commands)
+        self.assertIn('code --install-extension vscodevim.vim', result.stdout)
         self.assertFalse(list(self.base.glob('dotfiles.*')))
+
+    def test_dry_run_on_fedora_writes_no_repo(self):
+        result, commands = self.ok(dry_run=1)
+        self.assertFalse(self.repo_file.exists())
+        self.assertIn('_vscode_import_key', result.stdout)
+        self.assertIn('_vscode_repo_file', result.stdout)
+        self.assertFalse([c for c in commands if c in self.key], commands)
 
     def test_failing_pi_install_propagates(self):
         result, commands = self.apps(mocks='mise() { return 7; }', profile='headless')

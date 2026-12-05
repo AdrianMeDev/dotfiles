@@ -1,0 +1,103 @@
+// ============================================================================
+//  Angular – Projekt-Tasks (folgt zed-config/projects/angular/.zed/tasks.json)
+//  "dev: *" sind über <space> r r/b/t/l/f erreichbar (gleiche Labels wie in Zed).
+//  Abweichungen zu Zed: ${selectedText} hat keinen Default (leere Auswahl = leeres
+//  Argument); "hide": "on_success" hat kein Gegenstück und entfällt.
+// ============================================================================
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "dev: run",
+      "type": "shell",
+      "command": "npx",
+      "args": ["ng", "serve"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "presentation": { "reveal": "always", "focus": false },
+      "problemMatcher": []
+    },
+    {
+      "label": "dev: build",
+      "type": "shell",
+      "command": "npx",
+      "args": ["ng", "build"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": false },
+      "problemMatcher": []
+    },
+    {
+      "label": "dev: test",
+      "type": "shell",
+      "command": "npx",
+      "args": ["ng", "test", "--watch=false"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "dev: lint",
+      "type": "shell",
+      "command": "npx",
+      "args": ["ng", "lint"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "dev: format",
+      "type": "shell",
+      "command": "npx",
+      "args": ["prettier", "--write", "src"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": false },
+      "problemMatcher": []
+    },
+    {
+      "label": "ng: Tests aktuelle Datei",
+      "type": "shell",
+      "command": "npx",
+      "args": ["ng", "test", "--watch=false", { "value": "--include=${relativeFile}", "quoting": "strong" }],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "ng: Tests (watch)",
+      "type": "shell",
+      "command": "npx",
+      "args": ["ng", "test"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "presentation": { "reveal": "always", "focus": false },
+      "problemMatcher": []
+    },
+    {
+      "label": "ng: generate component (Name = Auswahl)",
+      "type": "shell",
+      "command": "npx",
+      "args": ["ng", "generate", "component", { "value": "${selectedText}", "quoting": "strong" }],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "ng: generate service (Name = Auswahl)",
+      "type": "shell",
+      "command": "npx",
+      "args": ["ng", "generate", "service", { "value": "${selectedText}", "quoting": "strong" }],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "npm: install",
+      "type": "shell",
+      "command": "npm",
+      "args": ["install"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": true },
+      "problemMatcher": []
+    }
+  ]
+}

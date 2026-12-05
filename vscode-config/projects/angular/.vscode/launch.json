@@ -1,0 +1,37 @@
+// ============================================================================
+//  Angular – Debug-Konfigurationen (folgt zed-config/projects/angular/.zed/debug.json)
+//  Eingebauter JavaScript-Debugger (js-debug), gleiche Namen wie in Zed.
+//  Ablauf: <space> r r (ng serve) → F5 → Konfiguration wählen.
+// ============================================================================
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // Linux nativ: VS Code startet Chrome/Chromium selbst
+      "name": "Angular: Chrome starten (localhost:4200)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:4200",
+      "webRoot": "${workspaceFolder}"
+    },
+    {
+      // Windows + WSL: Chrome unter Windows mit
+      //   chrome.exe --remote-debugging-port=9222 --user-data-dir=%TEMP%\chrome-debug
+      // starten, dann hier anhängen (WSL-Netzwerk "mirrored" empfohlen).
+      "name": "Angular: an Chrome anhängen (Port 9222)",
+      "type": "chrome",
+      "request": "attach",
+      "port": 9222,
+      "urlFilter": "http://localhost:4200/*",
+      "webRoot": "${workspaceFolder}"
+    },
+    {
+      "name": "Node: aktuelle Datei",
+      "type": "node",
+      "request": "launch",
+      "program": "${file}",
+      "cwd": "${workspaceFolder}",
+      "skipFiles": ["<node_internals>/**"]
+    }
+  ]
+}

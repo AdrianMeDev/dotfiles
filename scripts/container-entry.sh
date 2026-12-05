@@ -180,22 +180,51 @@ sudo --preserve-env=GITHUB_TOKEN -u dev -i bash -s <<'EOF'
     }
 EOF
 
-printf '==> dot zed-template prüfen\n'
+printf '==> VS Code-Links prüfen\n'
 sudo --preserve-env=GITHUB_TOKEN -u dev -i bash -s <<'EOF'
     set -euo pipefail
-    rm -rf /tmp/x
-    zsh -c "dot zed-template dotnet /tmp/x"
-    for f in settings.json tasks.json debug.json; do
-        cmp -s "/tmp/x/.zed/$f" "$HOME/dotfiles/zed-config/projects/dotnet/.zed/$f" || {
-            printf 'Zed-Vorlage fehlt oder weicht ab: %s\n' "$f" >&2
+    for f in settings.json keybindings.json tasks.json; do
+        link="$HOME/.config/Code/User/$f"
+        [[ -L $link ]] || { printf 'VS Code-Link ist kein Symlink: %s\n' "$link" >&2; exit 1; }
+        target=$(readlink -f "$link")
+        [[ $target == "$HOME/dotfiles/vscode-config/.config/Code/User/$f" ]] || {
+            printf 'VS Code-Link zeigt falsch: %s -> %s\n' "$link" "$target" >&2
             exit 1
         }
     done
-    out=$(zsh -c "dot zed-template dotnet /tmp/x")
-    grep -qF "bereits aktuell" <<< "$out" || {
-        printf 'dot zed-template nicht idempotent: %s\n' "$out" >&2
+    [[ ! -e "$HOME/extensions.txt" && ! -e "$HOME/.config/Code/extensions.txt" && ! -e "$HOME/projects" ]] || {
+        printf 'Unerwartete vscode-config-Artefakte im HOME.\n' >&2
         exit 1
     }
+EOF
+
+printf '==> dot editor-template prüfen\n'
+sudo --preserve-env=GITHUB_TOKEN -u dev -i bash -s <<'EOF'
+    set -euo pipefail
+    rm -rf /tmp/x
+    zsh -c "dot editor-template dotnet /tmp/x"
+    for f in settings.json tasks.json debug.json; do
+        cmp -s "/tmp/x/.zed/$f" "$HOME/dotfiles/zed-config/projects/dotnet/.zed/$f" || {
+            printf 'Projektvorlage dotnet (Zed) fehlt oder weicht ab: %s\n' "$f" >&2
+            exit 1
+        }
+    done
+    for f in settings.json tasks.json launch.json; do
+        cmp -s "/tmp/x/.vscode/$f" "$HOME/dotfiles/vscode-config/projects/dotnet/.vscode/$f" || {
+            printf 'Projektvorlage dotnet (VS Code) fehlt oder weicht ab: %s\n' "$f" >&2
+            exit 1
+        }
+    done
+    # Second run (editor-template, then the zed-template alias) must leave both directories untouched.
+    for cmd in editor-template zed-template; do
+        out=$(zsh -c "dot $cmd dotnet /tmp/x")
+        for expected in 'Projektvorlage dotnet (Zed): /tmp/x/.zed' 'Projektvorlage dotnet (VS Code): /tmp/x/.vscode'; do
+            grep -qF "$expected ist bereits aktuell." <<< "$out" || {
+                printf 'dot %s nicht idempotent (%s): %s\n' "$cmd" "$expected" "$out" >&2
+                exit 1
+            }
+        done
+    done
     rm -rf /tmp/x
 EOF
 

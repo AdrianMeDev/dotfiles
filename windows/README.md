@@ -1,7 +1,7 @@
 # Windows 11 mit Arch Linux unter WSL2
 
 Dieses Setup richtet über `bootstrap.ps1` bzw. `windows/dot.ps1` native
-Windows-Anwendungen (WezTerm, Zed, GlazeWM, Zebar, Flow Launcher, PowerShell 7,
+Windows-Anwendungen (WezTerm, Zed, VS Code, GlazeWM, Zebar, Flow Launcher, PowerShell 7,
 Git, .NET SDK, Ollama und Claude Code) sowie eine Arch-Linux-WSL2-Instanz samt
 Linux-Dotfiles mit einem Befehl ein. Die Windows-Taskleiste bleibt erhalten.
 GlazeWM bildet mit neun Workspaces den Hyprland-Desktop unter Linux nach
@@ -116,6 +116,7 @@ ist daher nicht vorgesehen.
 | `%USERPROFILE%\.config\wezterm\` | Kopierte gemeinsame Basis, Windows-Anpassung und `WSL:archlinux` (bzw. gewählte Distribution) als Standard-Domain |
 | `%USERPROFILE%\.wslconfig` | Setzt `networkingMode=mirrored` unter `[wsl2]`, damit WSL2 lokal unter Windows laufendes Ollama (`127.0.0.1:11434`) erreicht |
 | `%APPDATA%\Zed\` | Aus `zed-config/.config/zed/`: Theme, Vim-Keymap, Editor-Einstellungen, Tasks, `debug.json` ohne erzwungenes `zsh` sowie vorregistrierte `wsl_connections` für Remote-WSL |
+| `%APPDATA%\Code\User\` | Kopie von `settings.json`, `keybindings.json` und `tasks.json` aus `vscode-config/.config/Code/User/`; fehlende Extensions aus `vscode-config/extensions.txt` ergänzt der Installer über `code`, `doctor` prüft Dateien und Extensions |
 | `%USERPROFILE%\.glzr\glazewm\` | Tiling-Konfiguration und Startskripte |
 | `%USERPROFILE%\.glzr\zebar\` | Zebar-Einstellungen und eigenes `dotfiles`-Widget-Paket |
 | `%LOCALAPPDATA%\Microsoft\Windows\Fonts\` | Benutzer-Fonts; Registrierung unter `HKCU\Software\Microsoft\Windows NT\CurrentVersion\Fonts` |
