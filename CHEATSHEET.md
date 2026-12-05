@@ -116,7 +116,7 @@ Editor (Normal/Visual), nicht im Explorer oder in einer leeren Pane.
 
 | Kürzel                  | Aktion                                         | VS Code              |
 | ----------------------- | ---------------------------------------------- | -------------------- |
-| `Space r r/b/t/l/f`     | `dev: run` / `build` / `test` / `lint` / `format` | ja (Tasks ab M21) |
+| `Space r r/b/t/l/f`     | `dev: run` / `build` / `test` / `lint` / `format` | ja                |
 | `Space r n/s/a`         | Nächster Task / Task wählen / letzten wiederholen | ja (`r n`: Test an Cursor) |
 | `Space t t` / `Space t n` | Terminal umschalten / neues Terminal         | ja                   |
 | `Ctrl+Alt+h/j/k/l`      | Im Terminal: Fokus zwischen Panes              | ja                   |
@@ -124,8 +124,8 @@ Editor (Normal/Visual), nicht im Explorer oder in einer leeren Pane.
 | `Space d b` / `F9`      | Breakpoint umschalten                          | ja                   |
 | `Space m p`             | Markdown-Vorschau                              | ja                   |
 
-Die `dev: …`-Tasks kommen aus den Projektvorlagen (`dot zed-template angular|django|dotnet PFAD`); für VS Code
-folgen sie in M21.
+Die `dev: …`-Tasks und Debug-Konfigurationen kommen aus den Projektvorlagen
+(`dot editor-template angular|django|dotnet PFAD` schreibt `.zed/` und `.vscode/`).
 
 ### Agents (Claude Code / pi)
 
@@ -600,7 +600,7 @@ funktionieren auch auf dem Sperrbildschirm.
 | Extras                     | `dot install --extras java,rust`                 | -                                 |
 | Pakete, Tools, Agents      | `dot update [--dry-run]`                         | `dot.ps1 update`                  |
 | Zustand prüfen (read-only) | `dot doctor`                                     | `dot.ps1 doctor`                  |
-| Zed-Projektvorlage         | `dot zed-template angular\|django\|dotnet PFAD`  | -                                 |
+| Projektvorlage Zed/VS Code | `dot editor-template angular\|django\|dotnet PFAD` (Alias `zed-template`) | -                 |
 
 Ohne installierten `dot`: `./install.sh --dry-run`, `./install.sh --backup`. Vor einem Dotfiles-Commit:
 

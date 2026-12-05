@@ -2,7 +2,8 @@
 
 VS Code als zweiter Editor neben Zed: Tokyo Night, Ioskeley Mono, VSCodeVim, dieselben Editor-Settings, dieselben
 Tasten (Leader, `ctrl-hjkl`, Tabs, Debug, Explorer, `jk`) und dieselben globalen Tasks.
-Zed (`zed-config/`) ist die Referenz. Projektvorlagen (`dev: …`-Tasks, Debug-Konfigurationen) folgen in M21.
+Zed (`zed-config/`) ist die Referenz. Projektvorlagen (`dev: …`-Tasks, Debug-Konfigurationen) kopiert
+`dot editor-template` (siehe [Projektvorlagen](#projektvorlagen)).
 
 ```
 vscode-config/
@@ -10,7 +11,8 @@ vscode-config/
 ├── .config/Code/User/keybindings.json Tasten außerhalb von VSCodeVim (Panes, Terminal, Tabs, Debug, Explorer)
 ├── .config/Code/User/tasks.json      globale Tasks mit denselben Labels wie Zed
 ├── extensions.txt                    Extension-IDs, sortiert; nur Ergänzen, nie Entfernen
-├── .stow-local-ignore                README.md, extensions.txt und sich selbst nicht verlinken
+├── projects/<typ>/.vscode/           Projektvorlagen angular, django, dotnet: tasks.json, launch.json, settings.json
+├── .stow-local-ignore                README.md, extensions.txt, projects/ und sich selbst nicht verlinken
 └── README.md
 ```
 
@@ -112,6 +114,31 @@ Test mit „Developer: Toggle Keyboard Shortcuts Troubleshooting“ das Gegentei
 ([Claude Code in VS Code](https://code.claude.com/docs/en/vs-code), Abschnitt „VS Code commands and shortcuts“).
 „Open in New Tab“ steht dort nur als Label (`ctrl+shift+esc`), ohne ID.
 
+## Projektvorlagen
+
+`dot editor-template angular|django|dotnet PFAD` (Alias `dot zed-template`, optional `--dry-run`/`--backup`) kopiert
+`zed-config/projects/<typ>/.zed/` und `vscode-config/projects/<typ>/.vscode/` ins Projekt. Weicht eine Zieldatei in
+einem der beiden Ordner ab, wird ohne `--backup` nichts geschrieben; ein zweiter Lauf meldet „bereits aktuell“.
+
+| Datei | Inhalt |
+|---|---|
+| `tasks.json` | alle Tasks der Zed-Vorlage mit denselben Labels (`dev: run/build/test/lint/format` für `Space r r/b/t/l/f`) |
+| `launch.json` | Debug-Konfigurationen mit den Namen aus Zeds `debug.json`; Zed `build: "dev: build"` → `preLaunchTask` |
+| `settings.json` | Projekteinstellungen, soweit VS Code sie kennt (Ausschlüsse, ESLint-Fix, Django-Templates, basedpyright, C#) |
+
+**Paritätstest:** `tests/test_vscode_projects.py` prüft je Vorlage Task-Labels und Befehle (nach Variablen-Mapping
+`$ZED_WORKTREE_ROOT` → `${workspaceFolder}`, `$ZED_FILE` → `${file}` …), Debug-Namen, `request` und `preLaunchTask`
+gegen die Zed-Vorlage. Ein neuer Zed-Task oder eine neue Debug-Konfiguration ohne Gegenstück lässt ihn fehlschlagen.
+
+**Abweichungen zu Zed:**
+
+- `${ZED_SELECTED_TEXT:default}` → `${selectedText}` ohne Default: ohne Auswahl ist das Argument leer
+  (z. B. `dotnet test --filter ""`, `ng generate component ""`).
+- `hide: "on_success"` hat kein Gegenstück und entfällt; das Task-Terminal bleibt offen.
+- `dev: run` und `ng: Tests (watch)` laufen als `isBackground`-Tasks ohne Problem-Matcher.
+- `.NET: Konsolen-App starten (Debug)` nutzt `console: integratedTerminal` (für stdin), Zed hat dafür keine Option.
+- Platzhalter wie in Zed: in der .NET-Vorlage `ANPASSEN` (Startprojekt, Target-Framework) ersetzen.
+
 ## Paritätslücken gegenüber Zed
 
 Eine Paritätslücke bleibt in VS Code frei, statt mit einer Ersatzaktion belegt zu werden. Die vollständigen Listen mit
@@ -161,3 +188,5 @@ Manuelle Abnahme in VS Code steht aus (kein VS Code lokal, Details in `.agent/no
 - Ob Extensions bei Remote-WSL automatisch auf die WSL-Seite kommen.
 - `Space p r`, Projekt wählen, Enter: öffnet im aktuellen Fenster (kein neues Fenster).
 - `g w` (Normal und Visual) zeigt jumpy2-Labels, Label tippen springt zum Wort; `jumpy2.toggle` ungeprüft.
+- Projektvorlagen: jede Debug-Konfiguration aus `launch.json` startet (Chrome-Attach unter WSL, `debugpy` mit
+  Django, `coreclr`); Django-Tasks finden das venv-`python`; Projekt-`files.exclude` ergänzt die globalen Ausschlüsse.

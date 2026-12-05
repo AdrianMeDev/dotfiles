@@ -66,7 +66,7 @@ Nach der Installation steht `dot` (Stow-Paket `dot`, `~/.local/bin/dot`) bereit:
 | `dot install [OPTIONEN]` | ruft `install.sh` mit den Optionen auf |
 | `dot update [--dry-run] [--profile …]` | aktualisiert Systempakete, mise-Tools, Flatpaks, zsh-Plugins sowie Claude Code, pi und die Agent-Config |
 | `dot doctor` | read-only; prüft Tool-Versionen, mise, Stow-Links, Hyprland/Waybar (Version, Lua-Config, fehlende Desktop-Tools), Vial/udev, Git-Identität, fnm-Überreste und Abweichungen der Agent-Config; Exit 1 bei `[FEHLER]` |
-| `dot zed-template [--dry-run] [--backup] angular\|django\|dotnet <PFAD>` | kopiert eine Zed-Projektvorlage nach `<PFAD>/.zed/` |
+| `dot editor-template [--dry-run] [--backup] angular\|django\|dotnet <PFAD>` | kopiert die Projektvorlage nach `<PFAD>/.zed/` und `<PFAD>/.vscode/` (Alias: `dot zed-template`) |
 
 Bestehende Konfigurationsdateien stoppen den Installer **vor** den Systemänderungen.
 Nach Prüfung der gemeldeten Pfade kannst du sie sichern und ersetzen lassen:
@@ -352,7 +352,8 @@ terminaloptimierte Nerd Font im integrierten Terminal. Vim-Modus, Space-Leader u
 **VS Code:** Konfiguration aus dem Stow-Paket [`vscode-config/`](vscode-config/README.md) (`~/.config/Code/User/{settings,keybindings,tasks}.json`),
 mit Tokyo Night, Ioskeley Mono, VSCodeVim und den Editor-Settings von Zed; fehlende Extensions ergänzen `dot install` und
 `dot update`, `dot doctor` prüft sie. Settings Sync bleibt aus. Dieselben Tasten (Leader, `Ctrl-h/j/k/l`, Tabs, Debug,
-Explorer, `jk`) und globalen Tasks wie in Zed, Paritätslücken im README; Projektvorlagen folgen in M21.
+Explorer, `jk`) und globalen Tasks wie in Zed, Paritätslücken im README; Projektvorlagen mit denselben Task-Labels und
+Debug-Namen wie Zed.
 Die Oberfläche nutzt einen 75-%-Tokyo-Night-Fensterhintergrund mit transparenten Editor- und Panel-Flächen.
 Lokale Edit Predictions verwenden Ollama mit `qwen2.5-coder:7b-base`; das Modell muss
 lokal geladen sein (`ollama pull qwen2.5-coder:7b-base`).
@@ -360,7 +361,8 @@ Web-Dateien (TS/JS/HTML/CSS) formatiert Prettier, TypeScript wendet zusätzlich 
 Python nutzt basedpyright/Ruff, C# die C#-Extension mit Roslyn.
 Die globale `tasks.json` enthält Claude Code, pi, lazygit, Git-Log, TODO-Suche und Ollama-Modelle.
 Die Projekt-Tasks (`dev: run/build/test/lint/format` plus Angular-, Django-/pytest- bzw. dotnet-/EF-Aufgaben)
-kommen mit `dot zed-template angular|django|dotnet <PFAD>` nach `<PFAD>/.zed/`; sie starten nur manuell und
+kommen mit `dot editor-template angular|django|dotnet <PFAD>` nach `<PFAD>/.zed/` und `<PFAD>/.vscode/`
+(dieselben Labels und Debug-Konfigurationen in beiden Editoren, Alias `dot zed-template`); sie starten nur manuell und
 erwarten passende Projektdateien im Worktree-Root (in Monorepos `cwd` anpassen).
 Claude Code und pi laufen als ACP-Agents im Editor (Befehlspalette `zed: acp registry`);
 sie starten nie automatisch. Details: [`zed-config/README.md`](zed-config/README.md).
