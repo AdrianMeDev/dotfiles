@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -517,7 +518,6 @@ class AgentsTests(unittest.TestCase):
 
     @staticmethod
     def denied(perms, command):
-        import re
         rules = [r[len('Bash('):-1] for r in perms['deny'] if r.startswith('Bash(')]
         return any(re.fullmatch('.*'.join(map(re.escape, r.split('*'))), command) for r in rules)
 
@@ -556,18 +556,50 @@ class AgentsTests(unittest.TestCase):
                         'git push -u origin feat/x -f', 'git push -u origin feat/x --force-with-lease',
                         'git push origin +feat/x', 'git -C repo push --force', 'git -C repo push origin x -f',
                         'git -C repo push origin +x', 'git push -u origin feat/x -uf',
-                        'git push -u origin feat/x --forc', 'git push -u origin feat/x --for'):
+                        'git push -u origin feat/x --forc', 'git push -u origin feat/x --for',
+                        'git -C repo push +x', 'git -C repo push -uf origin x', 'git push -uf origin x', 'git -C r push origin x -uf',
+                        'git -C r push origin x --forc', 'git --git-dir=.git push --force',
+                        'git -c a=b push --force', 'git -c a=b push origin x -f'):
             self.assertTrue(self.denied(perms, command), command)
+        for command in ('git push -u origin HEAD', 'git -C repo push -u origin HEAD'):
+            self.assertFalse(self.denied(perms, command), command)
 
     def test_remote_ref_deletion_and_mirror_push_are_denied(self):
         perms = self.permissions()
         for command in ('git push -u origin --delete main', 'git push origin --delete feat/x',
                         'git push origin -d feat/x', 'git push -d origin feat/x', 'git push -u origin :main',
                         'git push -u origin --mirror', 'git push --mirror origin', 'git push --prune origin',
-                        'git push -u origin --prune'):
+                        'git push -u origin --prune', 'git -C repo push origin --delete main',
+                        'git -C repo push origin -d x', 'git -C repo push origin :main',
+                        'git -C repo push --mirror origin', 'git -C repo push --prune origin'):
             self.assertTrue(self.denied(perms, command), command)
         for command in ('git push -u origin HEAD', 'git push -u origin feat/x', 'git push --follow-tags'):
             self.assertFalse(self.denied(perms, command), command)
+
+    def test_commit_bypass_and_rewrite_options_are_denied(self):
+        perms = self.permissions()
+        for command in ('git commit -m x --no-verify', 'git commit --no-verify -m x', 'git commit -m x --no-veri',
+                        'git commit -n -m x', 'git commit -m x -n', 'git commit -nm x', 'git commit --amend -m x',
+                        'git commit -m x --amend', 'git commit -m x --am', 'git commit -a -m x',
+                        'git commit -am x', 'git commit -m x -a', 'git commit -m x --all'):
+            self.assertTrue(self.denied(perms, command), command)
+        for command in ('git commit -m "feat(agents): add next-all skill"',
+                        'git commit -m "fix: x" -m "Co-Authored-By: Claude <noreply@anthropic.com>"'):
+            self.assertFalse(self.denied(perms, command), command)
+
+    def test_forced_and_bulk_add_are_denied(self):
+        perms = self.permissions()
+        for command in ('git add -f .env', 'git add --force .env', 'git add -- x -f', 'git add -A',
+                        'git add -A .', 'git add --all', 'git add .', 'git add . x'):
+            self.assertTrue(self.denied(perms, command), command)
+        for command in ('git add -- scripts/agents.py tests/test_agents.py', 'git add -- feat-file.md'):
+            self.assertFalse(self.denied(perms, command), command)
+
+    def test_pr_create_in_foreign_repo_is_denied(self):
+        perms = self.permissions()
+        for command in ('gh pr create --draft --repo o/r --title x', 'gh pr create --draft -R o/r --title x'):
+            self.assertTrue(self.denied(perms, command), command)
+        self.assertFalse(self.denied(perms, 'gh pr create --draft --title x --body-file .agent/pr-body.md'))
 
     def test_env_overrides_targets(self):
         env = dict(self.env, CLAUDE_CONFIG_DIR=str(self.home / 'c'), PI_CODING_AGENT_DIR=str(self.home / 'p'))
@@ -699,17 +731,19 @@ class AgentsTests(unittest.TestCase):
         self.assertIn('disable-model-invocation: true', frontmatter)
         tools = [line for line in frontmatter.splitlines() if line.startswith('allowed-tools:')]
         self.assertEqual(len(tools), 1)
-        for rule in ('Bash(git switch -c *)', 'Bash(git add *)', 'Bash(git commit -m *)',
+        for rule in ('Bash(git switch -c *)', 'Bash(git add -- *)', 'Bash(git commit -m *)',
                      'Bash(git push -u origin HEAD)', 'Bash(gh pr create --draft *)', 'Bash(gh auth status)'):
             self.assertIn(rule, tools[0])
         # Push is granted without wildcards, so no option or refspec can slip in (force, delete, HEAD:main).
         self.assertEqual([r for r in tools[0].split(', ') if 'git push' in r], ['Bash(git push -u origin HEAD)'])
+        # add only with `--`, so -f/-A/--all are pathspecs, never options.
+        self.assertEqual([r for r in tools[0].split(', ') if 'git add' in r], ['Bash(git add -- *)'])
         for banned in ('force', '-f ', 'merge', 'rebase', 'reset', 'checkout', '--amend', '--no-verify',
                        'Bash(git commit *)', 'Bash(git push *)', 'Bash(gh pr create *)', 'Bash(*)'):
             self.assertNotIn(banned, tools[0], banned)
         for needle in ('.agent/plan.md', '/inspect', 'git switch -c', 'git push -u origin HEAD',
                        'gh pr create --draft', 'PR-FORMAT.md',
-                       'critical', '`next` skill', 'Agent tool'):
+                       'critical', '`next` skill', 'Agent tool', 'git branch --show-current'):
             self.assertIn(needle, text, needle)
         self.assertLessEqual(len((SRC / 'skills/next-all/SKILL.md').read_text().splitlines()), 100)
 
@@ -731,7 +765,7 @@ class AgentsTests(unittest.TestCase):
         for tool in ('claude', 'pi'):
             self.assertEqual(out[tool]['skills/shared/SKILL.md'], b'---\nname: x\n---\n')
 
-    def test_local_next_all_is_tolerated_only_for_pi(self):
+    def test_next_all_is_not_reported_as_foreign(self):
         self.run_agents()
         (self.pi / 'skills/next-all').mkdir()
         result = self.run_agents('--status')

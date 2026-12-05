@@ -57,7 +57,8 @@ When no open step is left:
 1. Run `/inspect <Base>` (the `inspect` skill, here in the main session; it starts its own subagents).
 2. Any **critical** finding → no push. Report the findings, suggest `/fix <report>#<id>`, and show the push and PR commands below for later.
 3. "no push" from section 1 → show the commands instead of running them.
-4. Otherwise: `git push -u origin HEAD` (exactly this, no other options or refspec; never force; fails → show the commands and stop). Write the body per `PR-FORMAT.md` to `.agent/pr-body.md`, then `gh pr create --draft --title "<title>" --body-file .agent/pr-body.md`.
+4. `git branch --show-current` is empty or the default branch (`main`, `master`, `develop`) → no push; report it and show the commands.
+5. Otherwise: `git push -u origin HEAD` (exactly this, no other options or refspec; never force; fails → show the commands and stop). Write the body per `PR-FORMAT.md` to `.agent/pr-body.md`, then `gh pr create --draft --title "<title>" --body-file .agent/pr-body.md`.
 
 Final report, compact:
 
