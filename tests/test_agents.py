@@ -131,6 +131,15 @@ class AgentsTests(unittest.TestCase):
         for phrase in ('- **Risk:** low|medium|high', '`blast-radius`', 'without a Risk field'):
             self.assertIn(phrase, text)
 
+    def test_planners_have_tests_field_pointing_to_tdd(self):
+        commits = (SRC / 'skills/plan-commits/SKILL.md').read_text()
+        roadmap = (SRC / 'skills/plan-roadmap/SKILL.md').read_text()
+        for text in (commits, roadmap):
+            self.assertIn('- **Tests:**', text)
+            self.assertIn('`tdd`', text)
+        self.assertIn('none – <manual check>', commits)
+        self.assertIn('without a Tests field', commits)
+
     def test_writing_for_agents_skill_rendered_for_both_tools(self):
         self.run_agents()
         text = (SRC / 'skills/writing-for-agents/SKILL.md').read_text()

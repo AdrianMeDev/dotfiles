@@ -39,6 +39,7 @@ Rules for every milestone:
 - **Greenfield app:** start with **M0 – walking skeleton**: project scaffold, lint, format, tests, a trivial end-to-end path (e.g. one page that calls one endpoint), CI, and dev tooling (Zed tasks/debug configs if used). Nothing else.
 - **Large feature in an existing app:** consider a feature flag or a non-wired first slice, and data migrations as their own early milestone.
 - Each milestone has a checkable **Done when** that a person can demo or test.
+- Each milestone names its **Tests:** scope (which keeper tests it adds, per the `tdd` skill, or `none – <manual check>`); `/plan-commits` refines it per step.
 - Plan milestones only to the level the next `/plan-commits` needs. Detailed steps belong in `.agent/plan.md`, not here.
 
 ## 4. Write the roadmap
@@ -78,6 +79,7 @@ Updated: <YYYY-MM-DD>
 - **Goal:** <one sentence>
 - **Includes:** <bullets>
 - **Done when:** <demoable / testable criteria>
+- **Tests:** <keeper tests, see `tdd`> or none – <manual check>
 - **Depends on:** <– or M…>
 - **Size:** <S/M/L, ~n commits>
 

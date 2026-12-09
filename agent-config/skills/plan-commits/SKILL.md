@@ -46,7 +46,8 @@ Every step must:
 - include the tests for the behaviour it adds (or write them first);
 - keep refactorings separate from behaviour changes;
 - have a concrete, checkable "done when" and a command that verifies it;
-- name its **Risk** (`low|medium|high – <reason>`): ask "what happens if this step is wrong?" per the `blast-radius` skill; the reason names the place that carries the risk.
+- name its **Risk** (`low|medium|high – <reason>`): ask "what happens if this step is wrong?" per the `blast-radius` skill; the reason names the place that carries the risk;
+- name its **Tests:** the keeper tests to commit, chosen by the keep criteria of the `tdd` skill, or `none – <manual check>`. Decide it here, not during implementation.
 
 Typically 3–8 steps. More than ~8 steps → the work is too big for one plan: for a milestone, propose splitting it in the roadmap (change the roadmap only after the user agrees); for a free task, suggest `/plan-roadmap`.
 
@@ -76,6 +77,7 @@ Milestone: <M2 – name (<roadmap path>, tracked|local)> or "none"
 ### 1. [ ] <commit message, Conventional Commits, English>
 - **Why:** <one sentence>
 - **Risk:** low|medium|high – <reason, see `blast-radius`>
+- **Tests:** <keeper tests to commit, see `tdd`> or none – <manual check>
 - **Changes:** `<path>` – <what>; `<path>` – <what>
 - **Done when:** <checkable criteria>
 - **Verify:** `<command>`
@@ -86,7 +88,7 @@ Milestone: <M2 – name (<roadmap path>, tracked|local)> or "none"
 ## Log
 ```
 
-`next` only reads the Risk field when present; plans without a Risk field stay valid.
+`next` only reads the Risk field when present; plans without a Risk field stay valid. The same holds for **Tests:** – plans without a Tests field stay valid.
 
 Status markers: `[ ]` open · `[c]` coach mode, the user is implementing · `[~]` implemented, waiting for commit · `[x]` committed (followed by ` – <short hash>`) · `[-]` skipped.
 
