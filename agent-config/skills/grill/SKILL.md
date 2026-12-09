@@ -23,7 +23,7 @@ Recommended: <your answer>
 
 ## Facts are your job
 
-Never ask the user for something you can look up (files, tools, versions, code behavior). Claude Code: dispatch an Explore subagent and keep asking the rest of the frontier meanwhile. pi (no subagents): look it up inline before the round. Decisions stay with the user.
+Never ask the user for something you can look up (files, tools, versions, code behavior). Claude Code: dispatch an Explore subagent; a running lookup is an unsettled prerequisite, so only questions that depend on it wait, ask the rest of the frontier meanwhile. pi (no subagents): look it up inline before the round. Decisions stay with the user.
 
 ## Glossary
 
@@ -40,4 +40,4 @@ Offer an ADR only if all three hold: hard to reverse, surprising without context
 
 ## Done
 
-The frontier is empty and nothing is silently assumed. Summarize decisions, new terms and ADRs in a few lines, ask the user to confirm the shared understanding, and only then suggest the next step (`/plan-roadmap` or `/plan-commits`). Create `.agent/` files lazily after running the exclude helper from `agent-workspace`.
+The frontier is empty, every fact is looked up and nothing is silently assumed. Summarize decisions, new terms and ADRs in a few lines, ask the user to confirm the shared understanding, and only then suggest the next step (`/plan-roadmap` or `/plan-commits`). Create `.agent/` files lazily after running the exclude helper from `agent-workspace`.

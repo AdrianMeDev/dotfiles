@@ -1,7 +1,7 @@
 # Notice
 
 This skill is adapted from `productivity/writing-for-agents` of
-https://github.com/mattpocock/skills (commit 6f7f783), MIT License, Copyright (c) 2026 Matt Pocock.
+https://github.com/mattpocock/skills (commit 1fffdf0), MIT License, Copyright (c) 2026 Matt Pocock.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
 associated documentation files (the "Software"), to deal in the Software without restriction,

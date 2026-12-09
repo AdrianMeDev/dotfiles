@@ -24,6 +24,8 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
 - **Agent-Workflow v3 (M22–M25):** weniger Testballast (Gerüsttests vor jedem Commit löschen, nur Bestandstests committen),
     `/vet` prüft nur hohe Findings mit konkretem Fehlerszenario und behebt sie im selben Lauf, `next-all` nutzt `/vet` und läuft
     auch in pi, Codex als drittes Agent-Ziel neben Claude Code und pi
+- **Agent-Workflow v4 (M26):** Design-Disziplin und Übernahme der Arbeit – Pläne nennen berührte Module und Wiederverwendung,
+    `inspect` kennt die volle Smell-Liste, `/pr` schreibt PR-Texte mit Ticket und Merge Danger, `/wait-what` erklärt Entscheidungen
 - **Later:** Codex CLI selbst installieren, Skill zum Ausdünnen bestehender Testsuiten, Secrets/SSH-Keys über einen Passwortmanager, Visual Studio/Rider-Settings, macOS, Fedora Atomic, VS Code-Extensions auf der Remote-WSL-Seite (ungeprüft, siehe `vscode-config/README.md`)
 - **Not planned:** Desktop auf Debian, KDE-/Treiber-/Monitor-Einstellungen verwalten, bitidentische Builds
 
@@ -296,6 +298,14 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
 - **Done when:** `dot install --only agents --backup` ersetzt die von Hand gepflegten `~/.codex/{AGENTS.md,skills,rules}`, `config.toml`/`auth.json` bleiben unberührt; `$next` und `$vet` sind in Codex aufrufbar; `git push` wird abgelehnt, `git commit` fragt nach; ohne Codex rendert nichts nach `~/.codex`
 - **Depends on:** M24
 - **Size:** M, ~5 commits
+
+### M26 [~] Agent-Workflow v4: Design, PR, Ownership
+- **Goal:** Arbeits-Skills erzeugen wiederverwendbaren, gut gestalteten Code und prüfbare PRs; der Nutzer sieht jede Entscheidung des Agents.
+- **Includes:** Sync mit mattpocock/skills `1fffdf0`, Referenz-Skill `codebase-design`, Plan-Abschnitt `## Design`, vollständige Smell-Basis in `inspect`, Feld `Ticket:` mit Commit-Footer, **Decisions:** im `next`-Bericht, Skill `pr` (löst `next-all/PR-FORMAT.md` ab), Skill `wait-what`, README/CHEATSHEET/`flow`
+- **Tests:** `tests/test_agents.py` prüft Rendering der neuen Skills nach Claude, pi und Codex sowie die neuen Felder in den Vorlagen
+- **Done when:** `/plan-commits` erzeugt `## Design`; `/pr` schreibt `.agent/pr-body.md` mit allen Sektionen; der `next`-Bericht zeigt Decisions und Ticket-Footer; `bash scripts/check.sh` grün (bis auf die vorbestehenden Dry-Run-Fehler)
+- **Depends on:** M25
+- **Size:** M, ~8 commits
 
 ## Definition of done (every milestone)
 - `bash scripts/check.sh` grün (ShellCheck, Syntax, Secret-Scan, Python-Tests; Pester, falls pwsh vorhanden)

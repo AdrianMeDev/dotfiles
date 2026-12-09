@@ -7,7 +7,7 @@ description: Retrospective on a finished milestone or session - finds concrete, 
 
 Respond in the user's language. Conventions: see the `agent-workspace` skill. **Change no skill, config or code, run no git write commands.** The only file you write is the report under `.agent/retro/`.
 
-First load the `writing-for-agents` skill; every suggested text change must follow it.
+First load the `writing-for-agents` skill as the style guide for steering files; every suggested text change must follow it.
 
 ## 1. Scope
 
