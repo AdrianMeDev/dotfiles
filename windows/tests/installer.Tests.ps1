@@ -447,7 +447,7 @@ Describe 'Windows installer' {
             try {
                 $code = 'import sys, hashlib; sys.path.insert(0, sys.argv[1]); import agents, pathlib; ' +
                     'r = agents.render(pathlib.Path(sys.argv[2])); ' +
-                    '[print(k, hashlib.sha256(v).hexdigest()) for k, v in sorted(r[\'codex\'].items())]'
+                    '[print(k, hashlib.sha256(v).hexdigest()) for k, v in sorted(r[''codex''].items())]'
                 $lines = @(& python3 -I -c $code (Join-Path $script:repo 'scripts') $script:repo)
                 $lines.Count | Should -BeGreaterThan 0
                 $entries = @(Get-AgentConfigEntries $script:repo -Only codex)
