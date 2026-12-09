@@ -265,7 +265,7 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
 - **Depends on:** M20
 - **Size:** M, ~4 commits
 
-### M22 [~] Bestandstests statt Testballast
+### M22 [x] Bestandstests statt Testballast
 - **Goal:** Agents committen nur noch Bestandstests; Gerüsttests verschwinden vor jedem Commit-Vorschlag.
 - **Includes:** Begriffe Gerüsttest/Bestandstest und Behaltekriterien in `tdd`; `next`, `fix`, `diagnose` löschen Gerüsttests vor dem Commit-Vorschlag und nennen sie im Bericht; Feld **Tests:** je Schritt in `plan-commits` und je Meilenstein in `plan-roadmap`; Notiz „Testsuiten ausdünnen“ als späterer Kandidat
 - **Tests:** `tests/test_agents.py` prüft Feld **Tests:** in den Planvorlagen und Verweise auf `tdd`
@@ -337,3 +337,4 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
 - 2026-12-05: M21 Projektvorlagen für beide Editoren umgesetzt (`vscode-config/projects/<typ>/.vscode/{tasks,launch,settings}.json` mit Zed-Labels und Debug-Namen, `dot editor-template` schreibt `.zed/` und `.vscode/`, `dot zed-template` als Alias, Paritätstest `tests/test_vscode_projects.py`, Container-Matrix prüft Kopie und Idempotenz, README/CHEATSHEET); manuelle Abnahme offen: Debug-Konfigurationen und Tasks in echtem VS Code (`vscode-config/README.md`, Abschnitt „Offen“); bleibt `[~]`, bis M20 abgeschlossen ist
 - 2026-12-05: `/next-all` wieder ausgeliefert (nur Claude Code: Claude-only-Skills im Renderer, Subagent je Schritt, Commits, `/inspect`, Push, Draft-PR; commit/push/`gh pr create` aus `deny` in die `allowed-tools` des Skills, Force-Push-Sperre an jeder Position), Entscheidung #24 löst #12 teilweise ab; manuelle Abnahme offen: `git commit` außerhalb des Skills fragt nach, Glob mitten im `deny`-Muster greift (`.agent/notes.md`)
 - 2026-12-09: Agent-Workflow v3 geplant (M22–M25, Entscheidungen #25–#29) nach `/grill`: Gerüst-/Bestandstests, `/vet`, `next-all` mit `/vet` auch in pi, Codex als drittes Ziel
+- 2026-12-09: M22 abgeschlossen: `tdd` trennt Gerüst- und Bestandstests mit vier Behaltekriterien, `next`/`fix`/`diagnose` löschen Gerüsttests vor dem Commit-Vorschlag und nennen sie im Bericht, Feld **Tests:** in `plan-commits` und `plan-roadmap`; manuelle Abnahme offen: `/next` an einem Beispielschritt
