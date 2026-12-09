@@ -864,9 +864,11 @@ class AgentsTests(unittest.TestCase):
         for banned in ('force', '-f ', 'merge', 'rebase', 'reset', 'checkout', '--amend', '--no-verify',
                        'Bash(git commit *)', 'Bash(git push *)', 'Bash(gh pr create *)', 'Bash(*)'):
             self.assertNotIn(banned, tools[0], banned)
-        for needle in ('.agent/plan.md', '/inspect', 'git switch -c', 'git push -u origin HEAD',
+        self.assertNotIn('/inspect', text)
+        for needle in ('.agent/plan.md', '/vet <Base>', 'scaffold tests', '`Fix: small`', 'no push',
+                       'git switch -c', 'git push -u origin HEAD',
                        'gh pr create --draft', 'PR-FORMAT.md',
-                       'critical', '`next` skill', 'Agent tool', 'git branch --show-current'):
+                       'more than 5 findings', '`next` skill', 'Agent tool', 'git branch --show-current'):
             self.assertIn(needle, text, needle)
         self.assertLessEqual(len((SRC / 'skills/next-all/SKILL.md').read_text().splitlines()), 100)
 

@@ -1,6 +1,6 @@
 ---
 name: next-all
-description: Works through the whole commit plan in .agent/plan.md without stopping between steps - creates the feature branch, implements, verifies and commits every open step, runs /inspect over the range, pushes and opens a draft pull request. Claude Code only; started by the user with /next-all. Optional argument - a step number to start from.
+description: Works through the whole commit plan in .agent/plan.md without stopping between steps - creates the feature branch, implements, verifies and commits every open step, runs one /vet round over the range and commits its small fixes as one extra commit, then pushes and opens a draft pull request unless /vet stops. Claude Code only; started by the user with /next-all. Optional argument - a step number to start from.
 ---
 
 # Work through the whole plan
@@ -30,7 +30,7 @@ You run in the main session and only orchestrate. Each step is implemented by a 
 For each `[ ]` step:
 
 1. Announce in one line: **"Step n/N: <commit message>"**.
-2. Start one subagent with the Agent tool (`general-purpose`, model sonnet). Prompt: "Implement step n of `.agent/plan.md` following sections 3 and 4 of the `next` skill (test-first per `tdd`, Review first per `blast-radius`). Do not edit `.agent/plan.md`, do not commit, do not start another step. Return: status `done` | `blocked: <reason>` | `plan-wrong: <proposal>`, the changed files, the red test, the checks with results, and the report of the `next` skill's REPORT-FORMAT.md without the Commit and Next lines."
+2. Start one subagent with the Agent tool (`general-purpose`, model sonnet). Prompt: "Implement step n of `.agent/plan.md` following sections 3, 4 and 5.1 of the `next` skill (test-first per `tdd`, Review first per `blast-radius`). Do not edit `.agent/plan.md`, do not commit, do not start another step. Return: status `done` | `blocked: <reason>` | `plan-wrong: <proposal>`, the changed files, the red test, the checks with results, and the report of the `next` skill's REPORT-FORMAT.md without the Commit and Next lines; scaffold tests are deleted before you report and listed in it."
 3. Status not `done` → section 4.
 4. Check the diff yourself: `git status --porcelain` lists only files that belong to the step's **Changes** (plus its tests). Anything else → section 4.
 5. Run the step's **Verify** command. Fails → one fix round by a new subagent with the error output; still failing → section 4.
@@ -50,21 +50,22 @@ Stop the whole run, leave the current step's changes **uncommitted**, mark it `[
 
 Report: commits so far, the stopped step, error and diagnosis, the options. Never "fix" by skipping or disabling tests.
 
-## 5. Finish: inspect, push, draft PR
+## 5. Finish: vet, fix commit, push, draft PR
 
 When no open step is left:
 
-1. Run `/inspect <Base>` (the `inspect` skill, here in the main session; it starts its own subagents).
-2. Any **critical** finding → no push. Report the findings, suggest `/fix <report>#<id>`, and show the push and PR commands below for later.
-3. "no push" from section 1 → show the commands instead of running them.
-4. `git branch --show-current` is empty or the default branch (`main`, `master`, `develop`) → no push; report it and show the commands.
-5. Otherwise: `git push -u origin HEAD` (exactly this, no other options or refspec; never force; fails → show the commands and stop). Write the body per `PR-FORMAT.md` to `.agent/pr-body.md`, then `gh pr create --draft --title '<title>' --body-file .agent/pr-body.md` – title in single quotes (write `'` as `'\''`), without `--body`, ` -b`, ` -F`, `--repo` or ` -R` in it (rephrase; `deny` blocks them).
+1. Run `/vet <Base>` (the `vet` skill, here in the main session; it starts its own subagents). Security findings still ask you for confirmation there; wait for the answer. Its `Fix: small` fixes stay uncommitted for step 3.
+2. **`/vet` stops** when it reports more than 5 findings, any finding stays `open` (`Fix: plan`, security without a yes, a failed fix) or a check fails after its fixes. Then: commit the fixed findings (step 3) if there are any, **no push, no PR**, report the open findings and show the push and PR commands below for later.
+3. Fixed findings → one commit: `git add -- <the files from vet's commit suggestion>`, message `fix(<scope>): <message>` with all fixed ids in the body, written to `.agent/commit-msg.txt`, then exactly `git commit -F .agent/commit-msg.txt` (same rules as section 3.6). Add a Log line.
+4. "no push" from section 1 → show the commands instead of running them.
+5. `git branch --show-current` is empty or the default branch (`main`, `master`, `develop`) → no push; report it and show the commands.
+6. Otherwise (zero open findings): `git push -u origin HEAD` (exactly this, no other options or refspec; never force; fails → show the commands and stop). Write the body per `PR-FORMAT.md` to `.agent/pr-body.md`, then `gh pr create --draft --title '<title>' --body-file .agent/pr-body.md` – title in single quotes (write `'` as `'\''`), without `--body`, ` -b`, ` -F`, `--repo` or ` -R` in it (rephrase; `deny` blocks them).
 
 Final report, compact:
 
 - **Branch / PR:** name and URL (or the commands not run and why)
 - **Commits:** `git log --oneline <Base>..HEAD`
-- **Inspect:** counts per axis and severity, report path, suggested `/fix` calls
+- **Vet:** counts per axis and severity, fixed ids and the fix commit, open findings, report path
 - **Checks:** each Verify command → passed / failed
 - **Open:** stopped or skipped steps, manual checks from `.agent/notes.md`, risks
 - **Next:** review the draft PR; plan step `Risk: high` → suggest `/impact <Base>`; ask whether to delete the plan file; open roadmap milestone → `/clear`, then `/plan-commits`.

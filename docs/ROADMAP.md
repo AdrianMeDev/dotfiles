@@ -281,7 +281,7 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
 - **Depends on:** M22
 - **Size:** M, ~4 commits
 
-### M24 [ ] `next-all` mit `/vet`, auch in pi
+### M24 [~] `next-all` mit `/vet`, auch in pi
 - **Goal:** `next-all` arbeitet den Plan mit Bestandstests und abschließender `/vet`-Runde ab, in Claude mit Push/Draft-PR, in pi nur mit Commits.
 - **Includes:** `next-all` nach #27 (Gerüsttest-Regel über `next`, `/vet` statt `/inspect`, Fix-Commit, Stopp ohne Push), Push/PR-Abschnitt nur für Claude Code, `CLAUDE_ONLY_SKILLS` entfernen, pi-Prompt `next-all.md`, Ausnahme in `pi/AGENTS.md`, Entscheidung #24 ergänzen, README/CHEATSHEET/`flow`
 - **Tests:** `tests/test_agents.py` prüft `next-all` im pi-Ziel und dass `allowed-tools` nur in Claude landet

@@ -14,15 +14,9 @@ Body in English unless the project says otherwise; facts only, no marketing. Sec
 - `<Verify command>` → passed (per step; identical commands once)
 - Manual checks still to do: <from the plan's "Done when" and `.agent/notes.md`, or "none">
 
-## Inspect
+## Vet
 Report: `.agent/reviews/<file>.md` (local, not in the repo)
-| Axis | critical | important | minor |
-|---|---|---|---|
-| Standards | n | n | n |
-| Spec | n | n | n |
-| Security | n | n | n |
-
-<each important finding: id, `file:line`, one line>
+Findings: <n> fixed in `<short hash>` (ids), <n> open (none when the PR exists)
 
 ## Open
 - <skipped or deviating steps, assumptions from the plan, risks; or "none">
