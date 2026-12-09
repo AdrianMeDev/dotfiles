@@ -901,8 +901,10 @@ class AgentsTests(unittest.TestCase):
         self.assertIn('\n6. Only on Claude Code, otherwise stop here', skill)
         self.assertLessEqual(len(skill.splitlines()), 100)
         workspace = (SRC / 'skills/agent-workspace/SKILL.md').read_text()
-        self.assertIn('commits in every agent', workspace)
-        self.assertIn('push and PR only in Claude Code', workspace)
+        # one source per fact: the per-agent split lives only in next-all/SKILL.md
+        self.assertIn('lists exactly which commands it may run per agent', workspace)
+        self.assertNotIn('commits in every agent', workspace)
+        self.assertNotIn('push and PR only in Claude Code', workspace)
 
     def test_status_reports_foreign_skills_but_not_synced(self):
         self.run_agents()

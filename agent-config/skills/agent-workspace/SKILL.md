@@ -61,7 +61,7 @@ Append one entry per finding, newest last. Keep entries short; link files as `pa
 
 Agents never run git write actions or tracker commands: no `git commit`, `push`, `merge`, `rebase`, no `gh pr|issue create`, `gh pr merge`, no `glab`. Show the exact commands (commit message, PR text) and let the user run them. Read-only git (`status`, `diff`, `log`) is fine.
 
-Only exception: the `next-all` skill, which only the user starts: commits in every agent, push and PR only in Claude Code. Its `SKILL.md` lists exactly which commands it may run and which stay forbidden.
+Only exception: the `next-all` skill, which only the user starts. Its `SKILL.md` lists exactly which commands it may run per agent and which stay forbidden.
 
 ## Context budget
 
