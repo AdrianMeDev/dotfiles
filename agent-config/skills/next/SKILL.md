@@ -55,7 +55,7 @@ Fix failures that belong to this step. If it still fails after two attempts: sto
 ## 5. Self-check, then stop for the commit
 
 1. **Scaffold tests:** delete the scaffold tests per the `tdd` skill (keep keeper tests, regression tests always), re-run **Verify**, and list them under "Removed scaffold tests" in the report.
-2. **Self-check** before reporting: compare `git diff` with the step's **Done when** and with the step's **Changes** (anything extra or missing?). Pick the Review first places with the `blast-radius` skill.
+2. **Self-check** before reporting: compare `git diff` with the step's **Done when** and with the step's **Changes** (anything extra or missing?). If the plan has a `## Design` section, also compare the diff with it: touched modules, new interfaces and reused code (see `codebase-design`); name drift in the report. Plans without a Design section stay valid: skip this check. Pick the Review first places with the `blast-radius` skill.
 3. Mark the step `[~] (on <short hash of current HEAD>)` in the plan file, so the next run can tell whether a commit happened.
 4. Report in the format of `REPORT-FORMAT.md` (next to this file, ~30 lines – this report is all the main session keeps).
    Statusline or footer near or over ~150k tokens → tell the user to run `/clear` before the next step.

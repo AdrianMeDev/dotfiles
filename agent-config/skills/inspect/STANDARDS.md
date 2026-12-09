@@ -6,6 +6,7 @@
 - `.editorconfig`, linter and formatter configs, `scripts/check.sh` or the CI config
 - the existing code style around the changed lines (naming, structure, tests)
 - `.agent/GLOSSARY.md` (terms used in code and names)
+- design vocabulary (module, interface, depth, seam) and reuse before build: `codebase-design` skill
 - project rules beat general smells; a smell is only a finding if it is introduced or worsened by the diff
 
 ## Code smells (names are common vocabulary, descriptions are our own)

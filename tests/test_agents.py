@@ -156,6 +156,20 @@ class AgentsTests(unittest.TestCase):
         for phrase in ('- **Risk:** low|medium|high', '`blast-radius`', 'without a Risk field'):
             self.assertIn(phrase, text)
 
+    def test_plan_commits_requires_design_section_pointing_to_codebase_design(self):
+        text = (SRC / 'skills/plan-commits/SKILL.md').read_text()
+        for phrase in ('## Design', '`codebase-design`', 'none – <reason>', 'without a Design section'):
+            self.assertIn(phrase, text)
+
+    def test_next_self_check_compares_diff_with_design_and_old_plans_stay_valid(self):
+        text = (SRC / 'skills/next/SKILL.md').read_text()
+        self.assertIn('## Design', text)
+        self.assertIn('without a Design section', text)
+
+    def test_review_standards_and_vet_point_to_codebase_design(self):
+        for rel in ('skills/inspect/STANDARDS.md', 'skills/vet/CORRECTNESS.md'):
+            self.assertIn('`codebase-design`', (SRC / rel).read_text(), rel)
+
     def test_planners_have_tests_field_pointing_to_tdd(self):
         commits = (SRC / 'skills/plan-commits/SKILL.md').read_text()
         roadmap = (SRC / 'skills/plan-roadmap/SKILL.md').read_text()

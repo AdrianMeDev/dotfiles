@@ -4,6 +4,7 @@
 
 - the diff and the code around it (callers, tests); only issues the diff introduces or worsens
 - the `blast-radius` skill for the severity of a wrong change
+- the `codebase-design` skill for interface, seam and reuse questions
 
 ## Checklist
 
