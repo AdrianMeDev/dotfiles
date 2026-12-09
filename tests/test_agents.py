@@ -828,7 +828,10 @@ class AgentsTests(unittest.TestCase):
             (root / 'skills/next-all/SKILL.md').write_text('local\n')
         stopped = self.run_agents()
         self.assertNotEqual(stopped.returncode, 0)
-        self.assertEqual((self.pi / 'skills/next-all/SKILL.md').read_text(), 'local\n')
+        self.assertIn('Dateikonflikt: claude: skills/next-all/SKILL.md', stopped.stderr)
+        self.assertIn('Dateikonflikt: pi: skills/next-all/SKILL.md', stopped.stderr)
+        for root in (self.claude, self.pi):
+            self.assertEqual((root / 'skills/next-all/SKILL.md').read_text(), 'local\n')
         preview = self.run_agents('--dry-run', '--backup')
         self.assertEqual(preview.returncode, 0, preview.stderr)
         self.assertIn('claude: skills/next-all/SKILL.md', preview.stderr)

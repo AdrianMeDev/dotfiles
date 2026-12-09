@@ -14,7 +14,7 @@ LEGACY = {
     'pi': ('skills/erklaeren', 'skills/projekt-erklaeren', 'prompts/plan.md', 'prompts/review.md'),
     'claude': ('skills/erklaeren', 'skills/projekt-erklaeren'),
 }
-# Skill directories tolerated per tool as foreign (tool-managed or a kept local copy), never reported.
+# Skill directories managed by the tool itself, tolerated as foreign, never reported.
 MANAGED_SKILLS = {'claude': ('synced',), 'pi': ('synced',)}
 
 
