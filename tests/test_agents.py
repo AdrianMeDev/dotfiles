@@ -1039,6 +1039,11 @@ class CodexSourceTests(unittest.TestCase):
                         'glab mr create', 'glab mr merge 1', 'glab issue create'):
             self.assertEqual(self.decision(command), 'forbidden', command)
 
+    def test_git_rules_forbid_irreversible_git_writes(self):
+        for command in ('git reset --hard', 'git reset HEAD~1', 'git clean -fd', 'git commit --amend',
+                        'git commit --no-verify -m x'):
+            self.assertEqual(self.decision(command), 'forbidden', command)
+
     def test_git_rules_leave_tracker_reads_alone(self):
         for command in ('gh pr view 1', 'gh pr list', 'gh pr diff 1', 'gh issue view 1', 'gh issue list',
                         'glab mr view 1', 'glab issue list', 'glab auth status'):

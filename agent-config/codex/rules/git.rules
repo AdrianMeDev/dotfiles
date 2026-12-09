@@ -1,6 +1,7 @@
 # Codex execpolicy rules: git and tracker actions are left to the user (#28).
 # Managed by dotfiles (agent-config/codex); Codex's own approvals live in default.rules.
-# Known gap: prefix_rule matches prefixes only, so `git -C <dir> push` is not caught.
+# Known gap: prefix_rule matches prefixes only, so `git -C <dir> push` is not caught, and
+# `git commit -m x --amend` (flag after other args) is not caught by the commit rules below.
 
 prefix_rule(
     pattern = ["git", ["push", "merge", "rebase"]],
@@ -31,4 +32,19 @@ prefix_rule(
     justification = "Commits need the user's approval (only $next-all commits on a feature branch).",
     match = [["git", "commit", "-m", "x"]],
     not_match = [["git", "status"]],
+)
+
+prefix_rule(
+    pattern = ["git", ["reset", "clean"]],
+    decision = "forbidden",
+    justification = "git reset and git clean discard work irreversibly; the user runs them.",
+    match = [["git", "reset", "--hard"], ["git", "clean", "-fd"]],
+)
+
+prefix_rule(
+    pattern = ["git", "commit", ["--amend", "--no-verify", "-n"]],
+    decision = "forbidden",
+    justification = "No amending and no skipped hooks, not even in $next-all.",
+    match = [["git", "commit", "--amend"], ["git", "commit", "--no-verify", "-m", "x"]],
+    not_match = [["git", "commit", "-m", "x"]],
 )
