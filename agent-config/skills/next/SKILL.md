@@ -46,7 +46,7 @@ Arguments:
 1. Take the first `[ ]` step (or the requested one) and announce it: **"Step n/N: <commit message>"**.
 2. Re-read the files involved – the user may have changed code since planning. If `.agent/GLOSSARY.md` exists, read it and use its terms in code and names; term conflicts go to `.agent/notes.md`.
 3. Implement **only** what this step describes, following the project's conventions, test-first per the `tdd` skill: see the test fail (keep the failing output for the report), make it pass minimally, then refactor. No test possible → name the manual check. If the step has a **Tests:** field, commit at least those keeper tests (scaffold tests are still deleted per section 5, regression tests always stay); without it, apply the keep criteria of `tdd`.
-4. If the plan turns out to be wrong or the step is too big: **stop**, explain why, and propose an updated plan (split the step, reorder, add a step). Change the plan only after the user agrees. Never silently expand the scope. Findings that must survive `/clear` (open points, decisions, surprises) go to `.agent/notes.md` in the format from `agent-workspace`.
+4. If the plan turns out to be wrong or the step is too big: **stop**, explain why, and propose an updated plan (split the step, reorder, add a step). Change the plan only after the user agrees. Never silently expand the scope. While implementing, note each choice the plan did not dictate (chosen / alternative / why) for the report's **Decisions**. Findings that must survive `/clear` (open points, decisions, surprises) go to `.agent/notes.md` in the format from `agent-workspace`.
 
 ## 4. Verify
 

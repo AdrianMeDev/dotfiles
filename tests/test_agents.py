@@ -197,6 +197,17 @@ class AgentsTests(unittest.TestCase):
                     'next/SKILL.md', 'next/REPORT-FORMAT.md', 'next-all/SKILL.md'):
             self.assertNotIn('atlassian', (SRC / 'skills' / rel).read_text().lower(), rel)
 
+    def test_next_report_lists_agent_decisions(self):
+        report = (SRC / 'skills/next/REPORT-FORMAT.md').read_text()
+        self.assertIn('**Decisions:**', report)
+        self.assertLess(report.index('**Learn:**'), report.index('**Decisions:**'))
+        self.assertLess(report.index('**Decisions:**'), report.index('**Red test:**'))
+        for phrase in ('at most 2', 'alternative', 'omit'):
+            self.assertIn(phrase, report)
+        self.assertIn('Decisions', (SRC / 'skills/next/SKILL.md').read_text())
+        nxt_all = (SRC / 'skills/next-all/SKILL.md').read_text()
+        self.assertIn('Decisions', nxt_all)
+
     def test_planners_have_tests_field_pointing_to_tdd(self):
         commits = (SRC / 'skills/plan-commits/SKILL.md').read_text()
         roadmap = (SRC / 'skills/plan-roadmap/SKILL.md').read_text()
