@@ -5,7 +5,7 @@
 | Einsatz | private Projekte | Arbeit |
 | Modell | lokal über Ollama (nichts verlässt den Rechner) | Claude (`sonnet`, bei Bedarf `/model opus`) |
 | Sicherheit | **fragt nicht vor Befehlen** – Regeln stehen nur als Anweisung in `AGENTS.md` | Berechtigungsregeln: erlauben / nachfragen / verbieten |
-| Befehle (gleich in beiden) | `/flow` `/grill` `/refine` `/plan-roadmap` `/plan-commits` `/next` `/next-all` `/pr` `/fix` `/diagnose` `/inspect` `/vet` `/impact` `/retro` `/explain` `/explain-project` | `/flow` `/grill` `/refine` `/plan-roadmap` `/plan-commits` `/next` `/next-all` `/pr` `/fix` `/diagnose` `/inspect` `/vet` `/impact` `/retro` `/explain` `/explain-project` |
+| Befehle (gleich in beiden) | `/flow` `/grill` `/refine` `/plan-roadmap` `/plan-commits` `/next` `/next-all` `/pr` `/fix` `/diagnose` `/inspect` `/vet` `/impact` `/retro` `/explain` `/explain-project` `/wait-what` | `/flow` `/grill` `/refine` `/plan-roadmap` `/plan-commits` `/next` `/next-all` `/pr` `/fix` `/diagnose` `/inspect` `/vet` `/impact` `/retro` `/explain` `/explain-project` `/wait-what` |
 | In Zed | `<space> a p` | `<space> a c` |
 
 Codex ist ein drittes Ziel (siehe Abschnitt 1): dieselben Skills, aufgerufen als `$name`.
@@ -17,7 +17,7 @@ agent-config/
 │   ├── models.json         Ollama-Modelle (Kontext, Tokens)
 │   ├── AGENTS.md           globale Anweisungen (privat)
 │   ├── themes/             tokyo-night.json (Tokyo Night)
-│   └── prompts/            /flow /grill /refine /plan-roadmap /plan-commits /next /next-all /pr /fix /diagnose /inspect /vet /impact /retro /explain /explain-project /commit
+│   └── prompts/            /flow /grill /refine /plan-roadmap /plan-commits /next /next-all /pr /fix /diagnose /inspect /vet /impact /retro /explain /explain-project /wait-what /commit
 ├── claude/                 → ~/.claude/
 │   ├── settings.json       Modell, Theme (dark-ansi), Vim, Berechtigungen, Statusline
 │   ├── statusline.sh       Statusline: Modell, Kontext %, Tokens/150k (Bash ohne jq, nur Claude Code)
@@ -46,6 +46,7 @@ agent-config/
 │   ├── retro/              Retrospektive: priorisierte Verbesserungen mit Zielpfad → .agent/retro/ (+ REPORT-FORMAT.md)
 │   ├── writing-for-agents/ Referenz: Regeln für Skills und CLAUDE.md/AGENTS.md (kein Befehl; MIT-Hinweis in NOTICE.md)
 │   ├── explain/            Implementiertes verständlich erklären
+│   ├── wait-what/          letzte Nachricht einfach neu erklären, mit Kontext und Glossar-Begriffen (nur Nutzer, schreibt nichts; MIT-Hinweis in NOTICE.md)
 │   └── explain-project/    ganzes Projekt erklären (Onboarding)
 ├── templates/PROJEKT-ANWEISUNGEN.md   Vorlage für CLAUDE.md / AGENTS.md im Projekt
 └── install.ps1             Windows nativ: Standalone-Wrapper (Gesamtsetup: `bootstrap.ps1` / `windows/dot.ps1 install`)
@@ -114,7 +115,7 @@ okay, wenn alles in Git ist; für fremde Repos pi in einem Container laufen lass
 Idee unklar?          /grill  →  großes Vorhaben?  /plan-roadmap  →  /plan-commits  →  /next → committen → …  →  /vet  →  /retro
 Aufgabe mit Commits?  /plan-commits  →  /next        ganz autonom?  /plan-commits  →  /next-all  →  Draft-PR prüfen (pi: Commits prüfen)
 Kleiner Fehler?       /refine fix  →  /fix        Schwerer Fehler?  /diagnose
-Verstehen?            /explain · /explain-project
+Verstehen?            /explain · /explain-project · /wait-what (letzte Nachricht neu erklären)
 ```
 
 **Unsicher, welcher Befehl passt?** `/flow <anliegen>` empfiehlt Befehl bzw. Kette mit einer Begründung
@@ -287,6 +288,7 @@ Drei Ebenen, jede mit eigener Datei:
 /next                                          → nach dem letzten Commit: Übersicht + PR-Text
 ```
 
+- **Design, Ticket, Decisions, PR:** `/plan-commits` schreibt einen Abschnitt `## Design` (berührte Module, neue Interfaces, wiederverwendeter Code; Regeln in `skills/codebase-design`) und im Kopf optional `Ticket: <KEY>` (aus dem Prompt oder dem Branch-Namen; `/next` hängt dann `-m "Refs: <KEY>"` an den Commit-Befehl). Der `/next`-Bericht nennt unter **Decisions:** jede Wahl, die der Plan nicht vorgab (gewählt / Alternative / Grund), und Abweichungen vom Design. `/pr` schreibt aus dem fertigen Plan `.agent/pr-body.md` (Ticket, Umsetzung, Tests, Merge Danger) und zeigt den `gh`-Befehl zum Ausführen. Ältere Pläne ohne diese Felder bleiben gültig. Eine Nachricht nicht verstanden: `/wait-what`.
 - **Ein Schritt = ein Commit.** Jeder Schritt ist klein, hat einen Zweck, lässt das Projekt
   baubar mit grünen Tests und bringt seine eigene Commit-Message (Conventional Commits) mit.
 - **Der Plan liegt in `.agent/plan.md`** im Projekt – lesbar und von Hand änderbar.
@@ -444,7 +446,7 @@ genauer. Starte zwischen den Schritten mit `/new` neu – `/next` liest alles N�
 
 ## 8. Herkunft & Lizenz
 
-Die Skills `grill`, `tdd`, `diagnose`, `retro`, `codebase-design`, `pr` und `writing-for-agents` sind angepasste Übernahmen aus
+Die Skills `grill`, `tdd`, `diagnose`, `retro`, `codebase-design`, `pr`, `wait-what` und `writing-for-agents` sind angepasste Übernahmen aus
 [mattpocock/skills](https://github.com/mattpocock/skills) (Commit 6f7f783, MIT-Lizenz, Copyright (c) 2026 Matt Pocock);
 der jeweilige Lizenztext steht in `skills/<name>/NOTICE.md`. `inspect`, `refine`, `fix` und `flow` sind eigene
 Umsetzungen nach Ideen aus mattpocock/skills, ohne übernommenen Text, daher ohne `NOTICE.md`.

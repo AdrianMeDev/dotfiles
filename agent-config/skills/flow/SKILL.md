@@ -37,6 +37,7 @@ Take the first row that fits the concern:
 | Improve skills, checks or control files after a milestone | `/retro` |
 | Understand a change, plan step or file | `/explain` |
 | Understand a whole project | `/explain-project` |
+| The agent's last message or decision did not land | `/wait-what` |
 | Which command fits | `/flow` |
 
 Several rows fit: pick the one that matches the size of the concern, name the next-larger one as the alternative.

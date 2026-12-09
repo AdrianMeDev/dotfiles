@@ -165,6 +165,7 @@ Anmeldung bei Claude einmalig mit `claude`. Die Befehle aus `agent-config/` gelt
 | `/retro`          | Nach Meilenstein oder Sitzung               | Verbesserungen unter `.agent/retro/`     |
 | `/explain`        | Code oder letzte Änderung verstehen         | Erklärung im Chat                        |
 | `/explain-project`| In ein Projekt einsteigen                   | Projektüberblick im Chat                 |
+| `/wait-what`      | Letzte Agent-Nachricht nicht verstanden     | Kurzer Kontext, einfache Worte, Glossar-Begriffe im Chat |
 
 Ablauf: `/grill` -> `/plan-roadmap` -> `/plan-commits` -> `/next` (prüfen, selbst committen) -> `/vet` -> `/retro`; `/inspect` + `/fix <report>#small` auf Abruf.
 Autonom: `/plan-commits` -> `/next-all` (committet, `/vet`; Claude Code: Push + Draft-PR, außer `/vet` hält an; pi: nur Commits) -> prüfen und selbst pushen/mergen.

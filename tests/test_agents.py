@@ -934,6 +934,28 @@ class AgentsTests(unittest.TestCase):
         self.assertNotIn('disable-model-invocation', claude)
         self.assertLessEqual(len(text.splitlines()), 100)
 
+    def test_wait_what_is_user_invoked_only_and_documented(self):
+        self.run_agents()
+        for root in (self.claude, self.pi):
+            self.assertTrue((root / 'skills/wait-what/SKILL.md').is_file())
+            self.assertIn('MIT License', (root / 'skills/wait-what/NOTICE.md').read_text())
+        claude = (self.claude / 'skills/wait-what/SKILL.md').read_text().split('\n---\n', 1)[0]
+        pi = (self.pi / 'skills/wait-what/SKILL.md').read_text().split('\n---\n', 1)[0]
+        self.assertIn('disable-model-invocation: true', claude)
+        self.assertNotIn('disable-model-invocation', pi)
+        self.assertIn('`wait-what` skill', (self.pi / 'prompts/wait-what.md').read_text())
+        text = (SRC / 'skills/wait-what/SKILL.md').read_text()
+        for phrase in ('.agent/GLOSSARY.md', "user's language", 'Do not write any file'):
+            self.assertIn(phrase, text, phrase)
+        self.assertLessEqual(len(text.splitlines()), 40)
+        self.assertIn('mattpocock/skills', (SRC / 'skills/wait-what/NOTICE.md').read_text())
+        self.assertIn('`/wait-what`', (SRC / 'skills/flow/SKILL.md').read_text())
+        readme = (SRC / 'README.md').read_text()
+        self.assertIn('`/wait-what`', (REPO / 'CHEATSHEET.md').read_text())
+        self.assertIn('wait-what/', readme)
+        for term in ('## Design', 'Ticket:', 'Decisions', '`/pr`'):
+            self.assertIn(term, readme, term)
+
     def test_next_all_uses_pr_skill_and_pr_format_is_gone(self):
         self.assertFalse((SRC / 'skills/next-all/PR-FORMAT.md').exists())
         skill = (SRC / 'skills/next-all/SKILL.md').read_text()

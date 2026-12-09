@@ -299,7 +299,7 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
 - **Depends on:** M24
 - **Size:** M, ~5 commits
 
-### M26 [~] Agent-Workflow v4: Design, PR, Ownership
+### M26 [x] Agent-Workflow v4: Design, PR, Ownership
 - **Goal:** Arbeits-Skills erzeugen wiederverwendbaren, gut gestalteten Code und prüfbare PRs; der Nutzer sieht jede Entscheidung des Agents.
 - **Includes:** Sync mit mattpocock/skills `1fffdf0`, Referenz-Skill `codebase-design`, Plan-Abschnitt `## Design`, vollständige Smell-Basis in `inspect`, Feld `Ticket:` mit Commit-Footer, **Decisions:** im `next`-Bericht, Skill `pr` (löst `next-all/PR-FORMAT.md` ab), Skill `wait-what`, README/CHEATSHEET/`flow`
 - **Tests:** `tests/test_agents.py` prüft Rendering der neuen Skills nach Claude, pi und Codex sowie die neuen Felder in den Vorlagen
@@ -351,3 +351,4 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
 - 2026-12-09: M23 `/vet` umgesetzt (Skill `vet` mit Achsen Korrektheit/Spec/Security als frische Subagents, nur `critical`/`important` mit Fehlerszenario, Fix-Regeln aus #26, pi-Prompt, `next` §6 und `flow` schlagen `/vet` vor, README/CHEATSHEET); manuelle Abnahme offen: `/vet main` auf einem Branch mit eingebautem Bug, > 5 Befunde, Security-`critical`; bleibt `[~]`
 - 2026-12-09: M24 `next-all` mit `/vet` umgesetzt (gerüsttestfrei je Schritt, `/vet <Base>` mit Fix-Commit, kein Push bei offenen Befunden, auch in pi mit Prompt und enger `AGENTS.md`-Ausnahme, README/CHEATSHEET/`flow`); manuelle Abnahme offen: `/next-all` end to end in Claude (Draft-PR) und pi (nur Commits), offener `/vet`-Befund ohne Push; bleibt `[~]`
 - 2026-12-09: M25 Codex als drittes Agent-Ziel umgesetzt (`agents.py` rendert `~/.codex`/`$CODEX_HOME` nur wenn Codex vorhanden, `git.rules` nach #28, `install.ps1 -Only codex`, `dot update` ruft `codex update`, README/CHEATSHEET); manuelle Abnahme offen: `dot install --only agents --backup` gegen das echte `~/.codex` (Checksummen `config.toml`/`auth.json`), `$next`/`$vet` in Codex, `git push` abgelehnt, `git commit` fragt; Container-Matrix rot wegen veralteter Deny-Regel-Prüfung in `scripts/container-entry.sh:112` (vorbestehend, Codex-Block dort noch nicht belegt); Pester für `-Only codex` noch nicht ausgeführt (kein pwsh lokal), Windows-CI muss bestätigen; bleibt `[~]`
+- 2026-12-09: M26 Agent-Workflow v4 abgeschlossen (Sync mit mattpocock/skills `1fffdf0`, `codebase-design`, `## Design` in Plänen, Fowler-Smell-Basis in `inspect`, `Ticket:` mit Commit-Footer, **Decisions:** im `next`-Bericht, Skill `pr` statt `next-all/PR-FORMAT.md`, Skill `wait-what`, README/CHEATSHEET/`flow`)
