@@ -1,5 +1,5 @@
  Roadmap: Dotfiles – eine Dev-Umgebung für Linux und Windows 11
-Updated: 2026-12-05
+Updated: 2026-12-09
 
 ## Vision
 Mit einem Befehl entsteht auf einem frischen CachyOS/Arch, Fedora, Debian/Ubuntu oder Windows 11 (+ WSL2 Arch)
@@ -21,7 +21,10 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
     Git-Schreibaktionen nur durch den Menschen, ≤ ~150k Token pro Agent durch Dateien als Gedächtnis
 - **Editor-Parität (M19–M21):** VS Code als zweiter Editor mit denselben Settings, Tasten (Vim + Leader), Tasks und
     Projektvorlagen wie Zed; Zed bleibt Referenz, Lücken (Ollama-Agent, Ghost-Text, pi-ACP, Blur) sind dokumentiert
-- **Later:** Secrets/SSH-Keys über einen Passwortmanager, Visual Studio/Rider-Settings, macOS, Fedora Atomic, VS Code-Extensions auf der Remote-WSL-Seite (ungeprüft, siehe `vscode-config/README.md`)
+- **Agent-Workflow v3 (M22–M25):** weniger Testballast (Gerüsttests vor jedem Commit löschen, nur Bestandstests committen),
+    `/vet` prüft nur hohe Findings mit konkretem Fehlerszenario und behebt sie im selben Lauf, `next-all` nutzt `/vet` und läuft
+    auch in pi, Codex als drittes Agent-Ziel neben Claude Code und pi
+- **Later:** Codex CLI selbst installieren, Skill zum Ausdünnen bestehender Testsuiten, Secrets/SSH-Keys über einen Passwortmanager, Visual Studio/Rider-Settings, macOS, Fedora Atomic, VS Code-Extensions auf der Remote-WSL-Seite (ungeprüft, siehe `vscode-config/README.md`)
 - **Not planned:** Desktop auf Debian, KDE-/Treiber-/Monitor-Einstellungen verwalten, bitidentische Builds
 
 ## Architecture
@@ -48,11 +51,13 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
   /refine ─► .agent/prompts/<slug>.md ─┬► /plan-roadmap ─► .agent/ROADMAP.md (oder docs/ROADMAP.md)
   /grill  ─► .agent/GLOSSARY.md, adr/  ├► /plan-commits ─► .agent/plan.md ─► /next (fork) ─► Mensch committet
                                        └► /fix (1 Commit)            ▲ /diagnose (fork)
-  /next-all (nur Claude): .agent/plan.md ─► Subagent je Schritt ─► Commit ─► /inspect ─► Push ─► Draft-PR ─► Mensch merged
-  /inspect (2 Subagents) ─► .agent/reviews/   /retro ─► .agent/retro/ ─► Vorschläge für agent-config/
+  /next-all: .agent/plan.md ─► Subagent je Schritt ─► Commit ─► /vet (+ Fix-Commit) ─► Push ─► Draft-PR (nur Claude) ─► Mensch merged
+  /vet [base] (Korrektheit, Spec, Security) ─► .agent/reviews/ + Fixes ─► Mensch committet
+  /inspect (3 Achsen, auf Abruf) ─► .agent/reviews/   /retro ─► .agent/retro/ ─► Vorschläge für agent-config/
+  Ziele: agents.py rendert agent-config/ nach ~/.claude, ~/.pi/agent und ~/.codex (nur wenn Codex vorhanden)
   Gemeinsame Regeln: Referenz-Skill agent-workspace · Gedächtnis: .agent/notes.md + Plan-Log
   ```
-- **Integrations:** GitHub Releases/API, mise-Registry, AUR, Flathub, winget, WSL, Ollama, Claude Code, pi
+- **Integrations:** GitHub Releases/API, mise-Registry, AUR, Flathub, winget, WSL, Ollama, Claude Code, pi, Codex
 
 ## Decisions
 | # | Decision | Why | Alternative |
@@ -81,6 +86,11 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
 | 22 | `dot editor-template` schreibt `.zed/` und `.vscode/` (gleiche Task-Labels und Debug-Namen); `dot zed-template` bleibt Alias | ein Projekt ist danach in beiden Editoren gleich bedienbar | getrennter `dot vscode-template` |
 | 23 | KI in VS Code: `<space> a c` = Claude-Code-Extension, `a C`/`a P` = claude/pi im Terminal; kein Continue/Copilot | keine neue Abhängigkeit; Ollama-Funktionen bleiben Zed-exklusiv | Continue mit Ollama |
 | 24 | `next-all` wird wieder ausgeliefert, nur für Claude Code und nur vom User startbar: arbeitet `.agent/plan.md` mit frischem Subagent je Schritt ab, committet, läuft `/inspect`, pusht (nur `git push -u origin HEAD`, nie force, nicht vom Default-Branch) und legt einen Draft-PR an. `git commit`, `git push` und `gh pr create` stehen nicht mehr in `deny`, sondern nur in den `allowed-tools` des Skills; außerhalb fragt Claude Code (`defaultMode`). Force-Push, Remote-Refs löschen oder spiegeln, `merge`, `rebase`, `gh pr merge`, Tickets und `glab` bleiben `deny`, ebenso `commit --no-verify|--amend|-a`, `add -f|-A|.`, Secret-Pfade bei `add`, `switch -f|-C|--discard-changes`, `gh pr create --repo` und PR-Bodys außer `.agent/pr-body.md`. Der Skill committet nur mit `git commit -F .agent/commit-msg.txt` (keine Message und keine Optionen in der Shell). Die Muster sind bewusst grob: Sie sperren auch manche harmlosen Pushes, `git commit -m` mit ` -a`/` -n`/`--am`/`--all` im Text und PR-Titel mit `--body`, ` -b` oder ` -F`, die dann umformuliert werden müssen; pi bekommt kein Gegenstück. Löst #12 für diese drei Befehle ab | ganzer Plan ohne Warten zwischen den Schritten; Mensch reviewt und merged den PR, `/next` bleibt der Weg mit Commit durch den Menschen | `deny` behalten und Commits weiter von Hand; Skill im Fork (kann `/inspect`-Subagents nicht starten) |
+| 25 | Zwei Testarten: **Gerüsttests** prüft der Agent während Rot-Grün für sich und löscht sie vor jedem Commit-Vorschlag (`next`, `fix`, `diagnose`, `next-all`); **Bestandstests** werden committet, nur wenn sie fachliches Verhalten über die öffentliche Schnittstelle, eine Bug-Regression, einen Grenzfall mit Blast Radius medium/high oder eine Autorisierungs-/Validierungsregel absichern (Kriterien in `tdd`). `plan-commits`/`plan-roadmap` nennen pro Schritt/Meilenstein **Tests:** | weniger Testballast in Produktion, Umfang wird bei der Planfreigabe entschieden; Gerüsttests über Commits hinweg würden das Gate von `next` blockieren oder Lösch-Commits erzeugen | Tests behalten und Aufräumschritt am Planende |
+| 26 | Neuer Skill `/vet [base]`: drei frische Subagents (Korrektheit, Spec, Security; pi/Codex nacheinander) melden nur `critical`/`important` mit **konkretem Fehlerszenario**, `minor` wird nicht gesucht; `Fix: small`-Findings werden im selben Lauf test-first behoben (Regressionstest = Bestandstest), ein Commit-Vorschlag mit allen Ids. Security-`critical` nur nach Bestätigung, `Fix: plan` nur gelistet, > 5 Findings → nichts beheben. `/inspect` bleibt unverändert auf Abruf; `next` schlägt nach dem letzten Schritt `/vet` vor | `/inspect` erzeugte viele Findings (bis 7 important + 14 minor je Lauf) und daraus viele Fix-Commits; eine Runde mit hoher Schwelle reicht als Standard | `/inspect` mit Schwellen-Flag; `/vet` nur meldend, Fixes per `/fix` |
+| 27 | `next-all` löscht Gerüsttests je Schritt, ruft am Ende `/vet` statt `/inspect`, committet dessen Fixes als eigenen Commit und pusht nicht, wenn `/vet` anhält. Wird auch nach pi und Codex ausgeliefert: dort Commits auf dem Feature-Branch, **kein Push, kein PR** (pi: Ausnahme nur für `git switch -c`/`git commit` in `pi/AGENTS.md`, nur per Text; Codex: `git commit` = `prompt`). Löst `CLAUDE_ONLY_SKILLS` aus #24 ab | ganzer Plan am Stück in allen drei Agents; Push/PR bleiben dort, wo `allowed-tools`/`deny` sie hart begrenzen | `next-all` nur Claude; voller Umfang überall nur per Text |
+| 28 | **Codex** als drittes Ziel von `agents.py`/`install.ps1` (Linux + Windows): rendert `AGENTS.md`, `skills/` und `rules/` aus `agent-config/` nach `~/.codex/`, nur wenn `~/.codex` oder `codex` im PATH existiert; `config.toml`, Auth und Sitzungen werden nicht verwaltet (wie #7). `rules/`: Push, Force-Push, merge, rebase, `gh pr\|issue`, `glab` = `forbidden`, `git commit` = `prompt` | eine Quelle für alle Agents, die von Hand gepflegte `~/.codex/` ist veraltet (`.agent-plan.md`, `docs/ROADMAP.md`) | `~/.codex/` weiter von Hand; Codex auch installieren |
+| 29 | Skill-Texte behalten `/x`; das Codex-`AGENTS.md` sagt einmal, dass `/x` in Skills `$x` bedeutet | kein Umschreiben beim Rendern (fehleranfällig bei Pfaden wie `/usr/bin`) | `/x` → `$x` beim Rendern ersetzen |
 
 ## Risks & unknowns
 | Risk | Impact | Mitigation |
@@ -100,6 +110,10 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
 | VSCodeVim/VS Code belegen Tasten anders (`ctrl-k` ist Akkord-Präfix, `ctrl-h/j/l` belegt) | Leader- oder Pane-Tasten greifen nicht oder brechen Standard-Akkorde | `ctrl-hjkl` nur im Normal/Visual-Modus und in Panels (`when`-Klauseln wie Zed-Kontexte); Spike als erster Schritt in M20 |
 | Nicht jede Zed-Aktion hat einen VS-Code-Befehl (z. B. Zoom, Docks, Inline-Blame-Toggle) | Parität nur teilweise | Zuordnung im Test, Lücken explizit in Ausnahmeliste + README statt Ersatzaktion |
 | VS Code ist nicht überall Distro-Paket (Arch: AUR `visual-studio-code-bin`, Fedora: Microsoft-Repo, Debian: kein Desktop) | Installation bricht ab | Paketzeile je Distro, Fedora über Microsoft-RPM-Repo; Container-Matrix prüft nur Config/Links, GUI manuell |
+| Agent stuft zu viele Tests als Gerüsttest ein | Fachlogik ohne Bestandstest | Kriterien in `tdd`, Feld **Tests:** wird bei der Planfreigabe geprüft, Bericht nennt gelöschte Gerüsttests, Regressionstests sind immer Bestand |
+| `/vet` behebt ohne menschlichen Blick zwischen Finding und Fix | falscher oder zu breiter Fix | roter Regressionstest zuerst, ≤ 5 Findings, Security-`critical` nur nach Bestätigung, Mensch committet (bei `next-all`: Draft-PR) |
+| Codex ändert Skill-, Rules- oder Subagent-Format schnell (`multi_agent` deprecated, `multi_agent_v2`) | Skills/Regeln werden still ignoriert | Spike als erster Schritt in M25, Test prüft gerenderte Struktur, Fallback „Achsen nacheinander“ wie pi |
+| `next-all` in pi nur per Text abgesichert | pi committet außerhalb von `next-all` | Ausnahme eng auf `git switch -c`/`git commit` im Skill begrenzt, kein Push/PR, Feature-Branch-Pflicht im Skill |
 | VS Code schreibt bei UI-Änderungen in die verlinkte `settings.json`/`keybindings.json` | Repo wird dirty | wie bei Zed akzeptiert; README-Hinweis, Änderungen bewusst committen |
 
 ## Milestones
@@ -251,13 +265,45 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
 - **Depends on:** M20
 - **Size:** M, ~4 commits
 
+### M22 [ ] Bestandstests statt Testballast
+- **Goal:** Agents committen nur noch Bestandstests; Gerüsttests verschwinden vor jedem Commit-Vorschlag.
+- **Includes:** Begriffe Gerüsttest/Bestandstest und Behaltekriterien in `tdd`; `next`, `fix`, `diagnose` löschen Gerüsttests vor dem Commit-Vorschlag und nennen sie im Bericht; Feld **Tests:** je Schritt in `plan-commits` und je Meilenstein in `plan-roadmap`; Notiz „Testsuiten ausdünnen“ als späterer Kandidat
+- **Tests:** `tests/test_agents.py` prüft Feld **Tests:** in den Planvorlagen und Verweise auf `tdd`
+- **Done when:** `/plan-commits` erzeugt Schritte mit **Tests:**; `/next` an einem Beispielschritt committet nur Tests, die ein Kriterium aus `tdd` erfüllen, und der Bericht nennt entfernte Gerüsttests; `bash scripts/check.sh` grün
+- **Depends on:** M16
+- **Size:** S, ~3 commits
+
+### M23 [ ] `/vet`: hohe Findings prüfen und beheben
+- **Goal:** Eine Review-Runde nach dem Plan meldet nur kritische und hohe Findings mit konkretem Fehlerszenario und behebt sie im selben Lauf.
+- **Includes:** Skill `vet` (Fixpunkt wie `inspect`, Achsen Korrektheit/Spec/Security als frische Subagents, Schwelle, Fix-Regeln aus #26, Bericht in `.agent/reviews/` im Format von `inspect` mit Status), pi-Prompt `vet.md`, `next` §6 schlägt `/vet` vor, `flow`, `agent-config/README.md`, CHEATSHEET
+- **Tests:** `tests/test_agents.py` prüft Rendering von `vet` nach Claude und pi
+- **Done when:** `/vet main` auf einem Branch mit eingebautem Bug meldet kein `minor`, behebt den Bug mit rotem Regressionstest und endet mit einem Commit-Vorschlag; mit > 5 Findings ändert es nichts; Security-`critical` fragt vorher
+- **Depends on:** M22
+- **Size:** M, ~4 commits
+
+### M24 [ ] `next-all` mit `/vet`, auch in pi
+- **Goal:** `next-all` arbeitet den Plan mit Bestandstests und abschließender `/vet`-Runde ab, in Claude mit Push/Draft-PR, in pi nur mit Commits.
+- **Includes:** `next-all` nach #27 (Gerüsttest-Regel über `next`, `/vet` statt `/inspect`, Fix-Commit, Stopp ohne Push), Push/PR-Abschnitt nur für Claude Code, `CLAUDE_ONLY_SKILLS` entfernen, pi-Prompt `next-all.md`, Ausnahme in `pi/AGENTS.md`, Entscheidung #24 ergänzen, README/CHEATSHEET/`flow`
+- **Tests:** `tests/test_agents.py` prüft `next-all` im pi-Ziel und dass `allowed-tools` nur in Claude landet
+- **Done when:** `dot install --only agents` legt `next-all` in Claude und pi ab; `/next-all` in Claude endet mit `/vet`-Fix-Commit und Draft-PR, in pi mit Commits auf dem Feature-Branch ohne Push; hält `/vet` an, wird nicht gepusht
+- **Depends on:** M23
+- **Size:** M, ~4 commits
+
+### M25 [ ] Codex als drittes Agent-Ziel
+- **Goal:** `dot install`/`install.ps1` richten Codex aus `agent-config/` ein: dieselben Skills, aktuelle Regeln, Git-Sperre.
+- **Includes:** Spike Codex-Skill-, Rules- und Subagent-Format (0.171), Ziel `codex` in `scripts/agents.py` (nur wenn vorhanden, `CODEX_HOME` beachten) und `install.ps1 -Only codex`, `agent-config/codex/AGENTS.md` (aus dem jetzigen `~/.codex/AGENTS.md`, auf `.agent/` und #29 aktualisiert), `agent-config/codex/rules/git.rules` nach #28, `dot doctor`/`dot update`, Container-Matrix, README/CHEATSHEET
+- **Tests:** `tests/test_agents.py` (Rendering, kein Ziel ohne Codex, `config.toml` unberührt), Pester für `-Only codex`
+- **Done when:** `dot install --only agents --backup` ersetzt die von Hand gepflegten `~/.codex/{AGENTS.md,skills,rules}`, `config.toml`/`auth.json` bleiben unberührt; `$next` und `$vet` sind in Codex aufrufbar; `git push` wird abgelehnt, `git commit` fragt nach; ohne Codex rendert nichts nach `~/.codex`
+- **Depends on:** M24
+- **Size:** M, ~5 commits
+
 ## Definition of done (every milestone)
 - `bash scripts/check.sh` grün (ShellCheck, Syntax, Secret-Scan, Python-Tests; Pester, falls pwsh vorhanden)
 - Container-Matrix grün für betroffene Distros; `--dry-run` schreibt nichts
 - Wiederholter Lauf ist idempotent, bestehende Dateien nur mit `--backup` ersetzt
 - Neue/geänderte Configs halten Keybinding- und Theme-Vertrag ein (sobald vorhanden)
 - Keine Secrets oder privaten Daten im Repo; betroffene README-Abschnitte aktualisiert
-- Agent-Skills (ab M12): laufen in Claude Code und pi, keine Git-Schreibaktion, schreiben nur unter `.agent/`, `dot install --only agents` idempotent
+- Agent-Skills (ab M12): laufen in Claude Code und pi (ab M25 auch Codex), keine Git-Schreibaktion, schreiben nur unter `.agent/`, `dot install --only agents` idempotent
 
 ## Changelog
 - 2026-11-21: roadmap created
@@ -290,3 +336,4 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
 - 2026-12-04: M20-Nacharbeit: `<space> p r` öffnet zuletzt genutzte Projekte im aktuellen Fenster (`window.openFoldersInNewWindow: "off"`), `g w` springt per Extension jumpy2 (`jumpy2.toggle`, Normal + Visual) statt Paritätslücke; Paritätstest leitet VimControl-Akkorde an VSCodeVim; manuelle Abnahme beider Tasten offen; bleibt `[ ]`
 - 2026-12-05: M21 Projektvorlagen für beide Editoren umgesetzt (`vscode-config/projects/<typ>/.vscode/{tasks,launch,settings}.json` mit Zed-Labels und Debug-Namen, `dot editor-template` schreibt `.zed/` und `.vscode/`, `dot zed-template` als Alias, Paritätstest `tests/test_vscode_projects.py`, Container-Matrix prüft Kopie und Idempotenz, README/CHEATSHEET); manuelle Abnahme offen: Debug-Konfigurationen und Tasks in echtem VS Code (`vscode-config/README.md`, Abschnitt „Offen“); bleibt `[~]`, bis M20 abgeschlossen ist
 - 2026-12-05: `/next-all` wieder ausgeliefert (nur Claude Code: Claude-only-Skills im Renderer, Subagent je Schritt, Commits, `/inspect`, Push, Draft-PR; commit/push/`gh pr create` aus `deny` in die `allowed-tools` des Skills, Force-Push-Sperre an jeder Position), Entscheidung #24 löst #12 teilweise ab; manuelle Abnahme offen: `git commit` außerhalb des Skills fragt nach, Glob mitten im `deny`-Muster greift (`.agent/notes.md`)
+- 2026-12-09: Agent-Workflow v3 geplant (M22–M25, Entscheidungen #25–#29) nach `/grill`: Gerüst-/Bestandstests, `/vet`, `next-all` mit `/vet` auch in pi, Codex als drittes Ziel
