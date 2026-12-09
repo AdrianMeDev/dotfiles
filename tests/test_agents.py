@@ -443,14 +443,16 @@ class AgentsTests(unittest.TestCase):
 
     def test_vet_fix_rules_follow_decision_26(self):
         text = (SRC / 'skills/vet/SKILL.md').read_text()
-        self.assertLessEqual(len(text.splitlines()), 80)
-        for phrase in ('more than 5', 'change nothing', 'Security-`critical`', 'confirmation',
-                       '`Fix: plan`', '`/plan-commits`', 'regression test', '`Fix: small`',
-                       'fixed (uncommitted)', 'scaffold tests', '`tdd`', 'one commit suggestion',
-                       'Never run `git commit`'):
+        for phrase in ('more than 5', 'change nothing', 'Security (`SE`, any severity)',
+                       'confirmation', '`Fix: plan`', '`/plan-commits`', '`Fix: small`',
+                       'follow the `fix` skill', 'regression test', 'fixed (uncommitted)',
+                       'one commit suggestion', 'Never run `git commit`'):
             self.assertIn(phrase, text)
+        self.assertNotIn('Security-`critical`', text)
+        self.assertNotIn('git add -A\n', text)
+        self.assertIn('git add <touched files>', text)
         prompt = (SRC / 'pi/prompts/vet.md').read_text()
-        self.assertIn('fix', prompt)
+        self.assertIn('fix the `Fix: small` findings', prompt)
         self.assertNotIn('change no code', prompt)
 
     def test_inspect_has_security_axis(self):

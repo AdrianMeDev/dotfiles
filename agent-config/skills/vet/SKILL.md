@@ -44,13 +44,12 @@ Write `.agent/reviews/<YYYY-MM-DD>-vet-<slug>.md` in the format of `REPORT-FORMA
 Count the findings of all three axes (`critical` + `important`); the first matching rule applies per finding. If there are more than 5, change nothing.
 - **Over the limit** → change nothing: list them, say so, and stop. Suggest `/plan-commits` for the cluster.
 - **`Fix: plan`** → only listed, never fixed; suggest `/plan-commits`.
-- **Security-`critical`** → ask for confirmation first, one finding at a time; without a yes, leave it open.
-- **`Fix: small`** → per finding, test-first per the `tdd` skill: a red regression test (see it fail for the scenario), the minimal fix, then the project's checks. The regression test is a keeper test and stays. Set the finding's Status in the report to `fixed (uncommitted)`, others stay `open`.
-- Afterwards delete scaffold tests per `tdd`, re-run the checks, and list removed scaffold tests.
+- **Security (`SE`, any severity)** → ask for confirmation first, one finding at a time, because it may touch authorization, deletion or personal data; without a yes, leave it open.
+- **`Fix: small`** → per finding, follow the `fix` skill (section 3: red regression test seen failing, minimal fix, project checks, keeper test stays, scaffold tests removed per `tdd`). Set the finding's Status in the report to `fixed (uncommitted)`, others stay `open`.
 
-End with **one commit suggestion** (Conventional Commits, English) that names all fixed ids in the body:
+End with **one commit suggestion** (Conventional Commits, English) that names all fixed ids in the body. Name the touched files in `git add`, never `git add -A` (it would stage untracked secrets and unrelated changes):
 ```
-git add -A
+git add <touched files>
 git commit -m "fix(<scope>): <message>"
 ```
 Nothing fixed → no commit suggestion.
