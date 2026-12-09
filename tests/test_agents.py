@@ -913,11 +913,42 @@ class AgentsTests(unittest.TestCase):
             saved = list(self.backups.glob(f'*/{tool}/skills/next-all/SKILL.md'))
             self.assertEqual([f.read_text() for f in saved], ['local\n'])
 
+    def test_pr_skill_writes_only_the_pr_body_and_never_runs_gh(self):
+        self.run_agents()
+        text = (SRC / 'skills/pr/SKILL.md').read_text()
+        for root in (self.claude, self.pi):
+            self.assertTrue((root / 'skills/pr/SKILL.md').is_file())
+            self.assertIn('MIT License', (root / 'skills/pr/NOTICE.md').read_text())
+        notice = (SRC / 'skills/pr/NOTICE.md').read_text()
+        for credit in ('Dex Horthy', 'show-me', 'humanlayer'):
+            self.assertIn(credit, notice, credit)
+        self.assertTrue((self.pi / 'prompts/pr.md').is_file())
+        self.assertIn('`pr` skill', (self.pi / 'prompts/pr.md').read_text())
+        for section in ('## Summary', '## Ticket', '## Implementation', '## Tests', '## Merge Danger', '## Open'):
+            self.assertIn(section, text, section)
+        for phrase in ('One-way Door', '.agent/pr-body.md', '`blast-radius`', 'Conventional Commit',
+                       'gh pr create --draft --title', '--body-file .agent/pr-body.md', 'Never run'):
+            self.assertIn(phrase, text, phrase)
+        claude = (self.claude / 'skills/pr/SKILL.md').read_text().split('\n---\n', 1)[0]
+        self.assertNotIn('allowed-tools', claude)
+        self.assertNotIn('disable-model-invocation', claude)
+        self.assertLessEqual(len(text.splitlines()), 100)
+
+    def test_next_all_uses_pr_skill_and_pr_format_is_gone(self):
+        self.assertFalse((SRC / 'skills/next-all/PR-FORMAT.md').exists())
+        skill = (SRC / 'skills/next-all/SKILL.md').read_text()
+        self.assertIn('`pr` skill', skill)
+        self.assertNotIn('PR-FORMAT', skill)
+        self.assertIn("gh pr create --draft --title '<title>' --body-file .agent/pr-body.md", skill)
+        self.assertIn('`/pr`', (SRC / 'skills/next/SKILL.md').read_text())
+        for rel in ('README.md',):
+            self.assertNotIn('PR-FORMAT', (SRC / rel).read_text(), rel)
+
     def test_next_all_skill_rendered_for_both_tools_with_allowed_tools_only_in_claude(self):
         self.run_agents()
-        for name in ('SKILL.md', 'PR-FORMAT.md'):
-            self.assertTrue((self.claude / 'skills/next-all' / name).is_file(), name)
-            self.assertTrue((self.pi / 'skills/next-all' / name).is_file(), name)
+        self.assertTrue((self.claude / 'skills/next-all/SKILL.md').is_file())
+        self.assertTrue((self.pi / 'skills/next-all/SKILL.md').is_file())
+        self.assertFalse((SRC / 'skills/next-all/PR-FORMAT.md').exists())
         self.assertTrue((self.pi / 'prompts/next-all.md').is_file())
         pi_frontmatter = (self.pi / 'skills/next-all/SKILL.md').read_text().split('\n---\n', 1)[0]
         for field in ('allowed-tools:', 'disable-model-invocation:'):
@@ -945,7 +976,7 @@ class AgentsTests(unittest.TestCase):
         self.assertNotIn('/inspect', text)
         for needle in ('.agent/plan.md', '/vet <Base>', 'scaffold tests', '`Fix: small`', 'no push',
                        'git switch -c', 'git push -u origin HEAD',
-                       'gh pr create --draft', 'PR-FORMAT.md',
+                       'gh pr create --draft', '`pr` skill',
                        'more than 5 findings', '`next` skill', 'Agent tool', 'git branch --show-current'):
             self.assertIn(needle, text, needle)
         self.assertLessEqual(len((SRC / 'skills/next-all/SKILL.md').read_text().splitlines()), 100)

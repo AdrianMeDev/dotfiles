@@ -59,7 +59,7 @@ When no open step is left:
 3. Fixed findings → one commit. First `git status --porcelain`: every changed file must be in the range's diff or a fixed finding's `file:line`; anything else, or secrets → section 4 (stop, nothing staged). Then `git add -- <those files>` and check `git diff --cached --name-only` lists exactly them. Message `fix(<scope>): <message>` with all fixed ids in the body, written to `.agent/commit-msg.txt`, then exactly `git commit -F .agent/commit-msg.txt` (same rules as section 3.6). Add a Log line.
 4. "no push" from section 1, or any agent other than Claude Code → show the commands instead of running them; the run ends after the commits.
 5. `git branch --show-current` is empty or the default branch (`main`, `master`, `develop`) → no push; report it and show the commands.
-6. Only on Claude Code, otherwise stop here. With zero open findings: `git push -u origin HEAD` (exactly this, no other options or refspec; never force; fails → show the commands and stop). Write the body per `PR-FORMAT.md` to `.agent/pr-body.md`, then `gh pr create --draft --title '<title>' --body-file .agent/pr-body.md` – title in single quotes (write `'` as `'\''`), without `--body`, ` -b`, ` -F`, `--repo` or ` -R` in it (rephrase; `deny` blocks them).
+6. Only on Claude Code, otherwise stop here. With zero open findings: `git push -u origin HEAD` (exactly this, no other options or refspec; never force; fails → show the commands and stop). Write the body and title per the `pr` skill (sections 2-4) to `.agent/pr-body.md`, then `gh pr create --draft --title '<title>' --body-file .agent/pr-body.md` – title in single quotes (write `'` as `'\''`), without `--body`, ` -b`, ` -F`, `--repo` or ` -R` in it (rephrase; `deny` blocks them).
 
 Final report, compact:
 

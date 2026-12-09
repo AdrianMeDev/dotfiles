@@ -154,6 +154,7 @@ Anmeldung bei Claude einmalig mit `claude`. Die Befehle aus `agent-config/` gelt
 | `/next`           | Nächsten Plan-Schritt umsetzen              | Änderung plus Commit-Vorschlag (nur Bestandstests, Gerüsttests gelöscht), dann Stopp |
 | `/next coach`     | Schritt selbst implementieren lernen        | Roter Test und Hinweise, `/next` gibt Feedback |
 | `/next-all`       | Freigegebenen Plan ganz abarbeiten | Commits je Schritt, `/vet` + Fix-Commit; Push, Draft-PR nur Claude Code (pi: nur Commits) |
+| `/pr`             | PR-Text für fertigen Plan oder Branch       | `.agent/pr-body.md` (Ticket, Umsetzung, Tests, Merge Danger) + `gh`-Befehl zum Ausführen |
 | `/refine`         | Grobe Aufgabe präzisieren (z. B. `fix`)     | Wiederverwendbarer Prompt               |
 | `/fix`            | Kleine, klare Korrektur                     | Test zuerst, dann Fix                    |
 | `/diagnose`       | Schwerer oder unklarer Fehler               | Ursache und Reproduktion                 |

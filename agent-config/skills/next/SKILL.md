@@ -69,7 +69,7 @@ When `/next` finds the last step committed:
 - mark it `[x]`, show all commits of the plan: `git log --oneline <base>..HEAD`;
 - suggest `/vet <base>` (plan's `Base:` hash) in the main session: one review round that reports only high findings and fixes the small ones; `/inspect <base>` stays optional for a full review of standards, spec and security (and `/impact <base>` as a review guide);
 - if the plan has a **Milestone** that is `local` (not tracked): set it to `[x]` in the roadmap and add a Changelog line (for `tracked` roadmaps the last commit already did this – check it);
-- offer a short pull-request description (title, summary, testing notes);
+- suggest `/pr` for the pull-request description (writes `.agent/pr-body.md`, prints the `gh` command for you);
 - ask whether to delete the plan file;
 - if the roadmap has more open milestones: name the next one and suggest **`/clear`, then `/plan-commits`**.
 

@@ -5,7 +5,7 @@
 | Einsatz | private Projekte | Arbeit |
 | Modell | lokal über Ollama (nichts verlässt den Rechner) | Claude (`sonnet`, bei Bedarf `/model opus`) |
 | Sicherheit | **fragt nicht vor Befehlen** – Regeln stehen nur als Anweisung in `AGENTS.md` | Berechtigungsregeln: erlauben / nachfragen / verbieten |
-| Befehle (gleich in beiden) | `/flow` `/grill` `/refine` `/plan-roadmap` `/plan-commits` `/next` `/next-all` `/fix` `/diagnose` `/inspect` `/vet` `/impact` `/retro` `/explain` `/explain-project` | `/flow` `/grill` `/refine` `/plan-roadmap` `/plan-commits` `/next` `/next-all` `/fix` `/diagnose` `/inspect` `/vet` `/impact` `/retro` `/explain` `/explain-project` |
+| Befehle (gleich in beiden) | `/flow` `/grill` `/refine` `/plan-roadmap` `/plan-commits` `/next` `/next-all` `/pr` `/fix` `/diagnose` `/inspect` `/vet` `/impact` `/retro` `/explain` `/explain-project` | `/flow` `/grill` `/refine` `/plan-roadmap` `/plan-commits` `/next` `/next-all` `/pr` `/fix` `/diagnose` `/inspect` `/vet` `/impact` `/retro` `/explain` `/explain-project` |
 | In Zed | `<space> a p` | `<space> a c` |
 
 Codex ist ein drittes Ziel (siehe Abschnitt 1): dieselben Skills, aufgerufen als `$name`.
@@ -17,7 +17,7 @@ agent-config/
 │   ├── models.json         Ollama-Modelle (Kontext, Tokens)
 │   ├── AGENTS.md           globale Anweisungen (privat)
 │   ├── themes/             tokyo-night.json (Tokyo Night)
-│   └── prompts/            /flow /grill /refine /plan-roadmap /plan-commits /next /next-all /fix /diagnose /inspect /vet /impact /retro /explain /explain-project /commit
+│   └── prompts/            /flow /grill /refine /plan-roadmap /plan-commits /next /next-all /pr /fix /diagnose /inspect /vet /impact /retro /explain /explain-project /commit
 ├── claude/                 → ~/.claude/
 │   ├── settings.json       Modell, Theme (dark-ansi), Vim, Berechtigungen, Statusline
 │   ├── statusline.sh       Statusline: Modell, Kontext %, Tokens/150k (Bash ohne jq, nur Claude Code)
@@ -33,7 +33,8 @@ agent-config/
 │   ├── plan-roadmap/       großes Feature / ganze App → Meilensteine (.agent/ROADMAP.md)
 │   ├── plan-commits/       Aufgabe oder nächsten Meilenstein in Commit-große Schritte planen
 │   ├── next/               genau einen Schritt umsetzen, dann für Commit stoppen
-│   ├── next-all/           ganzen Plan abarbeiten, committen, /vet mit Fix-Commit; Push + Draft-PR nur Claude Code (+ PR-FORMAT.md)
+│   ├── next-all/           ganzen Plan abarbeiten, committen, /vet mit Fix-Commit; Push + Draft-PR nur Claude Code (Body nach `pr`)
+│   ├── pr/                 PR-Body (Ticket, Umsetzung, Tests, Merge Danger) → .agent/pr-body.md + gh-Befehl zum Ausführen durch dich (MIT-Hinweis in NOTICE.md)
 │   ├── fix/                kleine Korrektur: Test zuerst, ein Commit-Vorschlag, Stopp
 │   ├── diagnose/           schwerer Fehler: rote Feedback-Schleife → Hypothesen → Fix + Regressionstest, Befund in notes.md
 │   ├── blast-radius/       Referenz: Kriterien für Blast Radius und Review-Fokus (kein Befehl)
@@ -312,7 +313,7 @@ Drei Ebenen, jede mit eigener Datei:
   Schritt setzt ein frischer Subagent nach den `next`-Regeln um (Test zuerst); der Skill in der Hauptsession
   prüft den Diff, führt **Verify** aus, committet (Conventional Commits) und markiert `[x] – <hash>`.
   Gerüsttests löscht jeder Schritt vor dem Commit (`next` §5.1). Am Ende `/vet <Base>`; seine `Fix: small`-Korrekturen
-  werden ein eigener `fix(...)`-Commit. Nur in Claude Code folgen `git push -u origin HEAD` und `gh pr create --draft` (Body nach `PR-FORMAT.md`).
+  werden ein eigener `fix(...)`-Commit. Nur in Claude Code folgen `git push -u origin HEAD` und `gh pr create --draft` (Body nach dem Skill `pr`).
 - **Kein Push, wenn `/vet` anhält:** mehr als 5 Befunde, ein Befund bleibt `open` (`Fix: plan`, unbestätigtes Security, Fix gescheitert)
   oder ein Check scheitert nach den Fixes. Dann nur Commits (soweit behoben), der Skill zeigt Push- und PR-Befehle.
   Security-Befunde fragen auch hier nach Bestätigung.
@@ -443,7 +444,8 @@ genauer. Starte zwischen den Schritten mit `/new` neu – `/next` liest alles N�
 
 ## 8. Herkunft & Lizenz
 
-Die Skills `grill`, `tdd`, `diagnose`, `retro`, `codebase-design` und `writing-for-agents` sind angepasste Übernahmen aus
+Die Skills `grill`, `tdd`, `diagnose`, `retro`, `codebase-design`, `pr` und `writing-for-agents` sind angepasste Übernahmen aus
 [mattpocock/skills](https://github.com/mattpocock/skills) (Commit 6f7f783, MIT-Lizenz, Copyright (c) 2026 Matt Pocock);
 der jeweilige Lizenztext steht in `skills/<name>/NOTICE.md`. `inspect`, `refine`, `fix` und `flow` sind eigene
 Umsetzungen nach Ideen aus mattpocock/skills, ohne übernommenen Text, daher ohne `NOTICE.md`.
+Die Summary-Visuals von `pr` stammen aus dem Skill `show-me` von Dex Horthy (humanlayer), wie in mattpocock/skills genannt.
