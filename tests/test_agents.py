@@ -882,10 +882,14 @@ class AgentsTests(unittest.TestCase):
         grenzen = pi.split('## Grenzen', 1)[1].split('\n## ', 1)[0]
         bullet = [b for b in grenzen.split('\n- ') if '/next-all' in b]
         self.assertEqual(len(bullet), 1)
-        self.assertEqual(sorted(set(re.findall(r'`(git [^`]+)`', bullet[0]))),
-                         ['git commit -F .agent/commit-msg.txt', 'git switch -c'])
-        for needle in ('Feature-Branch', 'kein Push', 'merge', 'rebase', '`gh`'):
-            self.assertIn(needle, grenzen, needle)
+        self.assertEqual(sorted(set(re.findall(r'`(git [^`]+)`', bullet[0].split('Weiterhin verboten')[0]))),
+                         ['git add -- <explizite Dateien>', 'git commit -F .agent/commit-msg.txt', 'git switch -c'])
+        for needle in ('Feature-Branch', 'kein Push', 'merge', 'rebase', '`gh`',
+                       'endet mit dem Abschlussbericht oder dem Stopp', 'git add -A', 'git add .', 'commit -a'):
+            self.assertIn(needle, bullet[0], needle)
+        # git switch -c must work from the default branch; only the commit needs a feature branch
+        self.assertNotIn('und der aktuelle Branch nicht', bullet[0])
+        self.assertIn('`git switch -c` von jedem Branch', bullet[0])
         skill = (SRC / 'skills/next-all/SKILL.md').read_text()
         for needle in ('push and draft PR - Claude Code only', 'No subagent', 'one after another',
                        'other agents'):

@@ -20,7 +20,7 @@
 
 ## Grenzen (pi fragt nicht vor Befehlen – halte dich daran)
 - Git-, PR- und Ticket-Aktionen (`git commit|push|merge|rebase`, `gh`/`glab` anlegen oder mergen) führe ausschließlich ich aus; zeige den Befehl. pi hat kein `deny`, also halte dich daran.
-- Einzige Ausnahme: solange ich `/next-all` gestartet habe und der aktuelle Branch nicht `main`, `master` oder `develop` ist, darfst du genau `git switch -c` (neuer Feature-Branch) und `git commit -F .agent/commit-msg.txt` ausführen (Feature-Branch, nur Commits). Weiterhin verboten: kein Push, merge, rebase, reset, `--amend`, `--no-verify`, kein `gh`/`glab`. Außerhalb von `/next-all` gilt keine Ausnahme.
+- Einzige Ausnahme: solange ich `/next-all` gestartet habe (endet mit dem Abschlussbericht oder dem Stopp von `/next-all`), darfst du genau `git switch -c` von jedem Branch (neuer Feature-Branch), `git add -- <explizite Dateien>` und `git commit -F .agent/commit-msg.txt` ausführen; Letzteres nur, wenn der aktuelle Branch nicht `main`, `master` oder `develop` ist (Feature-Branch, nur Commits). Weiterhin verboten: `git add -A`, `git add .`, `commit -a`, kein Push, kein merge, rebase, reset, `--amend`, `--no-verify`, kein `gh`/`glab`. Außerhalb von `/next-all` gilt keine Ausnahme.
 - Kein `git reset --hard`, `rm -rf`, Paketinstallation oder Löschen außerhalb des Projektordners ohne meine ausdrückliche Zustimmung.
 - Keine Secrets lesen oder ausgeben (`.env*`, `*.pem`, `*.key`, `~/.ssh`).
 - Keine Netzwerkzugriffe außer Paket-Registries, wenn ich sie freigegeben habe.
