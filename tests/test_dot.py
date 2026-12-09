@@ -256,7 +256,7 @@ class DotCliTests(unittest.TestCase):
                                         text=True, check=True, env=self.env).stdout, head)
         self.assertFalse((plugin / 'b').exists())
 
-    def setup_agent_update(self, family='fedora', tools=('claude', 'pi', 'ollama'), fail=None):
+    def setup_agent_update(self, family='fedora', tools=('claude', 'pi', 'ollama', 'codex'), fail=None):
         self.setup_update(family, tools=('sudo', 'dnf', 'pacman', 'mise', *tools), fail=fail)
         bindir = self.base / 'fakebin'
         curl = bindir / 'curl'
@@ -274,6 +274,7 @@ class DotCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         calls = self.calls()
         self.assertIn('claude update', calls)
+        self.assertIn('codex update', calls)
         self.assertIn('mise exec -- npm install -g @earendil-works/pi-coding-agent@latest', calls)
         self.assertIn('mise reshim', calls)
         self.assertIn('ollama-installer', calls)
@@ -283,7 +284,7 @@ class DotCliTests(unittest.TestCase):
         self.setup_agent_update(tools=())
         result = self.run_dot('update', '--profile', 'headless')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertFalse([c for c in self.calls() if c.startswith(('claude', 'ollama', 'mise exec', 'mise reshim'))])
+        self.assertFalse([c for c in self.calls() if c.startswith(('claude', 'codex', 'ollama', 'mise exec', 'mise reshim'))])
         self.log.unlink()
         shutil.rmtree(self.base / 'fakebin')
         self.setup_agent_update('arch', tools=('ollama',))
@@ -296,7 +297,7 @@ class DotCliTests(unittest.TestCase):
         result = self.run_dot('update', '--dry-run', '--profile', 'headless')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(self.calls(), [])
-        for step in ('claude update', '@earendil-works/pi-coding-agent@latest', 'mise reshim',
+        for step in ('claude update', 'codex update', '@earendil-works/pi-coding-agent@latest', 'mise reshim',
                      'https://ollama.com/install.sh'):
             self.assertIn(step, result.stdout)
 

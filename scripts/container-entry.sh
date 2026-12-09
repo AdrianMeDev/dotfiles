@@ -128,6 +128,29 @@ PY
         exit 1
     }
 EOF
+printf '==> Codex-Ziel prüfen\n'
+sudo --preserve-env=GITHUB_TOKEN -u dev -i bash -s <<'EOF'
+    set -euo pipefail
+    # Without Codex (no ~/.codex, no codex in PATH) the agents module must not create ~/.codex.
+    ! command -v codex >/dev/null || { printf 'codex unerwartet im PATH.\n' >&2; exit 1; }
+    [[ ! -e $HOME/.codex ]] || { printf '~/.codex ohne Codex angelegt.\n' >&2; exit 1; }
+    # With CODEX_HOME the target is active and rendered like the pi target.
+    export CODEX_HOME=$(mktemp -d)
+    "$HOME/dotfiles/dot/.local/bin/dot" install --only agents
+    for f in AGENTS.md rules/git.rules skills/next/SKILL.md; do
+        [[ -f $CODEX_HOME/$f ]] || { printf 'Codex-Datei fehlt: %s\n' "$f" >&2; exit 1; }
+    done
+    ! grep -q 'context: fork' "$CODEX_HOME/skills/next/SKILL.md" || {
+        printf 'Claude-Frontmatter im Codex-Skill gefunden.\n' >&2
+        exit 1
+    }
+    [[ -z $(find "$CODEX_HOME" -name claude-frontmatter.txt) ]] || {
+        printf 'claude-frontmatter.txt wurde ins Codex-Ziel kopiert.\n' >&2
+        exit 1
+    }
+    [[ ! -e $HOME/.codex ]] || { printf '~/.codex trotz CODEX_HOME angelegt.\n' >&2; exit 1; }
+    rm -rf "$CODEX_HOME"
+EOF
 nvim_version=$(as_dev 'zsh -c "nvim --version"')
 [[ $nvim_version =~ NVIM\ v([0-9]+)\.([0-9]+) ]] || { printf 'nvim-Version nicht lesbar.\n' >&2; exit 1; }
 ((BASH_REMATCH[1] > 0 || BASH_REMATCH[2] >= 12)) || { printf 'nvim >= 0.12 erwartet, gefunden: %s.%s\n' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" >&2; exit 1; }

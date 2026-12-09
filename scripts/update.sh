@@ -6,7 +6,7 @@ update_usage() {
     cat <<'USAGE'
 dot update [--dry-run] [--profile desktop|headless]
   Aktualisiert Systempakete (inkl. AUR auf Arch), mise-Tools, installierte Agenten
-  (Claude Code, pi, Ollama), fehlende VS-Code-Extensions, Flatpaks (nur desktop) und installierte zsh-Plugins.
+  (Claude Code, Codex, pi, Ollama), fehlende VS-Code-Extensions, Flatpaks (nur desktop) und installierte zsh-Plugins.
 --dry-run    Zeigt Schritte ohne Schreibzugriffe oder sudo.
 --profile    Wählt desktop oder headless. Standard ist die automatische Erkennung.
 --help       Zeigt diese Hilfe.
@@ -36,10 +36,11 @@ _update_mise() {
     fi
 }
 
-# Claude Code, pi and upstream-installed Ollama (Arch packages come with the system upgrade).
+# Claude Code, Codex, pi and upstream-installed Ollama (Arch packages come with the system upgrade).
 _update_agents() {
     local pi_before=$1 rc=0
     if have claude; then run claude update || rc=$?; fi
+    if have codex; then run codex update || rc=$?; fi
     if ((pi_before)) || have pi; then
         run mise exec -- npm install -g @earendil-works/pi-coding-agent@latest || rc=$?
         run mise reshim || rc=$?
