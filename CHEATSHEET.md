@@ -153,7 +153,7 @@ Anmeldung bei Claude einmalig mit `claude`. Die Befehle aus `agent-config/` gelt
 | `/plan-commits`   | Aufgabe mit mehreren Commits                | `.agent/plan.md` (ein Schritt = ein Commit) |
 | `/next`           | Nächsten Plan-Schritt umsetzen              | Änderung plus Commit-Vorschlag (nur Bestandstests, Gerüsttests gelöscht), dann Stopp |
 | `/next coach`     | Schritt selbst implementieren lernen        | Roter Test und Hinweise, `/next` gibt Feedback |
-| `/next-all`       | Freigegebenen Plan ganz abarbeiten (nur Claude Code) | Commits je Schritt, `/inspect`, Push, Draft-PR |
+| `/next-all`       | Freigegebenen Plan ganz abarbeiten | Commits je Schritt, `/vet` + Fix-Commit; Push, Draft-PR nur Claude Code (pi: nur Commits) |
 | `/refine`         | Grobe Aufgabe präzisieren (z. B. `fix`)     | Wiederverwendbarer Prompt               |
 | `/fix`            | Kleine, klare Korrektur                     | Test zuerst, dann Fix                    |
 | `/diagnose`       | Schwerer oder unklarer Fehler               | Ursache und Reproduktion                 |
@@ -166,7 +166,7 @@ Anmeldung bei Claude einmalig mit `claude`. Die Befehle aus `agent-config/` gelt
 | `/explain-project`| In ein Projekt einsteigen                   | Projektüberblick im Chat                 |
 
 Ablauf: `/grill` -> `/plan-roadmap` -> `/plan-commits` -> `/next` (prüfen, selbst committen) -> `/vet` -> `/retro`; `/inspect` + `/fix <report>#small` auf Abruf.
-Autonom (nur Claude Code): `/plan-commits` -> `/next-all` (committet, `/inspect`, Push, Draft-PR) -> PR prüfen und selbst mergen.
+Autonom: `/plan-commits` -> `/next-all` (committet, `/vet`; Claude Code: Push + Draft-PR, hält `/vet` an: kein Push; pi: nur Commits) -> prüfen und selbst pushen/mergen.
 Optional vor dem PR (beide Wege) `/impact <base>`; fremder PR: `/impact <PR-nr>`.
 Referenz-Skills ohne Befehl: `agent-workspace`, `blast-radius`, `tdd`, `writing-for-agents`.
 

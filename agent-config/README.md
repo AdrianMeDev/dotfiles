@@ -5,7 +5,7 @@
 | Einsatz | private Projekte | Arbeit |
 | Modell | lokal über Ollama (nichts verlässt den Rechner) | Claude (`sonnet`, bei Bedarf `/model opus`) |
 | Sicherheit | **fragt nicht vor Befehlen** – Regeln stehen nur als Anweisung in `AGENTS.md` | Berechtigungsregeln: erlauben / nachfragen / verbieten |
-| Befehle (gleich in beiden) | `/flow` `/grill` `/refine` `/plan-roadmap` `/plan-commits` `/next` `/fix` `/diagnose` `/inspect` `/vet` `/impact` `/retro` `/explain` `/explain-project` | `/flow` `/grill` `/refine` `/plan-roadmap` `/plan-commits` `/next` `/fix` `/diagnose` `/inspect` `/vet` `/impact` `/retro` `/explain` `/explain-project`, nur hier: `/next-all` |
+| Befehle (gleich in beiden) | `/flow` `/grill` `/refine` `/plan-roadmap` `/plan-commits` `/next` `/next-all` `/fix` `/diagnose` `/inspect` `/vet` `/impact` `/retro` `/explain` `/explain-project` | `/flow` `/grill` `/refine` `/plan-roadmap` `/plan-commits` `/next` `/next-all` `/fix` `/diagnose` `/inspect` `/vet` `/impact` `/retro` `/explain` `/explain-project` |
 | In Zed | `<space> a p` | `<space> a c` |
 
 ```
@@ -28,7 +28,7 @@ agent-config/
 │   ├── plan-roadmap/       großes Feature / ganze App → Meilensteine (.agent/ROADMAP.md)
 │   ├── plan-commits/       Aufgabe oder nächsten Meilenstein in Commit-große Schritte planen
 │   ├── next/               genau einen Schritt umsetzen, dann für Commit stoppen
-│   ├── next-all/           nur Claude Code: ganzen Plan abarbeiten, committen, /inspect, Push, Draft-PR (+ PR-FORMAT.md)
+│   ├── next-all/           ganzen Plan abarbeiten, committen, /vet mit Fix-Commit; Push + Draft-PR nur Claude Code (+ PR-FORMAT.md)
 │   ├── fix/                kleine Korrektur: Test zuerst, ein Commit-Vorschlag, Stopp
 │   ├── diagnose/           schwerer Fehler: rote Feedback-Schleife → Hypothesen → Fix + Regressionstest, Befund in notes.md
 │   ├── blast-radius/       Referenz: Kriterien für Blast Radius und Review-Fokus (kein Befehl)
@@ -103,7 +103,7 @@ okay, wenn alles in Git ist; für fremde Repos pi in einem Container laufen lass
 
 ```
 Idee unklar?          /grill  →  großes Vorhaben?  /plan-roadmap  →  /plan-commits  →  /next → committen → …  →  /vet  →  /retro
-Aufgabe mit Commits?  /plan-commits  →  /next        ganz autonom (nur Claude Code)?  /plan-commits  →  /next-all  →  Draft-PR prüfen
+Aufgabe mit Commits?  /plan-commits  →  /next        ganz autonom?  /plan-commits  →  /next-all  →  Draft-PR prüfen (pi: Commits prüfen)
 Kleiner Fehler?       /refine fix  →  /fix        Schwerer Fehler?  /diagnose
 Verstehen?            /explain · /explain-project
 ```
@@ -167,7 +167,7 @@ Drei Ebenen, jede mit eigener Datei:
 |---|---|
 | Kleine Korrektur | `/fix` → committen |
 | Kleine bis mittlere Umsetzung | `/plan-commits` → `/next` → committen → … → `/vet` |
-| Freigegebenen Plan am Stück (nur Claude Code) | `/plan-commits` → `/next-all` → Draft-PR prüfen und selbst mergen |
+| Freigegebenen Plan am Stück | `/plan-commits` → `/next-all` → Claude Code: Draft-PR prüfen und selbst mergen; pi: Commits prüfen, selbst pushen |
 | Großes Feature | `/grill` → `/plan-roadmap` → je Meilenstein `/plan-commits` → `/next` … → `/vet` → `/retro` |
 | Selbst lernen | `/next coach` (du schreibst den Code, Agent liefert roten Test, Hinweise, Feedback) |
 
@@ -291,32 +291,38 @@ Drei Ebenen, jede mit eigener Datei:
   der Agent und schlägt eine Plan-Änderung vor.
 - Claude Code fragt beim ersten Mal pro Repo, ob es in `.git/info/exclude` schreiben darf – das ist gewollt.
 
-### `/next-all`: ganzen Plan bis zum Draft-PR (nur Claude Code)
+### `/next-all`: ganzen Plan abarbeiten (Draft-PR nur in Claude Code)
 
 ```
 /plan-commits <aufgabe>   → Plan prüfen und freigeben
-/next-all                 → Branch, je Schritt: Subagent setzt um → Verify → Commit → … → /inspect → Push → Draft-PR
-                            du: PR reviewen, auf „ready“ setzen und mergen
+/next-all                 → Branch, je Schritt: Subagent setzt um → Verify → Commit → … → /vet → Fix-Commit → Push → Draft-PR
+                            du: PR reviewen, auf „ready“ setzen und mergen (pi: Commits prüfen, selbst pushen)
 ```
 
 - **Ablauf:** startet nur bei sauberem Baum, legt auf `main`/`master`/`develop` einen Branch an
   (`git switch -c`, Plan-`Branch:` oder `feat/<slug>`) und schreibt `Branch:`/`Base:` in den Plan. Jeden offenen
   Schritt setzt ein frischer Subagent nach den `next`-Regeln um (Test zuerst); der Skill in der Hauptsession
   prüft den Diff, führt **Verify** aus, committet (Conventional Commits) und markiert `[x] – <hash>`.
-  Am Ende `/inspect <Base>`, dann `git push -u origin HEAD` und `gh pr create --draft` (Body nach `PR-FORMAT.md`).
+  Gerüsttests löscht jeder Schritt vor dem Commit (`next` §5.1). Am Ende `/vet <Base>`; seine `Fix: small`-Korrekturen
+  werden ein eigener `fix(...)`-Commit. Nur in Claude Code folgen `git push -u origin HEAD` und `gh pr create --draft` (Body nach `PR-FORMAT.md`).
+- **Kein Push, wenn `/vet` anhält:** mehr als 5 Befunde, ein Befund bleibt `open` (`Fix: plan`, unbestätigtes Security, Fix gescheitert)
+  oder ein Check scheitert nach den Fixes. Dann nur Commits (soweit behoben), der Skill zeigt Push- und PR-Befehle.
+  Security-Befunde fragen auch hier nach Bestätigung.
 - **Abbruch ohne Push** (Schritt bleibt uncommittet, `[!]` im Plan, Grund im Log): Entscheidung nötig (Produktverhalten,
   neue Abhängigkeit, destruktiv, Architektur, Schritt viel größer als geplant), Verify scheitert auch nach einer
   Korrekturrunde, Diff berührt fremde Dateien oder Secrets, Kontextbudget fast erreicht (dann nach dem letzten Commit:
-  `/clear`, erneut `/next-all`). Ein **critical**-Befund aus `/inspect` oder fehlendes `gh auth` → kein Push,
-  der Skill zeigt die Befehle.
+  `/clear`, erneut `/next-all`). Fehlendes `gh auth` → kein Push, der Skill zeigt die Befehle.
 - **Rechte:** commit (nur `git commit -F .agent/commit-msg.txt`), push (nur `git push -u origin HEAD`) und `gh pr create --draft` (nur mit `--body-file .agent/pr-body.md`) gibt nur der Skill per `allowed-tools` frei;
   außerhalb fragt Claude Code. Force-Push, merge, rebase, `gh pr merge`, Tickets und `glab` bleiben gesperrt.
   Den PR auf „ready“ setzen und mergen machst du.
 - **Alte Fassung abschalten:** Ist das Plugin `next-all:next-all` installiert, deaktiviere es selbst (`/plugin`),
   sonst gibt es zwei Skills gleichen Namens. Eine lokale `~/.claude/skills/next-all` ersetzt
   `dot install --only agents --backup` (alte Fassung wird vorher gesichert).
-- **Kein pi-Gegenstück:** pi hat weder Subagents noch `deny`-Regeln; dort bleibt `/plan-commits` → `/next`.
-  Eine lokale `~/.pi/agent/skills/next-all` bleibt unangetastet.
+- **pi-Variante:** pi hat weder Subagents noch `deny`-Regeln. `/next-all` setzt die Schritte nacheinander in derselben
+  Session um (Prompt `prompts/next-all.md`), committet auf dem Feature-Branch und pusht nie, legt keinen PR an. Die Grenze ist nur
+  Text: `pi/AGENTS.md` erlaubt während `/next-all` ausschließlich `git switch -c` und `git commit -F .agent/commit-msg.txt`.
+  Das kleine Kontextfenster deckt die Budget-Regel ab (nach dem letzten Commit stoppen, `/new`, erneut starten).
+  Eine lokale `~/.pi/agent/skills/next-all` ersetzt `dot install --only agents --backup` wie jede geänderte Datei.
 
 ### `.agent/`-Ablage und Git-Regel
 
@@ -337,16 +343,15 @@ Alles, was Agents erzeugen, liegt lokal unter `.agent/` im Projekt (nie im Repo)
 `prompts/` (aus `/refine`), `reviews/` (aus `/inspect`) und `retro/` (aus `/retro`). Die Konventionen stehen einmal im Skill `agent-workspace`.
 
 - **Git gehört dir:** Agents committen, pushen, mergen oder legen PRs/Tickets nie selbst an – sie
-  zeigen nur die Befehle. Einzige Ausnahme ist `/next-all` (nur Claude Code, startet nur der User): Es
-  committet, pusht (`git push -u origin HEAD`) und legt einen Draft-PR an. Claude Code sperrt merge, rebase,
+  zeigen nur die Befehle. Einzige Ausnahme ist `/next-all` (startet nur der User): Es
+  committet auf dem Feature-Branch; nur in Claude Code pusht es (`git push -u origin HEAD`) und legt einen Draft-PR an. Claude Code sperrt merge, rebase,
   Force-Push, `gh pr merge`, Tickets und `glab` per `deny` und fragt bei commit/push/`gh pr create` nach (über `defaultMode`, kein `ask`-Eintrag; `claude/settings.json`);
-  pi hat keine Sperre, dort gilt die Regel nur als Anweisung in `AGENTS.md`. Umgehungen über Aliase
+  pi hat keine Sperre, dort gilt die Regel (und die enge Ausnahme für `/next-all`, ohne Push/PR) nur als Anweisung in `AGENTS.md`. Umgehungen über Aliase
   oder Skripte, die git aufrufen, sind nicht abgedeckt.
 - **Alte Pfade:** `.agent-plan.md` und `docs/ROADMAP.md` werden weiter gelesen; geschrieben wird nur
   unter `.agent/`. Migration eines laufenden Plans: `mv .agent-plan.md .agent/plan.md`.
 - **Fremde Skills:** `dot doctor` meldet Skills, die nicht aus dem Repo stammen (`synced/` ausgenommen), nur als
-  Hinweis. `next-all` wird nur nach `~/.claude` gerendert (siehe `/next-all` oben); eine lokale Kopie unter
-  `~/.pi/agent/skills/next-all` wird nicht gemeldet.
+  Hinweis. `next-all` wird nach `~/.claude` und `~/.pi/agent` gerendert (siehe `/next-all` oben) und gilt dort nicht als fremd.
 
 ## 5. Verstehen: `/explain` und `/explain-project`
 
