@@ -49,6 +49,7 @@ agent-config/
 │   ├── explain/            Implementiertes verständlich erklären
 │   ├── wait-what/          letzte Nachricht einfach neu erklären, mit Kontext und Glossar-Begriffen (nur Nutzer, schreibt nichts; MIT-Hinweis in NOTICE.md)
 │   └── explain-project/    ganzes Projekt erklären (Onboarding)
+├── WORKFLOW.md             Leitfaden: alle Skills, Hauptweg, Arbeitsregeln für gute Ergebnisse
 ├── templates/PROJEKT-ANWEISUNGEN.md   Vorlage für CLAUDE.md / AGENTS.md im Projekt
 └── install.ps1             Windows nativ: Standalone-Wrapper (Gesamtsetup: `bootstrap.ps1` / `windows/dot.ps1 install`)
 ```
@@ -118,6 +119,8 @@ Aufgabe mit Commits?  /plan-commits  →  /next        ganz autonom?  /plan-comm
 Kleiner Fehler?       /refine fix  →  /fix        Schwerer Fehler?  /diagnose
 Verstehen?            /explain · /explain-project · /wait-what (letzte Nachricht neu erklären)
 ```
+
+**Kompakter Leitfaden mit allen Skills und Arbeitsregeln:** `WORKFLOW.md`.
 
 **Unsicher, welcher Befehl passt?** `/flow <anliegen>` empfiehlt Befehl bzw. Kette mit einer Begründung
 (z. B. „kleiner Bug im Login“ → `/refine fix` → `/fix`). Er führt nichts aus und schreibt keine Datei.
