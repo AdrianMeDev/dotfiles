@@ -895,6 +895,10 @@ class AgentsTests(unittest.TestCase):
                        'other agents'):
             self.assertIn(needle, skill, needle)
         self.assertNotIn('Claude Code only; started', skill)
+        # vet fix commit: stage guard (SE2) and push/PR gate at the top of the push step (SE3)
+        for needle in ('git status --porcelain', 'git diff --cached --name-only', 'section 4'):
+            self.assertIn(needle, skill.split('3. Fixed findings', 1)[1].split('\n4. ', 1)[0], needle)
+        self.assertIn('\n6. Only on Claude Code, otherwise stop here', skill)
         self.assertLessEqual(len(skill.splitlines()), 100)
         workspace = (SRC / 'skills/agent-workspace/SKILL.md').read_text()
         self.assertIn('commits in every agent', workspace)
