@@ -104,6 +104,10 @@ class AgentsTests(unittest.TestCase):
         self.assertLessEqual(len(text.splitlines()), 80)
         for phrase in ('red', 'green', 'refactor', 'public interface', 'manual check'):
             self.assertIn(phrase, text)
+        for phrase in ('scaffold test', 'keeper test', 'Gerüsttest', 'Bestandstest',
+                       'regression of a fixed bug', 'Blast Radius', 'authorization',
+                       'before the commit suggestion'):
+            self.assertIn(phrase, text)
         for root in (self.claude, self.pi):
             self.assertTrue((root / 'skills/tdd/SKILL.md').is_file())
             self.assertTrue((root / 'skills/tdd/NOTICE.md').is_file())

@@ -31,6 +31,16 @@ One behavior per cycle. Repeat until the step's "Done when" holds. Do not write 
 - Adapted to pass: changing the expected value to match the output, loosening an assertion, or skipping/deleting a failing test. Understand the failure first; if the test is wrong, say why.
 - Copy of the production logic (the test computes the expected value the same way as the code).
 
+## Scaffold and keeper tests
+
+- **Scaffold test** (Gerüsttest): written to drive the cycle or probe a detail; it has served its purpose once green.
+- **Keeper test** (Bestandstest): stays in the suite. A test is a keeper only if it meets at least one criterion:
+  1. behavior through the public interface;
+  2. regression of a fixed bug (always a keeper);
+  3. edge case of code with Blast Radius medium or high (see the `blast-radius` skill);
+  4. authorization or validation rule.
+- Delete scaffold tests **before the commit suggestion**, re-run Verify, and name the deleted tests in the report. Unsure whether a test qualifies: keep it and say so.
+
 ## Bug fixes
 
 Reproduce the bug with a failing test first (regression test), then fix, then confirm the test is green and the neighbouring tests still pass.

@@ -265,7 +265,7 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
 - **Depends on:** M20
 - **Size:** M, ~4 commits
 
-### M22 [ ] Bestandstests statt Testballast
+### M22 [~] Bestandstests statt Testballast
 - **Goal:** Agents committen nur noch Bestandstests; Gerüsttests verschwinden vor jedem Commit-Vorschlag.
 - **Includes:** Begriffe Gerüsttest/Bestandstest und Behaltekriterien in `tdd`; `next`, `fix`, `diagnose` löschen Gerüsttests vor dem Commit-Vorschlag und nennen sie im Bericht; Feld **Tests:** je Schritt in `plan-commits` und je Meilenstein in `plan-roadmap`; Notiz „Testsuiten ausdünnen“ als späterer Kandidat
 - **Tests:** `tests/test_agents.py` prüft Feld **Tests:** in den Planvorlagen und Verweise auf `tdd`
