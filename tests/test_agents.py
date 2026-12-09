@@ -170,6 +170,16 @@ class AgentsTests(unittest.TestCase):
         for rel in ('skills/inspect/STANDARDS.md', 'skills/vet/CORRECTNESS.md'):
             self.assertIn('`codebase-design`', (SRC / rel).read_text(), rel)
 
+    def test_inspect_standards_list_full_smell_baseline_with_severity_rule(self):
+        text = (SRC / 'skills/inspect/STANDARDS.md').read_text()
+        for smell in ('Data clumps', 'Repeated switches', 'Divergent change',
+                      'Message chains', 'Middle man', 'Refused bequest'):
+            self.assertIn(f'**{smell}**', text)
+        self.assertEqual(text.count('→ fix'), 19)
+        self.assertIn('judgement call', text)
+        self.assertIn('at most `minor` unless', text)
+        self.assertIn('Failure scenario', text)
+
     def test_planners_have_tests_field_pointing_to_tdd(self):
         commits = (SRC / 'skills/plan-commits/SKILL.md').read_text()
         roadmap = (SRC / 'skills/plan-roadmap/SKILL.md').read_text()

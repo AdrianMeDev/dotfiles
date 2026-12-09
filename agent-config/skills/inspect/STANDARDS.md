@@ -11,16 +11,26 @@
 
 ## Code smells (names are common vocabulary, descriptions are our own)
 
-- **Long function** – does several things; needs a comment to explain its sections.
-- **Long parameter list** – callers must remember order and meaning.
-- **Duplicated code** – the same logic in two places that will drift.
-- **Large class / module** – many unrelated responsibilities.
-- **Feature envy** – a function mostly works on another module's data.
-- **Primitive obsession** – raw strings or numbers where a small type would carry meaning.
-- **Shotgun surgery** – one change forces edits in many places.
-- **Dead code** – unused branches, parameters, imports, commented-out code.
-- **Speculative generality** – hooks and options nobody uses yet.
-- **Magic values** – unexplained literals.
-- **Unclear naming** – names that hide intent or contradict the glossary.
-- **Weak tests** – new logic without tests, or tests that cannot fail.
-- **Error handling** – swallowed errors, secrets or sensitive data in messages, unvalidated input.
+- **Long function** – does several things; needs a comment to explain its sections. → fix: extract named steps.
+- **Long parameter list** – callers must remember order and meaning. → fix: group related values into one object.
+- **Duplicated code** – the same logic in two places that will drift. → fix: extract one shared helper.
+- **Large class / module** – many unrelated responsibilities. → fix: split by responsibility.
+- **Feature envy** – a function mostly works on another module's data. → fix: move the logic next to the data.
+- **Primitive obsession** – raw strings or numbers where a small type would carry meaning. → fix: introduce a small type.
+- **Shotgun surgery** – one change forces edits in many places. → fix: gather the scattered parts into one module.
+- **Dead code** – unused branches, parameters, imports, commented-out code. → fix: delete it.
+- **Speculative generality** – hooks and options nobody uses yet. → fix: remove what nobody uses.
+- **Magic values** – unexplained literals. → fix: name the literal as a constant.
+- **Unclear naming** – names that hide intent or contradict the glossary. → fix: rename to the intent or glossary term.
+- **Weak tests** – new logic without tests, or tests that cannot fail. → fix: add a test that can fail for the new behavior.
+- **Error handling** – swallowed errors, secrets or sensitive data in messages, unvalidated input. → fix: handle or propagate, validate input, keep sensitive data out of messages.
+- **Data clumps** – the same few values travel together through signatures or fields. → fix: bundle them into one type.
+- **Repeated switches** – the same case distinction on one kind of value appears in several places. → fix: centralize it in one place or use polymorphism.
+- **Divergent change** – one module changes for several unrelated reasons. → fix: split it per reason to change.
+- **Message chains** – a caller walks a long chain (`a.b().c().d()`) and knows the structure behind it. → fix: ask the first object for what you need.
+- **Middle man** – a module only forwards calls and adds nothing. → fix: let callers use the target directly.
+- **Refused bequest** – a subtype ignores or overrides most of what it inherits. → fix: use composition or drop the inheritance.
+
+## Severity
+
+A smell is a judgement call, at most `minor` unless a Failure scenario exists (a concrete input or state in which it causes a wrong result). Project rules override this list.
