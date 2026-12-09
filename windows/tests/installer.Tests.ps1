@@ -394,12 +394,15 @@ Describe 'Windows installer' {
         BeforeAll {
             Use-TestProfile
             $script:repo = Split-Path -Parent $script:source
-            $script:savedDirs = @($env:CLAUDE_CONFIG_DIR, $env:PI_CODING_AGENT_DIR)
+            $script:savedDirs = @($env:CLAUDE_CONFIG_DIR, $env:PI_CODING_AGENT_DIR, $env:CODEX_HOME, $env:PATH)
             $env:CLAUDE_CONFIG_DIR = $null
             $env:PI_CODING_AGENT_DIR = $null
+            $env:CODEX_HOME = $null
+            # No codex executable and no ~/.codex below the test profile: the codex target stays inactive.
+            $env:PATH = Join-Path $script:temporary 'no-codex-in-path'
             $script:agentEntries = @(Get-AgentConfigEntries $script:repo)
         }
-        AfterAll { $env:CLAUDE_CONFIG_DIR, $env:PI_CODING_AGENT_DIR = $script:savedDirs }
+        AfterAll { $env:CLAUDE_CONFIG_DIR, $env:PI_CODING_AGENT_DIR, $env:CODEX_HOME, $env:PATH = $script:savedDirs }
         It 'targets .claude and .pi/agent below USERPROFILE' {
             $claude = Join-Path $env:USERPROFILE '.claude'
             $pi = Join-Path $env:USERPROFILE '.pi/agent'
@@ -412,6 +415,50 @@ Describe 'Windows installer' {
         It '-Only limits the tool' {
             @(Get-AgentConfigEntries $script:repo -Only pi).Path | Should -Not -Match '[\\/]\.claude[\\/]'
             @(Get-AgentConfigEntries $script:repo -Only claude).Path | Should -Not -Match '[\\/]\.pi[\\/]'
+        }
+        It 'has no codex entries and creates no .codex without Codex' {
+            @($script:agentEntries.Path | Where-Object { $_ -match '[\\/]\.codex[\\/]' }).Count | Should -Be 0
+            @(Get-AgentConfigEntries $script:repo -Only codex).Count | Should -Be 0
+            Test-Path (Join-Path $env:USERPROFILE '.codex') | Should -BeFalse
+        }
+        It '-Only codex targets only CODEX_HOME, skills without Claude frontmatter' {
+            $home_ = Join-Path $script:temporary ([guid]::NewGuid().ToString('N') + '/codex home')
+            [IO.Directory]::CreateDirectory($home_) | Out-Null
+            $env:CODEX_HOME = $home_
+            try {
+                $codex = @(Get-AgentConfigEntries $script:repo -Only codex)
+                $codex.Count | Should -BeGreaterThan 0
+                $codex.Path | Should -Not -Match '[\\/]\.(claude|pi)[\\/]'
+                foreach ($path in $codex.Path) { $path.StartsWith($home_) | Should -BeTrue -Because $path }
+                $codex.Path | Should -Contain (Join-Path $home_ 'AGENTS.md')
+                $codex.Path | Should -Contain (Join-Path $home_ 'rules/git.rules')
+                $codex.Path | Should -Contain (Join-Path $home_ 'skills/next/SKILL.md')
+                $codex.Path | Should -Not -Match 'claude-frontmatter'
+                $codex.Path | Should -Not -Match 'default\.rules|config\.toml|auth\.json'
+                $next = @($codex | Where-Object Path -eq (Join-Path $home_ 'skills/next/SKILL.md'))[0]
+                [Convert]::ToBase64String($next.Bytes) | Should -BeExactly ([Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $script:repo 'agent-config/skills/next/SKILL.md'))))
+                @(Get-AgentConfigEntries $script:repo).Path | Should -Contain (Join-Path $home_ 'AGENTS.md')
+            } finally { $env:CODEX_HOME = $null }
+        }
+        It 'codex entries have the same bytes as scripts/agents.py' -Skip:(-not (Get-Command python3 -ErrorAction SilentlyContinue)) {
+            $home_ = Join-Path $script:temporary ([guid]::NewGuid().ToString('N') + '/codex parity')
+            [IO.Directory]::CreateDirectory($home_) | Out-Null
+            $env:CODEX_HOME = $home_
+            try {
+                $code = 'import sys, hashlib; sys.path.insert(0, sys.argv[1]); import agents, pathlib; ' +
+                    'r = agents.render(pathlib.Path(sys.argv[2])); ' +
+                    '[print(k, hashlib.sha256(v).hexdigest()) for k, v in sorted(r[\'codex\'].items())]'
+                $lines = @(& python3 -I -c $code (Join-Path $script:repo 'scripts') $script:repo)
+                $lines.Count | Should -BeGreaterThan 0
+                $entries = @(Get-AgentConfigEntries $script:repo -Only codex)
+                $entries.Count | Should -Be $lines.Count
+                foreach ($line in $lines) {
+                    $rel, $hash = $line -split ' '
+                    $entry = @($entries | Where-Object Path -eq (Join-Path $home_ $rel))[0]
+                    $actual = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($entry.Bytes)).Replace('-', '').ToLowerInvariant()
+                    $actual | Should -BeExactly $hash -Because $rel
+                }
+            } finally { $env:CODEX_HOME = $null }
         }
         It 'dry run lists the agent targets and writes nothing' {
             $before = Test-Path (Join-Path $env:USERPROFILE '.claude')
@@ -429,6 +476,7 @@ Describe 'Windows installer' {
             $expected = @{}
             foreach ($line in $lines) {
                 $tool, $rel, $hash = $line -split ' '
+                if ($tool -eq 'codex') { continue } # inactive without Codex, covered separately
                 $root = if ($tool -eq 'claude') { '.claude' } else { '.pi/agent' }
                 $expected[(Join-Path (Join-Path $env:USERPROFILE $root) $rel)] = $hash
             }

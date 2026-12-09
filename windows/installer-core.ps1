@@ -352,14 +352,19 @@ function Get-FlowConfigEntry {
 }
 
 # Mirrors scripts/agents.py render(): Claude-only frontmatter goes after line 1 of each top-level SKILL.md.
+# Codex gets the pi skills; its target is active only if its root exists or `codex` is in PATH (like roots() there).
 function Get-AgentConfigEntries {
-    param([string]$Repo, [ValidateSet('all', 'pi', 'claude')] [string]$Only = 'all')
+    param([string]$Repo, [ValidateSet('all', 'pi', 'claude', 'codex')] [string]$Only = 'all')
     $src = Join-Path $Repo 'agent-config'
     $roots = @{
         claude = if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { Join-Path $env:USERPROFILE '.claude' }
         pi     = if ($env:PI_CODING_AGENT_DIR) { $env:PI_CODING_AGENT_DIR } else { Join-Path $env:USERPROFILE '.pi/agent' }
+        codex  = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $env:USERPROFILE '.codex' }
     }
-    $tools = if ($Only -eq 'all') { @('claude', 'pi') } else { @($Only) }
+    $codexPresent = (Test-Path -LiteralPath $roots.codex) -or [bool](Get-Command 'codex' -ErrorAction SilentlyContinue)
+    $tools = if ($Only -eq 'all') { @('claude', 'pi') + $(if ($codexPresent) { @('codex') } else { @() }) }
+             elseif ($Only -eq 'codex' -and -not $codexPresent) { @() }
+             else { @($Only) }
     $files = {
         param([string]$Base)
         foreach ($file in Get-ChildItem -LiteralPath $Base -Recurse -File | Sort-Object FullName) {
