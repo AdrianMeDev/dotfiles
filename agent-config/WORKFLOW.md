@@ -29,6 +29,7 @@ Kurzfassung für den Alltag. Details und Optionen: `README.md` Abschnitt 4. Unsi
 | Prüfen | `/vet` | eine Review-Runde, nur wichtige Befunde, behebt Kleines | `.agent/reviews/` |
 | Prüfen | `/inspect` | volles Review: Standards, Spec, Security | `.agent/reviews/` |
 | Prüfen | `/impact` | Review-Leitfaden für Diff oder PR, auch fremde | `.agent/reviews/` |
+| Abschließen | `/jourfix` | Kurzfassung für Jour Fixe (Mi allgemein, Do Projekt) und Ticket-Antwort zum Kopieren | `.agent/jourfix/<datum>-<slug>.md` |
 | Abschließen | `/pr` | PR-Beschreibung mit Merge Danger | `.agent/pr-body.md` + `gh`-Befehl |
 | Lernen | `/explain` | Code so erklären, dass du ihn selbst änderst | Erklärung |
 | Lernen | `/explain-project` | ganzes Projekt für Einsteiger | Erklärung |
@@ -56,6 +57,7 @@ Plan                /plan-commits  →  Plan lesen, anpassen, freigeben
 Umsetzung           /clear → /next → prüfen → selbst committen → /clear → /next → …
 Plan fertig         /vet <base>  →  (optional /inspect <base>, /impact <base>)
 PR                  /pr  →  gh-Befehl selbst ausführen
+Jour Fixe / Ticket  /jourfix  →  Text kopieren, Ticket-Antwort selbst posten
 Danach              /retro
 ```
 
@@ -117,5 +119,6 @@ Kleine Aufgabe: `/fix` oder `/plan-commits` → `/next` → committen. Fehler: k
 /next   → … (Schritt 2 bis 5)
 /vet <base>                              → Befunde, kleine werden behoben, du committest
 /pr                                      → .agent/pr-body.md, gh-Befehl selbst ausführen
+/jourfix                                 → .agent/jourfix/…md: Do-Teil, Mi-Teil, Ticket-Antwort
 /retro                                   → Verbesserungen für Skills und CLAUDE.md
 ```

@@ -5,7 +5,7 @@
 | Einsatz | private Projekte | Arbeit |
 | Modell | lokal über Ollama (nichts verlässt den Rechner) | Claude (`sonnet`, bei Bedarf `/model opus`) |
 | Sicherheit | **fragt nicht vor Befehlen** – Regeln stehen nur als Anweisung in `AGENTS.md` | Berechtigungsregeln: erlauben / nachfragen / verbieten |
-| Befehle (gleich in beiden) | `/flow` `/grill` `/refine` `/plan-roadmap` `/plan-commits` `/next` `/next-all` `/pr` `/fix` `/diagnose` `/inspect` `/vet` `/impact` `/retro` `/explain` `/explain-project` `/wait-what` | `/flow` `/grill` `/refine` `/plan-roadmap` `/plan-commits` `/next` `/next-all` `/pr` `/fix` `/diagnose` `/inspect` `/vet` `/impact` `/retro` `/explain` `/explain-project` `/wait-what` |
+| Befehle (gleich in beiden) | `/flow` `/grill` `/refine` `/plan-roadmap` `/plan-commits` `/next` `/next-all` `/pr` `/jourfix` `/fix` `/diagnose` `/inspect` `/vet` `/impact` `/retro` `/explain` `/explain-project` `/wait-what` | `/flow` `/grill` `/refine` `/plan-roadmap` `/plan-commits` `/next` `/next-all` `/pr` `/jourfix` `/fix` `/diagnose` `/inspect` `/vet` `/impact` `/retro` `/explain` `/explain-project` `/wait-what` |
 | In Zed | `<space> a p` | `<space> a c` |
 
 Codex ist ein drittes Ziel (siehe Abschnitt 1): dieselben Skills, aufgerufen als `$name`.
@@ -17,7 +17,7 @@ agent-config/
 │   ├── models.json         Ollama-Modelle (Kontext, Tokens)
 │   ├── AGENTS.md           globale Anweisungen (privat)
 │   ├── themes/             tokyo-night.json (Tokyo Night)
-│   └── prompts/            /flow /grill /refine /plan-roadmap /plan-commits /next /next-all /pr /fix /diagnose /inspect /vet /impact /retro /explain /explain-project /wait-what /commit
+│   └── prompts/            /flow /grill /refine /plan-roadmap /plan-commits /next /next-all /pr /jourfix /fix /diagnose /inspect /vet /impact /retro /explain /explain-project /wait-what /commit
 ├── claude/                 → ~/.claude/
 │   ├── settings.json       Modell, Theme (dark-ansi), Vim, Berechtigungen, Statusline
 │   ├── statusline.sh       Statusline: Modell, Kontext %, Tokens/150k (Bash ohne jq, nur Claude Code)
@@ -35,6 +35,7 @@ agent-config/
 │   ├── next/               genau einen Schritt umsetzen, dann für Commit stoppen
 │   ├── next-all/           ganzen Plan abarbeiten, committen, /vet mit Fix-Commit; Push + Draft-PR nur Claude Code (Body nach `pr`)
 │   ├── pr/                 PR-Body (Ticket, Umsetzung, Tests, Merge Danger) → .agent/pr-body.md + gh-Befehl zum Ausführen durch dich (MIT-Hinweis in NOTICE.md)
+│   ├── jourfix/            Jour-Fixe-Zusammenfassung (Projekt + Allgemein) und Ticket-Antwort → .agent/jourfix/ (nur Text zum Kopieren)
 │   ├── fix/                kleine Korrektur: Test zuerst, ein Commit-Vorschlag, Stopp
 │   ├── diagnose/           schwerer Fehler: rote Feedback-Schleife → Hypothesen → Fix + Regressionstest, Befund in notes.md
 │   ├── blast-radius/       Referenz: Kriterien für Blast Radius und Review-Fokus (kein Befehl)
@@ -117,6 +118,7 @@ okay, wenn alles in Git ist; für fremde Repos pi in einem Container laufen lass
 Idee unklar?          /grill  →  großes Vorhaben?  /plan-roadmap  →  /plan-commits  →  /next → committen → …  →  /vet  →  /retro
 Aufgabe mit Commits?  /plan-commits  →  /next        ganz autonom?  /plan-commits  →  /next-all  →  Draft-PR prüfen (pi: Commits prüfen)
 Kleiner Fehler?       /refine fix  →  /fix        Schwerer Fehler?  /diagnose
+Jour Fixe / Ticket?   /jourfix
 Verstehen?            /explain · /explain-project · /wait-what (letzte Nachricht neu erklären)
 ```
 

@@ -34,6 +34,7 @@ Take the first row that fits the concern:
 | Fix a finding from an inspect report | `Fix: small` -> `/fix <report>#small` (bundle) or `/fix <report>#<id>`; `Fix: plan` -> `/plan-commits` |
 | What a change or colleague's PR touches, where to look first | `/impact <ref\|PR-number>` |
 | PR description for a finished plan or branch | `/pr` |
+| Summary for the Jour Fixe and a reply to the ticket | `/jourfix` |
 | Improve skills, checks or control files after a milestone | `/retro` |
 | Understand a change, plan step or file | `/explain` |
 | Understand a whole project | `/explain-project` |

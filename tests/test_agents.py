@@ -164,6 +164,19 @@ class AgentsTests(unittest.TestCase):
         for name in ('next', 'plan-commits', 'plan-roadmap', 'explain', 'inspect'):
             self.assertTrue(any('craft-principles' in f.read_text() for f in (SRC / 'skills' / name).glob('*.md')), name)
 
+    def test_jourfix_skill_rendered_and_registered(self):
+        self.run_agents()
+        text = (SRC / 'skills/jourfix/SKILL.md').read_text()
+        self.assertLessEqual(len(text.splitlines()), 80)
+        for phrase in ('.agent/jourfix/', 'Projekt-Jour-Fixe', 'Allgemein-Jour-Fixe', 'Ticket-Antwort', 'Never post'):
+            self.assertIn(phrase, text)
+        for root in (self.claude, self.pi):
+            self.assertTrue((root / 'skills/jourfix/SKILL.md').is_file())
+        self.assertIn('`jourfix` skill', (self.pi / 'prompts/jourfix.md').read_text())
+        self.assertIn('`/jourfix`', (SRC / 'skills/flow/SKILL.md').read_text())
+        self.assertIn('jourfix/', (SRC / 'skills/agent-workspace/SKILL.md').read_text())
+        self.assertIn('`/jourfix`', (REPO / 'CHEATSHEET.md').read_text())
+
     def test_plan_commits_template_has_risk_and_blast_radius_pointer(self):
         text = (SRC / 'skills/plan-commits/SKILL.md').read_text()
         for phrase in ('- **Risk:** low|medium|high', '`blast-radius`', 'without a Risk field'):
