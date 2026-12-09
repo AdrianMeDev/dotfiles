@@ -1,4 +1,4 @@
-# pi (privat, lokal) + Claude Code (Arbeit) – Konfiguration, Commit-Workflow & Erklär-Skills
+# pi (privat, lokal) + Claude Code (Arbeit) + Codex – Konfiguration, Commit-Workflow & Erklär-Skills
 
 | | **pi** | **Claude Code** |
 |---|---|---|
@@ -7,6 +7,8 @@
 | Sicherheit | **fragt nicht vor Befehlen** – Regeln stehen nur als Anweisung in `AGENTS.md` | Berechtigungsregeln: erlauben / nachfragen / verbieten |
 | Befehle (gleich in beiden) | `/flow` `/grill` `/refine` `/plan-roadmap` `/plan-commits` `/next` `/next-all` `/fix` `/diagnose` `/inspect` `/vet` `/impact` `/retro` `/explain` `/explain-project` | `/flow` `/grill` `/refine` `/plan-roadmap` `/plan-commits` `/next` `/next-all` `/fix` `/diagnose` `/inspect` `/vet` `/impact` `/retro` `/explain` `/explain-project` |
 | In Zed | `<space> a p` | `<space> a c` |
+
+Codex ist ein drittes Ziel (siehe Abschnitt 1): dieselben Skills, aufgerufen als `$name`.
 
 ```
 agent-config/
@@ -20,7 +22,10 @@ agent-config/
 │   ├── settings.json       Modell, Theme (dark-ansi), Vim, Berechtigungen, Statusline
 │   ├── statusline.sh       Statusline: Modell, Kontext %, Tokens/150k (Bash ohne jq, nur Claude Code)
 │   └── CLAUDE.md           globale Anweisungen (Arbeit)
-├── skills/                 → in beide Tools (Englisch, antworten in deiner Sprache)
+├── codex/                  → ~/.codex/ (oder $CODEX_HOME; nur wenn Codex vorhanden)
+│   ├── AGENTS.md           globale Anweisungen (`/x` in Skills heißt `$x`, Skills im pi-Pfad ohne Subagents)
+│   └── rules/git.rules     Execpolicy: `git push|merge|rebase`, `gh pr`, `gh issue`, `glab` verboten, `git commit` fragt nach
+├── skills/                 → in alle Tools (Englisch, antworten in deiner Sprache)
 │   ├── agent-workspace/    Referenz: `.agent/`-Layout, Git-Regel, Kontextbudget (kein Befehl)
 │   ├── flow/               Router: empfiehlt zum Anliegen den passenden Befehl bzw. die Befehlskette (ändert nichts)
 │   ├── grill/              Interview in Runden → Glossar und ADRs (MIT-Hinweis in NOTICE.md)
@@ -51,12 +56,14 @@ dot install --only agents            # Linux / WSL: Config nach ~/.claude und ~/
 dot install --only agents --backup   # abweichende Dateien sichern und ersetzen
 dot install                          # alles, inkl. Claude Code und pi (Modul apps)
 ```
+**Codex als drittes Ziel:** `agents` rendert nach `~/.codex` (bzw. `$CODEX_HOME`) nur, wenn dieses Verzeichnis existiert oder `codex` im PATH liegt; sonst entsteht nichts unter `~/.codex`. Geschrieben werden `AGENTS.md`, `rules/git.rules` und `skills/` (ohne Claude-Frontmatter, byte-gleich zu pi). Nie angefasst werden `config.toml`, `auth.json` und `rules/default.rules` (Codex schreibt sie selbst); `skills/.system` bleibt unberührt, verwaltet wird `skills/synced`. Handgepflegte Dateien ersetzt nur `--backup`. Skills rufst du in Codex als `$next`, `$vet` usw. auf; Codex folgt dem pi-Pfad (keine Subagents, Achsen nacheinander). Windows: `.\agent-config\install.ps1 -Only codex`; `dot update` ruft `codex update`, falls `codex` im PATH ist.
+**Grenze von `git.rules`:** `prefix_rule` prüft nur Präfixe. `git -C <dir> push` (Option vor dem Unterbefehl) wird nicht erkannt; Aliase und Skripte sind ebenfalls nicht abgedeckt. Wie bei pi bleibt die Regel dort Anweisung in `AGENTS.md`.
 Das Modul `agents` rendert die Skills (Claude-Frontmatter aus `claude-frontmatter.txt`) und ist
 idempotent; `dot update` aktualisiert Tools und Agenten, `dot doctor` meldet lokale Abweichungen.
 Ollama: `dot install --only apps --extras ollama,ollama-models`.
 Windows nativ: `.\bootstrap.ps1` bzw. `.\windows\dot.ps1 install` aus dem Repo-Root (nur
 Agent-Config ohne Gesamtsetup: `.\agent-config\install.ps1` als Standalone-Wrapper). **Arbeitest du
-in WSL** (auch über Zed), installiere in WSL – dort laufen pi und Claude Code. Backups liegen
+in WSL** (auch über Zed), installiere in WSL – dort laufen pi, Claude Code und Codex. Backups liegen
 unter `~/.local/state/dotfiles/backups/`.
 
 ## 2. pi lokal einrichten

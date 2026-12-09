@@ -7,7 +7,7 @@ Linux-Dotfiles mit einem Befehl ein. Die Windows-Taskleiste bleibt erhalten.
 GlazeWM bildet mit neun Workspaces den Hyprland-Desktop unter Linux nach
 (Vertrag: `manifests/keybindings.tsv`, Hyprland = GlazeWM); es ersetzt keinen
 vollständigen Desktop. Außerdem werden Windows-Dark-Mode, das Flow-Theme und die
-Agent-Konfigurationen für Claude Code und Pi nativ unter Windows eingerichtet.
+Agent-Konfigurationen für Claude Code, Pi und (falls vorhanden) Codex nativ unter Windows eingerichtet.
 
 Für die Einrichtung ohne Setup- und Startskripte gibt es die separate
 [Anleitung zur manuellen Installation](MANUAL.md).
@@ -121,7 +121,7 @@ ist daher nicht vorgesehen.
 | `%USERPROFILE%\.glzr\zebar\` | Zebar-Einstellungen und eigenes `dotfiles`-Widget-Paket |
 | `%LOCALAPPDATA%\Microsoft\Windows\Fonts\` | Benutzer-Fonts; Registrierung unter `HKCU\Software\Microsoft\Windows NT\CurrentVersion\Fonts` |
 | `%APPDATA%\FlowLauncher\Themes\TokyoNight.xaml` | Flow-Theme Tokyo Night aus `windows/flow/TokyoNight.xaml`; in `Settings.json` als `Theme` gesetzt |
-| `%USERPROFILE%\.claude\` und `%USERPROFILE%\.pi\agent\` | Native Agent-Konfiguration aus `agent-config/` (Claude Code bzw. Pi; Skills, Templates, Claude-Frontmatter). Überschreibbar über `CLAUDE_CONFIG_DIR` und `PI_CODING_AGENT_DIR` |
+| `%USERPROFILE%\.claude\`, `%USERPROFILE%\.pi\agent\` und `%USERPROFILE%\.codex\` | Native Agent-Konfiguration aus `agent-config/` (Claude Code, Pi bzw. Codex, Letzteres nur wenn vorhanden bzw. `codex` im PATH; nur `.\agent-config\install.ps1 -Only codex`; `config.toml`/`auth.json`/`rules/default.rules` bleiben unberührt; Pester für `-Only codex` läuft nur in der Windows-CI, lokal ohne pwsh nicht verifiziert; Skills, Templates, Claude-Frontmatter). Überschreibbar über `CLAUDE_CONFIG_DIR` und `PI_CODING_AGENT_DIR`, `CODEX_HOME` |
 | `HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize` | Windows Dark Mode: `AppsUseLightTheme` und `SystemUsesLightTheme` = 0 (ohne Administratorrechte; bei abweichenden Werten sichert `-Backup` den Schlüssel als `.reg` unter `%LOCALAPPDATA%\dotfiles\backup`) |
 | `%LOCALAPPDATA%\Vial\` | Portables Vial-Release (`Vial.exe`, `.version`-Marker) plus Startmenü-Verknüpfung `Vial.lnk` |
 | Windows-Autostartordner | `Dotfiles-GlazeWM.vbs`, startet GlazeWM ohne Konsolenfenster |

@@ -143,7 +143,7 @@ Die `dev: …`-Tasks und Debug-Konfigurationen kommen aus den Projektvorlagen
 | `Alt-w`                    | Nächstes Wort der Prediction annehmen            | Lücke                    |
 | Visual: `S`, dann Zeichen  | Auswahl umschließen                              | ja (`vim.surround`)      |
 
-Anmeldung bei Claude einmalig mit `claude`. Die Befehle aus `agent-config/` gelten in Claude Code und pi:
+Anmeldung bei Claude einmalig mit `claude`. Die Befehle aus `agent-config/` gelten in Claude Code und pi; in Codex (falls installiert) heißen sie `$next`, `$vet`, `$plan-commits` usw. (Skills, kein Slash, keine Subagents; `git push` gesperrt, `git commit` fragt):
 
 | Befehl            | Wann                                        | Ergebnis / Datei                         |
 | ----------------- | ------------------------------------------- | ---------------------------------------- |

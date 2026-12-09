@@ -64,7 +64,7 @@ Nach der Installation steht `dot` (Stow-Paket `dot`, `~/.local/bin/dot`) bereit:
 | Befehl | Wirkung |
 | --- | --- |
 | `dot install [OPTIONEN]` | ruft `install.sh` mit den Optionen auf |
-| `dot update [--dry-run] [--profile …]` | aktualisiert Systempakete, mise-Tools, Flatpaks, zsh-Plugins sowie Claude Code, pi und die Agent-Config |
+| `dot update [--dry-run] [--profile …]` | aktualisiert Systempakete, mise-Tools, Flatpaks, zsh-Plugins sowie Claude Code, pi, Codex (`codex update`, falls vorhanden) und die Agent-Config |
 | `dot doctor` | read-only; prüft Tool-Versionen, mise, Stow-Links, Hyprland/Waybar (Version, Lua-Config, fehlende Desktop-Tools), Vial/udev, Git-Identität, fnm-Überreste und Abweichungen der Agent-Config; Exit 1 bei `[FEHLER]` |
 | `dot editor-template [--dry-run] [--backup] angular\|django\|dotnet <PFAD>` | kopiert die Projektvorlage nach `<PFAD>/.zed/` und `<PFAD>/.vscode/` (Alias: `dot zed-template`) |
 
@@ -109,7 +109,7 @@ Fremde Verzeichnis-Symlinks müssen vorab manuell aufgelöst werden; der Install
 | `theme` | GTK/Qt dunkel, Cursor, Icons und Wallpaper (siehe [Theme-Modul](#theme-modul)); gleiche Bedingungen wie `desktop` |
 | `corne` | Vial-GUI (Arch: `vial-appimage` aus dem AUR; Fedora/Debian x86_64: entpacktes AppImage mit SHA-256-Prüfung nach `~/.local/opt/vial`) und `/etc/udev/rules.d/99-vial.rules`; nur Profil `desktop`, nicht unter WSL (siehe [Corne-Doku](docs/CORNE.md)) |
 | `dotfiles` | Konfliktprüfung, Git-Identität, optionale Backups, Stow-Verlinkung und Login-Shell-Rückfrage |
-| `agents` | rendert `agent-config/` nach `~/.claude` und `~/.pi/agent` (Claude-Frontmatter der Skills wird eingefügt, `claude-frontmatter.txt` nicht kopiert); abweichende Dateien nur mit `--backup` ersetzt, idempotent |
+| `agents` | rendert `agent-config/` nach `~/.claude`, `~/.pi/agent` und, nur wenn Codex vorhanden ist, `~/.codex` bzw. `$CODEX_HOME` (ohne `config.toml`/`auth.json`/`rules/default.rules`; Windows: `install.ps1 -Only codex`) (Claude-Frontmatter der Skills wird eingefügt, `claude-frontmatter.txt` nicht kopiert); abweichende Dateien nur mit `--backup` ersetzt, idempotent |
 
 **Keyring:** `gnome-keyring` stellt den Secret Service (`org.freedesktop.secrets`) bereit. Ohne PAM-Integration im Display-Manager fragt es bei der ersten Nutzung (Brave, Zed, `gh`) nach einem Keyring-Passwort.
 
@@ -368,9 +368,9 @@ Claude Code und pi laufen als ACP-Agents im Editor (Befehlspalette `zed: acp reg
 sie starten nie automatisch. Details: [`zed-config/README.md`](zed-config/README.md).
 
 **Agents (`agent-config/`):** das `agents`-Modul rendert die Konfiguration nach `~/.claude` (Claude Code,
-Arbeit) und `~/.pi/agent` (pi, privat, lokal über Ollama). Beide teilen die Befehle `/flow`, `/grill`, `/refine`, `/plan-roadmap`,
+Arbeit) und `~/.pi/agent` (pi, privat, lokal über Ollama); Codex (`~/.codex`) kommt dazu, wenn es installiert ist (Skills dort als `$next`, `$vet`; `git push` gesperrt, `git commit` fragt). Alle teilen die Befehle `/flow`, `/grill`, `/refine`, `/plan-roadmap`,
 `/plan-commits`, `/next`, `/next-all`, `/fix`, `/diagnose`, `/inspect`, `/vet`, `/retro`, `/explain`, `/explain-project`;
-`/next-all` arbeitet den ganzen Plan ab und endet mit `/vet` (Claude Code: dann Push + Draft-PR, pi: nur Commits). `dot update` aktualisiert Claude Code, pi und die
+`/next-all` arbeitet den ganzen Plan ab und endet mit `/vet` (Claude Code: dann Push + Draft-PR, pi: nur Commits). `dot update` aktualisiert Claude Code, pi, Codex (falls vorhanden) und die
 Config, `dot doctor` meldet lokale Abweichungen. Anmeldung bei Claude einmalig mit `claude`.
 Details: [`agent-config/README.md`](agent-config/README.md).
 
