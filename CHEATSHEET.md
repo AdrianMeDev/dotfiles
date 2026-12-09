@@ -157,15 +157,15 @@ Anmeldung bei Claude einmalig mit `claude`. Die Befehle aus `agent-config/` gelt
 | `/refine`         | Grobe Aufgabe präzisieren (z. B. `fix`)     | Wiederverwendbarer Prompt               |
 | `/fix`            | Kleine, klare Korrektur                     | Test zuerst, dann Fix                    |
 | `/diagnose`       | Schwerer oder unklarer Fehler               | Ursache und Reproduktion                 |
-| `/inspect`        | Änderungen prüfen (Standards / Spec / Security) | Bericht unter `.agent/reviews/`, Befunde mit Id |
-| `/vet`            | Review nach dem Plan, nur critical/important mit Fehlerszenario | Bericht unter `.agent/reviews/`, vorerst nur melden |
+| `/inspect`        | Auf Abruf: volles Review (Standards / Spec / Security) | Bericht unter `.agent/reviews/`, Befunde mit Id |
+| `/vet`            | Review nach dem Plan, nur critical/important mit Fehlerszenario | Bericht unter `.agent/reviews/`; `Fix: small` test-first, > 5 Befunde: nichts ändern, ein Commit-Vorschlag |
 | `/fix <report>#<id>` | Befunde aus `/inspect` beheben (`Fix: small`); `#small` bündelt | Test zuerst, ein Commit (vor dem Push als `--fixup`); `Fix: plan` -> `/plan-commits` |
 | `/impact`         | Was ein Diff oder PR berührt, wo zuerst lesen | Bericht `.agent/reviews/<datum>-impact-*` |
 | `/retro`          | Nach Meilenstein oder Sitzung               | Verbesserungen unter `.agent/retro/`     |
 | `/explain`        | Code oder letzte Änderung verstehen         | Erklärung im Chat                        |
 | `/explain-project`| In ein Projekt einsteigen                   | Projektüberblick im Chat                 |
 
-Ablauf: `/grill` -> `/plan-roadmap` -> `/plan-commits` -> `/next` (prüfen, selbst committen) -> `/inspect` -> `/fix <report>#small` -> `/retro`.
+Ablauf: `/grill` -> `/plan-roadmap` -> `/plan-commits` -> `/next` (prüfen, selbst committen) -> `/vet` -> `/retro`; `/inspect` + `/fix <report>#small` auf Abruf.
 Autonom (nur Claude Code): `/plan-commits` -> `/next-all` (committet, `/inspect`, Push, Draft-PR) -> PR prüfen und selbst mergen.
 Optional vor dem PR (beide Wege) `/impact <base>`; fremder PR: `/impact <PR-nr>`.
 Referenz-Skills ohne Befehl: `agent-workspace`, `blast-radius`, `tdd`, `writing-for-agents`.

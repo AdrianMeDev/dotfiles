@@ -102,7 +102,7 @@ okay, wenn alles in Git ist; für fremde Repos pi in einem Container laufen lass
 ### Auf einen Blick
 
 ```
-Idee unklar?          /grill  →  großes Vorhaben?  /plan-roadmap  →  /plan-commits  →  /next → committen → …  →  /inspect  →  /retro
+Idee unklar?          /grill  →  großes Vorhaben?  /plan-roadmap  →  /plan-commits  →  /next → committen → …  →  /vet  →  /retro
 Aufgabe mit Commits?  /plan-commits  →  /next        ganz autonom (nur Claude Code)?  /plan-commits  →  /next-all  →  Draft-PR prüfen
 Kleiner Fehler?       /refine fix  →  /fix        Schwerer Fehler?  /diagnose
 Verstehen?            /explain · /explain-project
@@ -122,6 +122,7 @@ Drei Ebenen, jede mit eigener Datei:
 | Prompt schärfen (optional) | `/refine <roadmap\|commits\|fix> <text>` | `.agent/prompts/<slug>.md` | Ziel, Kontext, Akzeptanzkriterien, Grenzen, Glossarbegriffe |
 | Kleine Korrektur | `/fix <prompt-pfad\|text>` | Code + dein Commit | Test zuerst, minimaler Fix, ein Commit, Stopp |
 | Schwerer Fehler | `/diagnose <prompt-pfad\|text>` | Code + dein Commit, Befund in `.agent/notes.md` | rote Feedback-Schleife, Hypothesen, Fix + Regressionstest, Stopp |
+| Review-Runde | `/vet [base]` | `.agent/reviews/<datum>-vet-<slug>.md` | nur `critical`/`important` mit Fehlerszenario (Korrektheit, Spec, Security); `Fix: small` wird test-first behoben, ein Commit-Vorschlag |
 | Prüfen | `/inspect [base] [prompt-pfad]` | `.agent/reviews/<datum>-<slug>.md` | getrennt: Standards, Spec und Security; Befunde mit Id und `Fix: small\|plan`, keine Codeänderung |
 | Einordnen | `/impact [ref\|PR-nr]` | `.agent/reviews/<datum>-impact-<slug>.md` | Aufrufer, Tests, Review-Fokus, Lesereihenfolge; nur lesend, auch für fremde PRs |
 | Verbessern | `/retro [meilenstein\|sitzung]` | `.agent/retro/<datum>-<slug>.md` | priorisierte Vorschläge mit Zielpfad, ändert nichts selbst |
@@ -134,7 +135,8 @@ Drei Ebenen, jede mit eigener Datei:
 /clear
 /next → committen → /next → committen → …
    letzter Schritt: Meilenstein wird in der Roadmap auf [x] gesetzt (im selben Commit)
-/inspect <base>      → Review gegen Standards, Spec und Security (Base-Hash steht im Plan)
+/vet <base>          → Review-Runde (Korrektheit, Spec, Security), behebt kleine Befunde test-first (Base-Hash steht im Plan)
+/inspect <base>      → optional: vollständiges Review gegen Standards, Spec und Security
 /fix .agent/reviews/<datei>.md#small  → alle wichtigen `Fix: small`-Befunde (max. 5; `#minor` für Minor, `SE` nur einzeln) als ein Commit, Test zuerst (größere Befunde: /plan-commits)
 /clear
 /plan-commits        → M1 …
@@ -164,9 +166,9 @@ Drei Ebenen, jede mit eigener Datei:
 | Größe | Kette |
 |---|---|
 | Kleine Korrektur | `/fix` → committen |
-| Kleine bis mittlere Umsetzung | `/plan-commits` → `/next` → committen → … → `/inspect` |
+| Kleine bis mittlere Umsetzung | `/plan-commits` → `/next` → committen → … → `/vet` |
 | Freigegebenen Plan am Stück (nur Claude Code) | `/plan-commits` → `/next-all` → Draft-PR prüfen und selbst mergen |
-| Großes Feature | `/grill` → `/plan-roadmap` → je Meilenstein `/plan-commits` → `/next` … → `/inspect` → `/retro` |
+| Großes Feature | `/grill` → `/plan-roadmap` → je Meilenstein `/plan-commits` → `/next` … → `/vet` → `/retro` |
 | Selbst lernen | `/next coach` (du schreibst den Code, Agent liefert roten Test, Hinweise, Feedback) |
 
 ### Wie tief prüfen?
@@ -177,7 +179,7 @@ Drei Ebenen, jede mit eigener Datei:
 |---|---|
 | Normaler Schritt | `git diff`, zuerst die Stellen aus Review first |
 | Schritt mit `Risk: high` | `git diff` und Review first genügen; `/impact` nicht pro Schritt |
-| Plan komplett | `/inspect <base>` gegen Standards, Spec und Security; optional `/impact <base>` vor dem PR |
+| Plan komplett | `/vet <base>` (nur hohe Befunde, behebt kleine selbst); `/inspect <base>` für das volle Review gegen Standards, Spec und Security; optional `/impact <base>` vor dem PR |
 | Befunde aus `/inspect` | `Fix: small` → `/fix <bericht>#small` (ein Bündel, ein Commit); `Fix: plan` → `/plan-commits` |
 | Fremder PR | `/impact <PR-nr>` (nur lesend) |
 | Code nicht verstanden | `/explain`, oder `/next coach` und selbst schreiben |
@@ -236,8 +238,20 @@ Drei Ebenen, jede mit eigener Datei:
 - **Vor dem Push** schlägt `/fix` bei genau einem Ursprungs-Commit `git commit --fixup=<hash>` vor (dazu `git rebase -i --autosquash <base>`,
   das führst du aus); sonst ein normaler `fix(...)`-Commit.
 - **Erneutes `/inspect`** mit gleichem Fixpunkt verlinkt den alten Bericht (`Previous:`) und listet erledigte Befunde als „resolved since“.
-- `/next` schlägt `/inspect` nach dem letzten Schritt vor. Der Name `inspect` vermeidet den Konflikt mit dem
+- `/next` schlägt `/vet` nach dem letzten Schritt vor; `/inspect` bleibt das Review auf Abruf. Der Name `inspect` vermeidet den Konflikt mit dem
   eingebauten `/review` von Claude Code.
+
+### `/vet`
+
+```
+/vet main       → eine Review-Runde seit main
+/vet            → Fixpunkt aus dem `Base:`-Hash des Plans, sonst main
+```
+
+- **Schwelle:** nur `critical` und `important`; `minor` wird weder gesucht noch gemeldet. Jeder Befund braucht ein **Failure scenario** (konkrete Eingabe oder Abfolge und was der Nutzer sieht), sonst ist es kein Befund.
+- **Drei Achsen, getrennt:** Korrektheit (`skills/vet/CORRECTNESS.md`, Ids `CO<n>`), Spec (`SP<n>`) und Security (`skills/inspect/SECURITY.md`, `SE<n>`). Claude Code startet je Achse einen frischen Subagenten, pi prüft nacheinander. Bericht unter `.agent/reviews/<datum>-vet-<slug>.md` im Format von `inspect`.
+- **Beheben im selben Lauf:** `Fix: small` test-first (roter Regressionstest bleibt als Bestandstest), Status `fixed (uncommitted)`, am Ende ein Commit-Vorschlag mit allen Ids. Mehr als 5 Befunde: nichts ändern, auflisten (`/plan-commits`). `Fix: plan` wird nur gelistet. Security-`critical` fragt vorher einzeln nach.
+- **Unterschied zu `/inspect`:** `/inspect` prüft zusätzlich Standards, meldet auch `minor` und ändert nie Code; `/vet` ist die kurze Runde vor dem PR. Beide führen keine Git-Schreibaktion aus.
 
 ### `/retro`
 
