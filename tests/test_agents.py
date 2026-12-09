@@ -151,6 +151,19 @@ class AgentsTests(unittest.TestCase):
         self.assertIn('user-invocable: false', (self.claude / 'skills/codebase-design/SKILL.md').read_text())
         self.assertNotIn('user-invocable', (self.pi / 'skills/codebase-design/SKILL.md').read_text())
 
+    def test_craft_principles_skill_rendered_and_referenced(self):
+        self.run_agents()
+        text = (SRC / 'skills/craft-principles/SKILL.md').read_text()
+        self.assertLessEqual(len(text.splitlines()), 80)
+        for phrase in ('ETC', 'DRY', 'Orthogonality', 'Crash early', 'Tracer bullet', 'Learn'):
+            self.assertIn(phrase, text)
+        for root in (self.claude, self.pi):
+            self.assertTrue((root / 'skills/craft-principles/SKILL.md').is_file())
+        self.assertIn('user-invocable: false', (self.claude / 'skills/craft-principles/SKILL.md').read_text())
+        self.assertNotIn('user-invocable', (self.pi / 'skills/craft-principles/SKILL.md').read_text())
+        for name in ('next', 'plan-commits', 'plan-roadmap', 'explain', 'inspect'):
+            self.assertTrue(any('craft-principles' in f.read_text() for f in (SRC / 'skills' / name).glob('*.md')), name)
+
     def test_plan_commits_template_has_risk_and_blast_radius_pointer(self):
         text = (SRC / 'skills/plan-commits/SKILL.md').read_text()
         for phrase in ('- **Risk:** low|medium|high', '`blast-radius`', 'without a Risk field'):
@@ -175,7 +188,7 @@ class AgentsTests(unittest.TestCase):
         for smell in ('Data clumps', 'Repeated switches', 'Divergent change',
                       'Message chains', 'Middle man', 'Refused bequest'):
             self.assertIn(f'**{smell}**', text)
-        self.assertEqual(text.count('→ fix'), 19)
+        self.assertEqual(text.count('→ fix'), 27)
         self.assertIn('judgement call', text)
         self.assertIn('at most `minor` unless', text)
         self.assertIn('Failure scenario', text)

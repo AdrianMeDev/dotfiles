@@ -34,7 +34,7 @@ Three planning levels work together:
 
 Rules for every milestone:
 - **One milestone ≈ one `/plan-commits` run ≈ 3–8 commits.** Bigger → split it.
-- **Vertical slices:** each milestone delivers something usable or demoable end to end (e.g. data → API → UI for one use case), not a horizontal layer like "all models" or "all screens".
+- **Vertical slices:** each milestone delivers something usable or demoable end to end (e.g. data → API → UI for one use case), not a horizontal layer like "all models" or "all screens". The first slice is a tracer bullet (`craft-principles`).
 - **Order by dependency, then risk, then value:** riskiest unknowns early, the core use case before nice-to-haves.
 - **Greenfield app:** start with **M0 – walking skeleton**: project scaffold, lint, format, tests, a trivial end-to-end path (e.g. one page that calls one endpoint), CI, and dev tooling (Zed tasks/debug configs if used). Nothing else.
 - **Large feature in an existing app:** consider a feature flag or a non-wired first slice, and data migrations as their own early milestone.

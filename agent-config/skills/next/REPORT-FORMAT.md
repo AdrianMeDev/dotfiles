@@ -5,7 +5,7 @@ Compact, about 30 lines, in the user's language. Terms per `.agent/GLOSSARY.md`.
 - **Step n/N done:** `<commit message>`
 - **Changed:** each file with one line on what changed
 - **Review first:** at most 3 places, highest Blast Radius first (`blast-radius` skill): `file:line` – criterion. If wrong: <one line>. Nothing matches → "No high-risk places."
-- **Learn:** at most 3 concepts or patterns that are new in this step: `file:line` – one line each. Full explanation: `/explain`. Nothing new → omit.
+- **Learn:** at most 3 concepts, patterns or `craft-principles` that this step applies or breaks on purpose: `file:line` – one line each, for a principle in the form of the skill (problem solved, before/after). Full explanation: `/explain`. Nothing new → omit.
 - **Decisions:** at most 2 choices you made without being told by the plan or the user: chosen / alternative / why, one line each. None → omit.
 - **Red test:** the failing output from before the implementation (test name and the key error line). No test possible → name the manual check instead.
 - **Removed scaffold tests:** tests deleted before this suggestion per the `tdd` skill (name each, one line why); none → "none". Kept doubtful tests: say so.

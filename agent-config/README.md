@@ -39,6 +39,7 @@ agent-config/
 │   ├── diagnose/           schwerer Fehler: rote Feedback-Schleife → Hypothesen → Fix + Regressionstest, Befund in notes.md
 │   ├── blast-radius/       Referenz: Kriterien für Blast Radius und Review-Fokus (kein Befehl)
 │   ├── codebase-design/    Referenz: tiefe Module, Interface, Seam, erst wiederverwenden (kein Befehl; MIT-Hinweis in NOTICE.md)
+│   ├── craft-principles/   Referenz: kleine Funktionen, ETC, DRY, Orthogonalität, Crash early, Tracer Bullets; Lernhinweis im Report (kein Befehl)
 │   ├── tdd/                Referenz: rot-grün-refactor, gute/schlechte Tests (kein Befehl; MIT-Hinweis in NOTICE.md)
 │   ├── inspect/            Review auf drei Achsen (Standards, Spec, Security) → .agent/reviews/ (+ STANDARDS.md, REPORT-FORMAT.md)
 │   ├── vet/                Review-Runde mit hoher Schwelle: nur critical/important mit Fehlerszenario → .agent/reviews/ (+ CORRECTNESS.md)

@@ -35,7 +35,7 @@ Keep this order. Skip sections that do not apply instead of filling them.
    Button (cart.component.html:12) → CartService.add() (cart.service.ts:40) → POST /api/cart → CartViewSet.create (views.py:88) → DB
    ```
 4. **The key places in the code** – at most 3–5 short excerpts (≤ 15 lines each), each explained in plain language: what the lines do and why.
-5. **Concepts you need to know** – every language or framework concept that actually appears, in 2–3 sentences: what is it, which problem does it solve, how is it used here. Examples: Angular signals, RxJS observables, dependency injection, Django ORM/QuerySets, middleware, migrations, serializers, C# `async`/`await`, LINQ, Entity Framework, the ASP.NET request pipeline.
+5. **Concepts you need to know** – every language or framework concept that actually appears, in 2–3 sentences: what is it, which problem does it solve, how is it used here. Also the design principles from `craft-principles` that shape this code (name, problem solved, before/after from the diff). Examples: Angular signals, RxJS observables, dependency injection, Django ORM/QuerySets, middleware, migrations, serializers, C# `async`/`await`, LINQ, Entity Framework, the ASP.NET request pipeline.
 6. **Why this way?** – the 1–3 most important design decisions, each with one realistic alternative and the trade-off.
 7. **Pitfalls** – edge cases, what breaks easily, what to watch out for when changing it, known weaknesses or technical debt (name them honestly).
 8. **Try it yourself** – 1–3 concrete steps to see it live: a command, a URL, a test, or "set a breakpoint at `file:line` and inspect variable X".
