@@ -10,17 +10,19 @@ prefix_rule(
 )
 
 prefix_rule(
-    pattern = ["gh", ["pr", "issue"]],
+    pattern = ["gh", ["pr", "issue"], ["create", "merge", "edit", "close", "reopen", "comment", "review", "ready", "delete"]],
     decision = "forbidden",
-    justification = "Pull requests and issues are created and merged by the user.",
-    match = [["gh", "pr", "create"], ["gh", "issue", "create"]],
+    justification = "Pull requests and issues are created and changed by the user; reading (view, list, diff) stays allowed.",
+    match = [["gh", "pr", "create"], ["gh", "pr", "merge", "1"], ["gh", "issue", "create"], ["gh", "issue", "close", "1"]],
+    not_match = [["gh", "pr", "view", "1"], ["gh", "issue", "list"]],
 )
 
 prefix_rule(
-    pattern = ["glab"],
+    pattern = ["glab", ["mr", "issue"], ["create", "merge", "update", "close", "reopen", "note", "delete"]],
     decision = "forbidden",
-    justification = "GitLab actions are run by the user.",
-    match = [["glab", "mr", "create"]],
+    justification = "GitLab merge requests and issues are created and changed by the user; reading stays allowed.",
+    match = [["glab", "mr", "create"], ["glab", "mr", "merge", "1"], ["glab", "issue", "create"]],
+    not_match = [["glab", "mr", "view", "1"], ["glab", "issue", "list"]],
 )
 
 prefix_rule(

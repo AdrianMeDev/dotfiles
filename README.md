@@ -109,7 +109,7 @@ Fremde Verzeichnis-Symlinks müssen vorab manuell aufgelöst werden; der Install
 | `theme` | GTK/Qt dunkel, Cursor, Icons und Wallpaper (siehe [Theme-Modul](#theme-modul)); gleiche Bedingungen wie `desktop` |
 | `corne` | Vial-GUI (Arch: `vial-appimage` aus dem AUR; Fedora/Debian x86_64: entpacktes AppImage mit SHA-256-Prüfung nach `~/.local/opt/vial`) und `/etc/udev/rules.d/99-vial.rules`; nur Profil `desktop`, nicht unter WSL (siehe [Corne-Doku](docs/CORNE.md)) |
 | `dotfiles` | Konfliktprüfung, Git-Identität, optionale Backups, Stow-Verlinkung und Login-Shell-Rückfrage |
-| `agents` | rendert `agent-config/` nach `~/.claude`, `~/.pi/agent` und, nur wenn Codex vorhanden ist, `~/.codex` bzw. `$CODEX_HOME` (ohne `config.toml`/`auth.json`/`rules/default.rules`; Windows: `install.ps1 -Only codex`) (Claude-Frontmatter der Skills wird eingefügt, `claude-frontmatter.txt` nicht kopiert); abweichende Dateien nur mit `--backup` ersetzt, idempotent |
+| `agents` | rendert `agent-config/` nach `~/.claude`, `~/.pi/agent` und, bei vorhandenem Codex `~/.codex` (Details: `agent-config/README.md`) (Claude-Frontmatter der Skills wird eingefügt, `claude-frontmatter.txt` nicht kopiert); abweichende Dateien nur mit `--backup` ersetzt, idempotent |
 
 **Keyring:** `gnome-keyring` stellt den Secret Service (`org.freedesktop.secrets`) bereit. Ohne PAM-Integration im Display-Manager fragt es bei der ersten Nutzung (Brave, Zed, `gh`) nach einem Keyring-Passwort.
 

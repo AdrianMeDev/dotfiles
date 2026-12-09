@@ -24,7 +24,7 @@ agent-config/
 │   └── CLAUDE.md           globale Anweisungen (Arbeit)
 ├── codex/                  → ~/.codex/ (oder $CODEX_HOME; nur wenn Codex vorhanden)
 │   ├── AGENTS.md           globale Anweisungen (`/x` in Skills heißt `$x`, Skills im pi-Pfad ohne Subagents)
-│   └── rules/git.rules     Execpolicy: `git push|merge|rebase`, `gh pr`, `gh issue`, `glab` verboten, `git commit` fragt nach
+│   └── rules/git.rules     Execpolicy: `git push|merge|rebase`, schreibende `gh pr|issue`- und `glab mr|issue`-Befehle verboten (Lesen bleibt erlaubt), `git commit` fragt nach
 ├── skills/                 → in alle Tools (Englisch, antworten in deiner Sprache)
 │   ├── agent-workspace/    Referenz: `.agent/`-Layout, Git-Regel, Kontextbudget (kein Befehl)
 │   ├── flow/               Router: empfiehlt zum Anliegen den passenden Befehl bzw. die Befehlskette (ändert nichts)

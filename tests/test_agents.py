@@ -1035,8 +1035,14 @@ class CodexSourceTests(unittest.TestCase):
 
     def test_git_rules_forbid_push_merge_rebase_and_trackers(self):
         for command in ('git push origin main', 'git push --force', 'git push -u origin x', 'git merge x',
-                        'git rebase main', 'gh pr create', 'gh pr merge 1', 'gh issue create', 'glab mr create'):
+                        'git rebase main', 'gh pr create', 'gh pr merge 1', 'gh pr close 1', 'gh issue create', 'gh issue close 1',
+                        'glab mr create', 'glab mr merge 1', 'glab issue create'):
             self.assertEqual(self.decision(command), 'forbidden', command)
+
+    def test_git_rules_leave_tracker_reads_alone(self):
+        for command in ('gh pr view 1', 'gh pr list', 'gh pr diff 1', 'gh issue view 1', 'gh issue list',
+                        'glab mr view 1', 'glab issue list', 'glab auth status'):
+            self.assertIsNone(self.decision(command), command)
 
     def test_git_rules_prompt_for_commit_and_leave_the_rest(self):
         self.assertEqual(self.decision('git commit -m x'), 'prompt')
