@@ -22,8 +22,12 @@ class AgentsTests(unittest.TestCase):
         self.home.mkdir()
         self.claude = self.home / '.claude'
         self.pi = self.home / '.pi/agent'
-        self.env = {k: v for k, v in os.environ.items() if k not in ('CLAUDE_CONFIG_DIR', 'PI_CODING_AGENT_DIR')}
+        self.env = {k: v for k, v in os.environ.items()
+                    if k not in ('CLAUDE_CONFIG_DIR', 'PI_CODING_AGENT_DIR', 'CODEX_HOME')}
         self.env['HOME'] = str(self.home)
+        self.env['PATH'] = os.pathsep.join(d for d in os.environ.get('PATH', '').split(os.pathsep)
+                                           if d and not (Path(d) / 'codex').exists())
+        self.codex = self.home / '.codex'
         self.backups = self.home / '.local/state/dotfiles/backups'
 
     def tearDown(self):
@@ -931,6 +935,77 @@ class AgentsTests(unittest.TestCase):
         self.assertIn('[modified] claude: settings.json', result.stdout)
         self.assertIn('[missing] pi: AGENTS.md', result.stdout)
         self.assertIn('[ok] claude: CLAUDE.md', result.stdout)
+        self.assertEqual(self.tree(), before)
+
+    def codex_env(self):
+        """Environment with a temp CODEX_HOME that already exists."""
+        root = self.home / 'codex-home'
+        root.mkdir()
+        return root, dict(self.env, CODEX_HOME=str(root))
+
+    def test_codex_renders_into_codex_home(self):
+        root, env = self.codex_env()
+        result = self.run_agents(env=env)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((root / 'AGENTS.md').read_bytes(), (SRC / 'codex/AGENTS.md').read_bytes())
+        self.assertEqual((root / 'rules/git.rules').read_bytes(), (SRC / 'codex/rules/git.rules').read_bytes())
+        self.assertEqual((root / 'skills/next/SKILL.md').read_bytes(), (self.pi / 'skills/next/SKILL.md').read_bytes())
+        self.assertEqual(list(root.rglob('claude-frontmatter.txt')), [])
+        self.assertNotIn('context: fork', (root / 'skills/next/SKILL.md').read_text())
+        self.assertIn('bereits aktuell', self.run_agents(env=env).stdout)
+
+    def test_codex_skill_frontmatter_within_limits(self):
+        root, env = self.codex_env()
+        self.run_agents(env=env)
+        skills = list((root / 'skills').glob('*/SKILL.md'))
+        self.assertTrue(skills)
+        for path in skills:
+            head = path.read_text().split('---')[1]
+            keys = {line.split(':')[0] for line in head.splitlines() if re.match(r'^[a-z-]+:', line)}
+            self.assertEqual(keys, {'name', 'description'}, path)
+            self.assertLessEqual(len(re.search(r'^name: (.*)$', head, re.M).group(1)), 64, path)
+            self.assertLessEqual(len(re.search(r'^description: (.*)$', head, re.M).group(1)), 1024, path)
+
+    def test_no_codex_target_without_codex_root_or_binary(self):
+        result = self.run_agents()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(self.codex.exists())
+        self.assertNotIn('codex', self.run_agents('--status').stdout)
+
+    def test_codex_binary_in_path_activates_default_root(self):
+        bindir = self.home / 'bin'
+        bindir.mkdir()
+        (bindir / 'codex').write_text('#!/bin/sh\n')
+        (bindir / 'codex').chmod(0o755)
+        env = dict(self.env, PATH=str(bindir) + os.pathsep + self.env['PATH'])
+        self.assertEqual(self.run_agents(env=env).returncode, 0)
+        self.assertTrue((self.codex / 'AGENTS.md').is_file())
+
+    def test_codex_unmanaged_files_survive_backup(self):
+        root, env = self.codex_env()
+        unmanaged = {'config.toml': b'model = "x"\n', 'auth.json': b'{"k": 1}\n', 'rules/default.rules': b'allow\n'}
+        for rel, data in unmanaged.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_bytes(data)
+        (root / 'AGENTS.md').write_text('hand-maintained\n')
+        result = self.run_agents('--backup', env=env)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for rel, data in unmanaged.items():
+            self.assertEqual((root / rel).read_bytes(), data, rel)
+        self.assertEqual((root / 'AGENTS.md').read_bytes(), (SRC / 'codex/AGENTS.md').read_bytes())
+
+    def test_status_reports_codex_drift_and_foreign_skills_but_not_synced(self):
+        root, env = self.codex_env()
+        self.run_agents(env=env)
+        (root / 'AGENTS.md').write_text('local\n')
+        for name in ('inbox', 'synced'):
+            (root / 'skills' / name).mkdir()
+        before = self.tree()
+        result = self.run_agents('--status', env=env)
+        self.assertIn('[modified] codex: AGENTS.md', result.stdout)
+        self.assertIn('[ok] codex: rules/git.rules', result.stdout)
+        self.assertIn('[foreign] codex: skills/inbox', result.stdout)
+        self.assertNotIn('synced', result.stdout)
         self.assertEqual(self.tree(), before)
 
 

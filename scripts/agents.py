@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render agent-config/ into ~/.claude and ~/.pi/agent; sync, check and report drift."""
+"""Render agent-config/ into ~/.claude, ~/.pi/agent and (only if Codex exists) ~/.codex; sync, check and report drift."""
 import argparse
 import datetime
 import os
@@ -13,9 +13,10 @@ FRONTMATTER = 'claude-frontmatter.txt'
 LEGACY = {
     'pi': ('skills/erklaeren', 'skills/projekt-erklaeren', 'prompts/plan.md', 'prompts/review.md'),
     'claude': ('skills/erklaeren', 'skills/projekt-erklaeren'),
+    'codex': (),
 }
 # Skill directories managed by the tool itself, tolerated as foreign, never reported.
-MANAGED_SKILLS = {'claude': ('synced',), 'pi': ('synced',)}
+MANAGED_SKILLS = {'claude': ('synced',), 'pi': ('synced',), 'codex': ('synced',)}
 
 
 def source_files(base):
@@ -40,9 +41,9 @@ def inject(skill, frontmatter, label):
 
 
 def render(repo):
-    """Return {tool: {relative path: bytes}} for 'claude' and 'pi'."""
+    """Return {tool: {relative path: bytes}} for 'claude', 'pi' and 'codex' (codex skills like pi)."""
     src = repo / 'agent-config'
-    out = {'claude': {}, 'pi': {}}
+    out = {'claude': {}, 'pi': {}, 'codex': {}}
     for tool in out:
         for rel, path in source_files(src / tool):
             out[tool][rel.as_posix()] = path.read_bytes()
@@ -52,6 +53,7 @@ def render(repo):
         data = path.read_bytes()
         key = 'skills/' + rel.as_posix()
         out['pi'][key] = data
+        out['codex'][key] = data
         extra = path.parent / FRONTMATTER
         if rel.name == 'SKILL.md' and rel.parent.parent == Path('.') and extra.is_file():
             data = inject(data, extra.read_bytes(), key)
@@ -60,11 +62,16 @@ def render(repo):
 
 
 def roots():
+    """Target roots; codex only if its root exists or `codex` is in PATH."""
     home = Path.home()
-    return {
+    found = {
         'claude': Path(os.environ.get('CLAUDE_CONFIG_DIR') or home / '.claude').expanduser().absolute(),
         'pi': Path(os.environ.get('PI_CODING_AGENT_DIR') or home / '.pi/agent').expanduser().absolute(),
     }
+    codex = Path(os.environ.get('CODEX_HOME') or home / '.codex').expanduser().absolute()
+    if codex.exists() or codex.is_symlink() or shutil.which('codex'):
+        found['codex'] = codex
+    return found
 
 
 def check_symlinks(root, target):
@@ -158,7 +165,7 @@ def main():
     args = parser.parse_args()
     repo = Path(__file__).resolve().parents[1]
     root_map = roots()
-    files = render(repo)
+    files = {tool: data for tool, data in render(repo).items() if tool in root_map}
     entries, legacy = analyse(files, root_map)
     if args.status:
         status(entries, legacy, root_map, foreign_skills(files, root_map))
