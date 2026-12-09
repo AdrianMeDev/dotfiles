@@ -15,9 +15,7 @@ LEGACY = {
     'claude': ('skills/erklaeren', 'skills/projekt-erklaeren'),
 }
 # Skill directories tolerated per tool as foreign (tool-managed or a kept local copy), never reported.
-MANAGED_SKILLS = {'claude': ('synced',), 'pi': ('synced', 'next-all')}
-# Skills rendered only into the Claude root (they rely on Claude-only features).
-CLAUDE_ONLY_SKILLS = ('next-all',)
+MANAGED_SKILLS = {'claude': ('synced',), 'pi': ('synced',)}
 
 
 def source_files(base):
@@ -53,8 +51,7 @@ def render(repo):
             continue
         data = path.read_bytes()
         key = 'skills/' + rel.as_posix()
-        if rel.parts[0] not in CLAUDE_ONLY_SKILLS:
-            out['pi'][key] = data
+        out['pi'][key] = data
         extra = path.parent / FRONTMATTER
         if rel.name == 'SKILL.md' and rel.parent.parent == Path('.') and extra.is_file():
             data = inject(data, extra.read_bytes(), key)

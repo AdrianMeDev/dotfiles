@@ -15,7 +15,7 @@ agent-config/
 │   ├── models.json         Ollama-Modelle (Kontext, Tokens)
 │   ├── AGENTS.md           globale Anweisungen (privat)
 │   ├── themes/             tokyo-night.json (Tokyo Night)
-│   └── prompts/            /flow /grill /refine /plan-roadmap /plan-commits /next /fix /diagnose /inspect /vet /impact /retro /explain /explain-project /commit
+│   └── prompts/            /flow /grill /refine /plan-roadmap /plan-commits /next /next-all /fix /diagnose /inspect /vet /impact /retro /explain /explain-project /commit
 ├── claude/                 → ~/.claude/
 │   ├── settings.json       Modell, Theme (dark-ansi), Vim, Berechtigungen, Statusline
 │   ├── statusline.sh       Statusline: Modell, Kontext %, Tokens/150k (Bash ohne jq, nur Claude Code)

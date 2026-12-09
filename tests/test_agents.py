@@ -822,28 +822,33 @@ class AgentsTests(unittest.TestCase):
         self.assertEqual(self.run_agents('--backup').returncode, 0)
         self.assertEqual(self.backup_count(), 1)
 
-    def test_local_next_all_is_backed_up_for_claude_and_kept_for_pi(self):
+    def test_local_next_all_is_backed_up_and_replaced_in_both_tools(self):
         for root in (self.claude, self.pi):
             (root / 'skills/next-all').mkdir(parents=True)
             (root / 'skills/next-all/SKILL.md').write_text('local\n')
+        stopped = self.run_agents()
+        self.assertNotEqual(stopped.returncode, 0)
+        self.assertEqual((self.pi / 'skills/next-all/SKILL.md').read_text(), 'local\n')
         preview = self.run_agents('--dry-run', '--backup')
         self.assertEqual(preview.returncode, 0, preview.stderr)
         self.assertIn('claude: skills/next-all/SKILL.md', preview.stderr)
-        self.assertNotIn('pi: skills/next-all', preview.stdout + preview.stderr)
+        self.assertIn('pi: skills/next-all/SKILL.md', preview.stderr)
         result = self.run_agents('--backup')
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertNotEqual((self.claude / 'skills/next-all/SKILL.md').read_text(), 'local\n')
-        saved = list(self.backups.glob('*/claude/skills/next-all/SKILL.md'))
-        self.assertEqual([f.read_text() for f in saved], ['local\n'])
-        self.assertEqual((self.pi / 'skills/next-all/SKILL.md').read_text(), 'local\n')
-        self.assertEqual(list(self.backups.glob('*/pi')), [])
+        for tool, root in (('claude', self.claude), ('pi', self.pi)):
+            self.assertNotEqual((root / 'skills/next-all/SKILL.md').read_text(), 'local\n')
+            saved = list(self.backups.glob(f'*/{tool}/skills/next-all/SKILL.md'))
+            self.assertEqual([f.read_text() for f in saved], ['local\n'])
 
-    def test_next_all_skill_rendered_only_for_claude(self):
+    def test_next_all_skill_rendered_for_both_tools_with_allowed_tools_only_in_claude(self):
         self.run_agents()
         for name in ('SKILL.md', 'PR-FORMAT.md'):
             self.assertTrue((self.claude / 'skills/next-all' / name).is_file(), name)
-        self.assertFalse((self.pi / 'skills/next-all').exists())
-        self.assertFalse((self.pi / 'prompts/next-all.md').exists())
+            self.assertTrue((self.pi / 'skills/next-all' / name).is_file(), name)
+        self.assertTrue((self.pi / 'prompts/next-all.md').is_file())
+        pi_frontmatter = (self.pi / 'skills/next-all/SKILL.md').read_text().split('\n---\n', 1)[0]
+        for field in ('allowed-tools:', 'disable-model-invocation:'):
+            self.assertNotIn(field, pi_frontmatter, field)
         text = (self.claude / 'skills/next-all/SKILL.md').read_text()
         frontmatter = text.split('\n---\n', 1)[0]
         self.assertNotIn('context: fork', frontmatter)
@@ -890,32 +895,6 @@ class AgentsTests(unittest.TestCase):
         workspace = (SRC / 'skills/agent-workspace/SKILL.md').read_text()
         self.assertIn('commits in every agent', workspace)
         self.assertIn('push and PR only in Claude Code', workspace)
-
-    def test_claude_only_skill_is_rendered_only_for_claude(self):
-        spec = importlib.util.spec_from_file_location('agents', SCRIPT)
-        agents = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(agents)
-        repo = Path(self.temp.name) / 'repo'
-        for rel in ('claude/CLAUDE.md', 'pi/AGENTS.md', 'skills/shared/SKILL.md'):
-            (repo / 'agent-config' / rel).parent.mkdir(parents=True, exist_ok=True)
-            (repo / 'agent-config' / rel).write_text('---\nname: x\n---\n')
-        only = agents.CLAUDE_ONLY_SKILLS[0]
-        (repo / 'agent-config/skills' / only).mkdir()
-        (repo / 'agent-config/skills' / only / 'SKILL.md').write_text('---\nname: only\n---\n')
-        (repo / 'agent-config/skills' / only / 'claude-frontmatter.txt').write_text('model: x\n')
-        out = agents.render(repo)
-        self.assertEqual(out['claude'][f'skills/{only}/SKILL.md'], b'---\nmodel: x\nname: only\n---\n')
-        self.assertFalse([k for k in out['pi'] if k.startswith(f'skills/{only}/')])
-        for tool in ('claude', 'pi'):
-            self.assertEqual(out[tool]['skills/shared/SKILL.md'], b'---\nname: x\n---\n')
-
-    def test_next_all_is_not_reported_as_foreign(self):
-        self.run_agents()
-        (self.pi / 'skills/next-all').mkdir()
-        result = self.run_agents('--status')
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertNotIn('[foreign] claude: skills/next-all', result.stdout)
-        self.assertNotIn('[foreign] pi: skills/next-all', result.stdout)
 
     def test_status_reports_foreign_skills_but_not_synced(self):
         self.run_agents()
