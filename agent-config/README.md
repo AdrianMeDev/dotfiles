@@ -207,8 +207,8 @@ Drei Ebenen, jede mit eigener Datei:
   instrumentieren (temporäre Logs markiert, am Ende entfernt) → Fix nach Skill `tdd` → Regressionstest.
 - Ursache und verworfene Hypothesen landen in `.agent/notes.md`. Ohne Treffer nach einer festen Zahl Hypothesen bricht er mit Bericht ab.
 - Gates wie `/fix` (sauberer Baum, kein `[~]`-Schritt), fasst `.agent/plan.md` nie an. Ist der Fix größer als ein Commit: Befund in `notes.md`, Vorschlag `/plan-commits`.
-- `next` und `fix` arbeiten ebenfalls rot-grün-refactor nach dem Referenz-Skill `tdd`.
-- **Gerüst- vs. Bestandstests:** `tdd` trennt Gerüsttests (Hilfsmittel beim Entwickeln) von Bestandstests (Verhalten über die öffentliche Schnittstelle, Regression eines behobenen Fehlers, Randfall mit Blast Radius mittel/hoch, Berechtigungs-/Validierungsregel). `next`, `fix` und `diagnose` löschen Gerüsttests vor dem Commit-Vorschlag und nennen sie im Bericht; Regressionstests bleiben. Welche Tests ein Schritt committet, legt das Feld **Tests:** in `plan-commits` (je Schritt) und `plan-roadmap` (je Meilenstein) vorab fest; `next` liest es, falls vorhanden. Der Name `diagnose` vermeidet den Konflikt mit dem eingebauten `/debug`.
+- `next` und `fix` arbeiten ebenfalls rot-grün-refactor nach dem Referenz-Skill `tdd`. Der Name `diagnose` vermeidet den Konflikt mit dem eingebauten `/debug`.
+- **Gerüst- vs. Bestandstests:** `tdd` trennt Gerüsttests (Hilfsmittel beim Entwickeln) von Bestandstests (Verhalten über die öffentliche Schnittstelle, Regression eines behobenen Fehlers, Randfall mit Blast Radius mittel/hoch, Berechtigungs-/Validierungsregel). `next`, `fix` und `diagnose` löschen Gerüsttests vor dem Commit-Vorschlag und nennen sie im Bericht; Regressionstests bleiben. Welche Tests ein Schritt committet, legt das Feld **Tests:** in `plan-commits` (je Schritt) und `plan-roadmap` (je Meilenstein) vorab fest; `next` liest es, falls vorhanden.
 
 ### `/inspect`
 

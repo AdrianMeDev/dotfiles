@@ -114,6 +114,13 @@ class AgentsTests(unittest.TestCase):
         self.assertIn('user-invocable: false', (self.claude / 'skills/tdd/SKILL.md').read_text())
         self.assertNotIn('user-invocable', (self.pi / 'skills/tdd/SKILL.md').read_text())
 
+    def test_next_keeper_tests_wording_does_not_conflict_with_keep_criteria(self):
+        self.run_agents()
+        for root in (SRC, self.claude, self.pi):
+            text = (root / 'skills/next/SKILL.md').read_text()
+            self.assertNotIn('commit exactly those keeper tests', text)
+            self.assertIn('commit at least those keeper tests', text)
+
     def test_blast_radius_skill_rendered_for_both_tools(self):
         self.run_agents()
         text = (SRC / 'skills/blast-radius/SKILL.md').read_text()
