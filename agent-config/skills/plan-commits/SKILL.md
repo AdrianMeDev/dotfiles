@@ -64,6 +64,7 @@ First make sure `.agent/` is excluded from git (exclude helper in `agent-workspa
 ```markdown
 # Plan: <short title>
 Created: <YYYY-MM-DD> · Branch: <branch> · Base: <short hash of HEAD>
+Ticket: <KEY> (line only when a key is known)
 Milestone: <M2 – name (<roadmap path>, tracked|local)> or "none"
 
 ## Goal
@@ -94,6 +95,8 @@ Milestone: <M2 – name (<roadmap path>, tracked|local)> or "none"
 ```
 
 `next` only reads the Risk field when present; plans without a Risk field stay valid. The same holds for **Tests:** – plans without a Tests field stay valid, and for `## Design` – plans without a Design section stay valid. Every line of the Design section may say `none – <reason>`.
+
+**Ticket:** take the key from the prompt file's `Ticket:` header; else from the branch name (pattern `[A-Z][A-Z0-9]+-\d+`); else leave the line out and do not guess. With a key, every commit gets the footer `Refs: <KEY>` (`next` adds it as a second `-m`). Never write a ticket URL.
 
 Status markers: `[ ]` open · `[c]` coach mode, the user is implementing · `[~]` implemented, waiting for commit · `[x]` committed (followed by ` – <short hash>`) · `[-]` skipped.
 

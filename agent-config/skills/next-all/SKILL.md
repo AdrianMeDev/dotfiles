@@ -34,7 +34,7 @@ For each `[ ]` step:
 3. Status not `done` → section 4.
 4. Check the diff yourself: `git status --porcelain` lists only files that belong to the step's **Changes** (plus its tests). Anything else → section 4.
 5. Run the step's **Verify** command. Fails → one fix round by a new subagent with the error output; still failing → section 4.
-6. Commit: `git add -- <the step's files>`, write the message to `.agent/commit-msg.txt` (Write tool), then exactly `git commit -F .agent/commit-msg.txt` – no `-m`, no other options. Message: the plan's, in Conventional Commits format (normalize type, scope, imperative, ≤72 chars), followed by the commit attribution lines the environment requires. Hook fails → fix the cause once, retry; never `--no-verify`.
+6. Commit: `git add -- <the step's files>`, write the message to `.agent/commit-msg.txt` (Write tool), then exactly `git commit -F .agent/commit-msg.txt` – no `-m`, no other options. Message: the plan's, in Conventional Commits format (normalize type, scope, imperative, ≤72 chars), then a blank line and `Refs: <KEY>` when the plan has a `Ticket:`, then the commit attribution lines the environment requires. Hook fails → fix the cause once, retry; never `--no-verify`.
 7. Mark the step `[x] – <short hash>`, add a Log line (deviations, notes from the report), continue.
 
 Small deviations (a file elsewhere, an extra tiny change) are fine: keep the commit self-contained and log it.

@@ -22,7 +22,7 @@ Follow the `grill` skill (read its SKILL.md): numbered rounds over the open deci
 
 Aim the questions at the sections of the prompt template (`PROMPT-FORMAT.md`):
 - Goal: what is different afterwards, and for whom?
-- Context: which files, modules, tickets, constraints? (look up paths yourself)
+- Context: which files, modules, tickets, constraints? (look up paths yourself) A pasted ticket: extract its key (pattern `ABC-123`) into the `Ticket:` header; no key in it, leave the header out.
 - Acceptance criteria: observable and testable; for `fix` also how to reproduce the bug.
 - Boundaries: what is explicitly out of scope?
 

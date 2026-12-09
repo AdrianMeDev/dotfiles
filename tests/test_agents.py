@@ -180,6 +180,23 @@ class AgentsTests(unittest.TestCase):
         self.assertIn('at most `minor` unless', text)
         self.assertIn('Failure scenario', text)
 
+    def test_ticket_key_is_tracked_in_prompt_plan_and_commit_footer(self):
+        fmt = (SRC / 'skills/refine/PROMPT-FORMAT.md').read_text()
+        self.assertIn('Ticket:', fmt)
+        self.assertIn('key', (SRC / 'skills/refine/SKILL.md').read_text())
+        plan = (SRC / 'skills/plan-commits/SKILL.md').read_text()
+        self.assertIn('Ticket:', plan)
+        for phrase in ('prompt', 'branch name', 'Refs: <KEY>'):
+            self.assertIn(phrase, plan)
+        for rel in ('skills/next/SKILL.md', 'skills/next/REPORT-FORMAT.md'):
+            self.assertIn('-m "Refs: <KEY>"', (SRC / rel).read_text(), rel)
+        nxt_all = (SRC / 'skills/next-all/SKILL.md').read_text()
+        self.assertIn('Refs: <KEY>', nxt_all)
+        self.assertLess(nxt_all.index('Refs: <KEY>'), nxt_all.index('attribution lines'))
+        for rel in ('refine/PROMPT-FORMAT.md', 'refine/SKILL.md', 'plan-commits/SKILL.md',
+                    'next/SKILL.md', 'next/REPORT-FORMAT.md', 'next-all/SKILL.md'):
+            self.assertNotIn('atlassian', (SRC / 'skills' / rel).read_text().lower(), rel)
+
     def test_planners_have_tests_field_pointing_to_tdd(self):
         commits = (SRC / 'skills/plan-commits/SKILL.md').read_text()
         roadmap = (SRC / 'skills/plan-roadmap/SKILL.md').read_text()

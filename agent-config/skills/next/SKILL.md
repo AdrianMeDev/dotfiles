@@ -29,6 +29,7 @@ If a step is marked `[~]` (implemented, waiting for commit):
      git add -A
      git commit -m "<message from the plan>"
      ```
+     With a `Ticket:` in the plan header the command gets a second message: `git commit -m "<message from the plan>" -m "Refs: <KEY>"`. No ticket: nothing changes.
    - "Run `/next` again after committing."
 3. **Working tree clean and HEAD is newer than the hash noted at the `[~]` marker:** mark the step `[x] – <short hash of HEAD>` and add a line to the Log section. Continue with section 3.
 4. **Working tree clean but HEAD unchanged:** the changes were discarded or stashed – report this and stop; do not start new work.

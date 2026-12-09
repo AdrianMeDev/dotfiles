@@ -6,6 +6,7 @@ File: `.agent/prompts/<slug>.md`, slug = kebab-case title. Keep it short: a plan
 # <Title>
 Target: roadmap | commits | fix
 Created: <YYYY-MM-DD>
+Ticket: <KEY, e.g. ABC-123> (optional, omit when there is none)
 
 ## Goal
 <1-3 sentences: what is different afterwards, and for whom>
@@ -26,6 +27,8 @@ Created: <YYYY-MM-DD>
 ```
 
 ## Per target
+
+- `Ticket:` holds only the key, never a URL.
 
 - `roadmap`: Goal is the vision; Acceptance criteria are the outcomes the whole roadmap must deliver; Boundaries state scope limits and non-goals.
 - `commits`: Acceptance criteria become the plan's Done when; Boundaries become out of scope; Context lists the code the steps will touch.
