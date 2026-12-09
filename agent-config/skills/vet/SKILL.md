@@ -1,11 +1,11 @@
 ---
 name: vet
-description: One review round after a plan - three fresh axes (correctness, spec, security) report only critical and important findings, each with a concrete failure scenario, and save one report to .agent/reviews/. Use when the user runs /vet or wants a high-threshold check of a finished plan or branch before the PR. Optional argument - a base ref.
+description: One review round after a plan - three fresh axes (correctness, spec, security) report only critical and important findings, each with a concrete failure scenario, and save one report to .agent/reviews/, then fix the small ones test-first. Use when the user runs /vet or wants a high-threshold check of a finished plan or branch before the PR. Optional argument - a base ref.
 ---
 
 # Vet: high-threshold review on three axes
 
-Respond in the user's language. Conventions: see the `agent-workspace` skill. You only orchestrate and write the report. **Change no code, run no git write commands**; the only file you write is the report under `.agent/reviews/`.
+Respond in the user's language. Conventions: see the `agent-workspace` skill. You orchestrate the review and apply the fixes of section 5 yourself. **Run no git write commands.** Before section 5 the only file you write is the report under `.agent/reviews/`.
 
 ## 1. Fixpoint and diff
 
@@ -39,8 +39,20 @@ Write `.agent/reviews/<YYYY-MM-DD>-vet-<slug>.md` in the format of `REPORT-FORMA
 - Write the three sections **verbatim**, no merged verdict; only one summary line per axis (n critical, n important).
 - Show the user the same compactly: counts per axis, the findings, the report path.
 
-## 5. Stop
+## 5. Fix
 
-Report only for now; do not fix anything. Offer follow-ups: `Fix: small` → `/fix <report>#small` (critical security finding: its own call `/fix <report>#<id>`), `Fix: plan` → `/plan-commits`.
+Count the findings of all three axes (`critical` + `important`); the first matching rule applies per finding. If there are more than 5, change nothing.
+- **Over the limit** → change nothing: list them, say so, and stop. Suggest `/plan-commits` for the cluster.
+- **`Fix: plan`** → only listed, never fixed; suggest `/plan-commits`.
+- **Security-`critical`** → ask for confirmation first, one finding at a time; without a yes, leave it open.
+- **`Fix: small`** → per finding, test-first per the `tdd` skill: a red regression test (see it fail for the scenario), the minimal fix, then the project's checks. The regression test is a keeper test and stays. Set the finding's Status in the report to `fixed (uncommitted)`, others stay `open`.
+- Afterwards delete scaffold tests per `tdd`, re-run the checks, and list removed scaffold tests.
 
-**Never run `git commit` or `git push`.**
+End with **one commit suggestion** (Conventional Commits, English) that names all fixed ids in the body:
+```
+git add -A
+git commit -m "fix(<scope>): <message>"
+```
+Nothing fixed → no commit suggestion.
+
+**Never run `git commit` or `git push`.** Stop.
