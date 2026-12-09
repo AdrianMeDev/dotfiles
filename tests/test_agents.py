@@ -148,7 +148,9 @@ class AgentsTests(unittest.TestCase):
             self.assertIn('`tdd`', text)
             self.assertIn('Removed scaffold tests', text)
             for root in (self.claude, self.pi):
-                self.assertIn('scaffold tests', (root / 'skills' / name / 'SKILL.md').read_text())
+                rendered = (root / 'skills' / name / 'SKILL.md').read_text()
+                self.assertIn('scaffold tests', rendered)
+                self.assertIn('Removed scaffold tests', rendered)
         self.assertIn('**Tests:**', (SRC / 'skills/next/SKILL.md').read_text())
         report = (SRC / 'skills/next/REPORT-FORMAT.md').read_text()
         self.assertIn('Removed scaffold tests', report)
