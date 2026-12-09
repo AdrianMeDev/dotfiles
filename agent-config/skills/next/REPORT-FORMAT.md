@@ -7,6 +7,7 @@ Compact, about 30 lines, in the user's language. Terms per `.agent/GLOSSARY.md`.
 - **Review first:** at most 3 places, highest Blast Radius first (`blast-radius` skill): `file:line` – criterion. If wrong: <one line>. Nothing matches → "No high-risk places."
 - **Learn:** at most 3 concepts or patterns that are new in this step: `file:line` – one line each. Full explanation: `/explain`. Nothing new → omit.
 - **Red test:** the failing output from before the implementation (test name and the key error line). No test possible → name the manual check instead.
+- **Removed scaffold tests:** tests deleted before this suggestion per the `tdd` skill (name each, one line why); none → "none". Kept doubtful tests: say so.
 - **Self-check:** result of the diff vs. **Done when** comparison; name deviations.
 - **Checks:** each command -> passed / failed
 - **Review:** `git diff` or Zed `<space> g g`

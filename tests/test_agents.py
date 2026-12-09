@@ -140,6 +140,20 @@ class AgentsTests(unittest.TestCase):
         self.assertIn('none – <manual check>', commits)
         self.assertIn('without a Tests field', commits)
 
+    def test_executors_delete_scaffold_tests_and_report_them(self):
+        self.run_agents()
+        for name in ('next', 'fix', 'diagnose'):
+            text = (SRC / 'skills' / name / 'SKILL.md').read_text()
+            self.assertIn('scaffold tests', text)
+            self.assertIn('`tdd`', text)
+            self.assertIn('Removed scaffold tests', text)
+            for root in (self.claude, self.pi):
+                self.assertIn('scaffold tests', (root / 'skills' / name / 'SKILL.md').read_text())
+        self.assertIn('**Tests:**', (SRC / 'skills/next/SKILL.md').read_text())
+        report = (SRC / 'skills/next/REPORT-FORMAT.md').read_text()
+        self.assertIn('Removed scaffold tests', report)
+        self.assertIn('`tdd`', report)
+
     def test_writing_for_agents_skill_rendered_for_both_tools(self):
         self.run_agents()
         text = (SRC / 'skills/writing-for-agents/SKILL.md').read_text()

@@ -33,10 +33,11 @@ Cause, rejected hypotheses and the reproduction go to `.agent/notes.md` (format 
 
 ## 4. Stop for the commit
 
-Run the regression test, the related tests and lint. Report compactly (at most ~25 lines):
+Delete scaffold tests (probes, minimizing scripts, ad-hoc checks) per the `tdd` skill; the regression test stays. Run the regression test, the related tests and lint. Report compactly (at most ~25 lines):
 - **Cause:** one or two lines, with `file:line`
 - **Ruled out:** rejected hypotheses, one line each
 - **Changed:** each file with one line, test first
+- **Removed scaffold tests:** each deleted test, or "none"
 - **Checks:** each command -> passed / failed
 - **Review:** `git diff` or Zed `<space> g g`
 - **Commit** (Conventional Commits, English):

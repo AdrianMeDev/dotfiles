@@ -35,7 +35,7 @@ Findings that must survive `/clear` go to `.agent/notes.md` (format in `agent-wo
 
 ## 4. Self-check, then stop for the commit
 
-Self-check first: compare `git diff` with the acceptance criteria and the boundaries; name anything extra or missing. Pick the review places with the `blast-radius` skill.
+Delete scaffold tests per the `tdd` skill first and re-run the checks; the regression test stays (always a keeper test). Then self-check: compare `git diff` with the acceptance criteria and the boundaries; name anything extra or missing. Pick the review places with the `blast-radius` skill.
 
 Report compactly (about 30 lines):
 - **Fix done:** one line on the problem and the cause (bundle: one line per finding id)
@@ -43,6 +43,7 @@ Report compactly (about 30 lines):
 - **Review first:** at most 3 places, highest Blast Radius first: `file:line` – criterion. If wrong: <one line>. Nothing matches → "No high-risk places."
 - **Learn:** at most 3 new concepts: `file:line` – one line each; full explanation: `/explain`. Nothing new → omit.
 - **Red test:** the failing output from before the fix (test name, key error line); no test possible → the manual check
+- **Removed scaffold tests:** each deleted test, or "none"
 - **Self-check:** result, deviations named
 - **Checks:** each command → passed / failed
 - **Review:** `git diff` or Zed `<space> g g`
