@@ -872,6 +872,25 @@ class AgentsTests(unittest.TestCase):
             self.assertIn(needle, text, needle)
         self.assertLessEqual(len((SRC / 'skills/next-all/SKILL.md').read_text().splitlines()), 100)
 
+    def test_next_all_git_exception_is_narrow_and_push_is_claude_only(self):
+        pi = (SRC / 'pi/AGENTS.md').read_text()
+        grenzen = pi.split('## Grenzen', 1)[1].split('\n## ', 1)[0]
+        bullet = [b for b in grenzen.split('\n- ') if '/next-all' in b]
+        self.assertEqual(len(bullet), 1)
+        self.assertEqual(sorted(set(re.findall(r'`(git [^`]+)`', bullet[0]))),
+                         ['git commit -F .agent/commit-msg.txt', 'git switch -c'])
+        for needle in ('Feature-Branch', 'kein Push', 'merge', 'rebase', '`gh`'):
+            self.assertIn(needle, grenzen, needle)
+        skill = (SRC / 'skills/next-all/SKILL.md').read_text()
+        for needle in ('push and draft PR - Claude Code only', 'No subagent', 'one after another',
+                       'other agents'):
+            self.assertIn(needle, skill, needle)
+        self.assertNotIn('Claude Code only; started', skill)
+        self.assertLessEqual(len(skill.splitlines()), 100)
+        workspace = (SRC / 'skills/agent-workspace/SKILL.md').read_text()
+        self.assertIn('commits in every agent', workspace)
+        self.assertIn('push and PR only in Claude Code', workspace)
+
     def test_claude_only_skill_is_rendered_only_for_claude(self):
         spec = importlib.util.spec_from_file_location('agents', SCRIPT)
         agents = importlib.util.module_from_spec(spec)

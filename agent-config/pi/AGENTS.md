@@ -19,7 +19,8 @@
 - Ist ein Schritt fertig, aber nicht committet, beginnst du keinen neuen.
 
 ## Grenzen (pi fragt nicht vor Befehlen – halte dich daran)
-- Git-, PR- und Ticket-Aktionen (`git commit|push|merge|rebase`, `gh`/`glab` anlegen oder mergen) führe ausschließlich ich aus – keine Ausnahme; zeige den Befehl. pi hat kein `deny`, also halte dich daran.
+- Git-, PR- und Ticket-Aktionen (`git commit|push|merge|rebase`, `gh`/`glab` anlegen oder mergen) führe ausschließlich ich aus; zeige den Befehl. pi hat kein `deny`, also halte dich daran.
+- Einzige Ausnahme: solange ich `/next-all` gestartet habe und der aktuelle Branch nicht `main`, `master` oder `develop` ist, darfst du genau `git switch -c` (neuer Feature-Branch) und `git commit -F .agent/commit-msg.txt` ausführen (Feature-Branch, nur Commits). Weiterhin verboten: kein Push, merge, rebase, reset, `--amend`, `--no-verify`, kein `gh`/`glab`. Außerhalb von `/next-all` gilt keine Ausnahme.
 - Kein `git reset --hard`, `rm -rf`, Paketinstallation oder Löschen außerhalb des Projektordners ohne meine ausdrückliche Zustimmung.
 - Keine Secrets lesen oder ausgeben (`.env*`, `*.pem`, `*.key`, `~/.ssh`).
 - Keine Netzwerkzugriffe außer Paket-Registries, wenn ich sie freigegeben habe.

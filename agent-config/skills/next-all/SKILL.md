@@ -1,13 +1,13 @@
 ---
 name: next-all
-description: Works through the whole commit plan in .agent/plan.md without stopping between steps - creates the feature branch, implements, verifies and commits every open step, runs one /vet round over the range and commits its small fixes as one extra commit, then pushes and opens a draft pull request unless /vet stops. Claude Code only; started by the user with /next-all. Optional argument - a step number to start from.
+description: Works through the whole commit plan in .agent/plan.md without stopping between steps - creates the feature branch, implements, verifies and commits every open step, runs one /vet round over the range and commits its small fixes as one extra commit, then (Claude Code only) pushes and opens a draft pull request unless /vet stops. Started by the user with /next-all. Optional argument - a step number to start from.
 ---
 
 # Work through the whole plan
 
-Respond in the user's language. Conventions: see the `agent-workspace` skill. Running `/next-all` is the user's explicit go for this run: it is the **only** exception to the git and tracker rule there, and only for the commands below. Everything else in that rule stays forbidden: no force push, `merge`, `rebase`, `reset`, `--amend`, `--no-verify`, `gh pr merge`, no issues, no `glab`.
+Respond in the user's language. Conventions: see the `agent-workspace` skill. Running `/next-all` is the user's explicit go for this run: it is the **only** exception to the git and tracker rule there, and only for the commands below. Push and PR run only in Claude Code (`allowed-tools`, `deny`); other agents commit on the feature branch and show the commands. Everything else in that rule stays forbidden: no force push, `merge`, `rebase`, `reset`, `--amend`, `--no-verify`, `gh pr merge`, no issues, no `glab`.
 
-You run in the main session and only orchestrate. Each step is implemented by a **fresh subagent**; you verify, commit and keep the plan. Keep only the subagents' short reports in your context, filter long output.
+You run in the main session and only orchestrate. Each step is implemented by a **fresh subagent**; you verify, commit and keep the plan. Keep only the subagents' short reports in your context, filter long output. No subagent tool (e.g. pi): implement the steps one after another yourself, re-reading each step fresh, following `next` sections 3-5.1, and skip the subagent prompt.
 
 ## 1. Load the plan and check the start
 
@@ -16,7 +16,7 @@ You run in the main session and only orchestrate. Each step is implemented by a 
    - Uncommitted changes → **stop**. Never stash, discard or commit foreign work.
    - A `[~]` step: HEAD newer than its noted hash → mark it `[x] – <hash>`, log it, continue; otherwise stop.
    - A `[c]` or `[!]` step → stop and name it.
-3. `gh auth status`. Fails → note "no push" and still do the steps (section 5 then shows the commands).
+3. Claude Code only: `gh auth status`. Fails → note "no push" and still do the steps (section 5 then shows the commands).
 4. Argument = step number → start there; earlier open steps → ask first.
 
 ## 2. Branch
@@ -50,14 +50,14 @@ Stop the whole run, leave the current step's changes **uncommitted**, mark it `[
 
 Report: commits so far, the stopped step, error and diagnosis, the options. Never "fix" by skipping or disabling tests.
 
-## 5. Finish: vet, fix commit, push, draft PR
+## 5. Finish: vet, fix commit, push and draft PR - Claude Code only
 
 When no open step is left:
 
 1. Run `/vet <Base>` (the `vet` skill, here in the main session; it starts its own subagents). Security findings still ask you for confirmation there; wait for the answer. Its `Fix: small` fixes stay uncommitted for step 3.
 2. **`/vet` stops** when it reports more than 5 findings, any finding stays `open` (`Fix: plan`, security without a yes, a failed fix) or a check fails after its fixes. Then: commit the fixed findings (step 3) if there are any, **no push, no PR**, report the open findings and show the push and PR commands below for later.
 3. Fixed findings → one commit: `git add -- <the files from vet's commit suggestion>`, message `fix(<scope>): <message>` with all fixed ids in the body, written to `.agent/commit-msg.txt`, then exactly `git commit -F .agent/commit-msg.txt` (same rules as section 3.6). Add a Log line.
-4. "no push" from section 1 → show the commands instead of running them.
+4. "no push" from section 1, or any agent other than Claude Code → show the commands instead of running them; the run ends after the commits.
 5. `git branch --show-current` is empty or the default branch (`main`, `master`, `develop`) → no push; report it and show the commands.
 6. Otherwise (zero open findings): `git push -u origin HEAD` (exactly this, no other options or refspec; never force; fails → show the commands and stop). Write the body per `PR-FORMAT.md` to `.agent/pr-body.md`, then `gh pr create --draft --title '<title>' --body-file .agent/pr-body.md` – title in single quotes (write `'` as `'\''`), without `--body`, ` -b`, ` -F`, `--repo` or ` -R` in it (rephrase; `deny` blocks them).
 
