@@ -289,7 +289,7 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
 - **Depends on:** M23
 - **Size:** M, ~4 commits
 
-### M25 [ ] Codex als drittes Agent-Ziel
+### M25 [~] Codex als drittes Agent-Ziel
 - **Goal:** `dot install`/`install.ps1` richten Codex aus `agent-config/` ein: dieselben Skills, aktuelle Regeln, Git-Sperre.
 - **Includes:** Spike Codex-Skill-, Rules- und Subagent-Format (0.171), Ziel `codex` in `scripts/agents.py` (nur wenn vorhanden, `CODEX_HOME` beachten) und `install.ps1 -Only codex`, `agent-config/codex/AGENTS.md` (aus dem jetzigen `~/.codex/AGENTS.md`, auf `.agent/` und #29 aktualisiert), `agent-config/codex/rules/git.rules` nach #28, `dot doctor`/`dot update`, Container-Matrix, README/CHEATSHEET
 - **Tests:** `tests/test_agents.py` (Rendering, kein Ziel ohne Codex, `config.toml` unberührt), Pester für `-Only codex`

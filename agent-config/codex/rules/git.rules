@@ -1,0 +1,32 @@
+# Codex execpolicy rules: git and tracker actions are left to the user (#28).
+# Managed by dotfiles (agent-config/codex); Codex's own approvals live in default.rules.
+# Known gap: prefix_rule matches prefixes only, so `git -C <dir> push` is not caught.
+
+prefix_rule(
+    pattern = ["git", ["push", "merge", "rebase"]],
+    decision = "forbidden",
+    justification = "git push, merge and rebase are run by the user, not the agent.",
+    match = [["git", "push", "origin", "main"], ["git", "push", "--force"], ["git", "merge", "x"], ["git", "rebase", "main"]],
+)
+
+prefix_rule(
+    pattern = ["gh", ["pr", "issue"]],
+    decision = "forbidden",
+    justification = "Pull requests and issues are created and merged by the user.",
+    match = [["gh", "pr", "create"], ["gh", "issue", "create"]],
+)
+
+prefix_rule(
+    pattern = ["glab"],
+    decision = "forbidden",
+    justification = "GitLab actions are run by the user.",
+    match = [["glab", "mr", "create"]],
+)
+
+prefix_rule(
+    pattern = ["git", "commit"],
+    decision = "prompt",
+    justification = "Commits need the user's approval (only $next-all commits on a feature branch).",
+    match = [["git", "commit", "-m", "x"]],
+    not_match = [["git", "status"]],
+)

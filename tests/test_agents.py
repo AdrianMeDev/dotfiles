@@ -934,5 +934,56 @@ class AgentsTests(unittest.TestCase):
         self.assertEqual(self.tree(), before)
 
 
+class CodexSourceTests(unittest.TestCase):
+    """Static checks of the Codex source files in agent-config/codex."""
+    CODEX = SRC / 'codex'
+
+    def decisions(self):
+        rules = []
+
+        def prefix_rule(pattern, decision=None, **_):
+            rules.append((pattern, decision))
+
+        exec((self.CODEX / 'rules/git.rules').read_text(), {'prefix_rule': prefix_rule})
+        return rules
+
+    def decision(self, command):
+        order = {'allow': 0, 'prompt': 1, 'forbidden': 2}
+        found = [d for pattern, d in self.decisions() if self.matches(pattern, command.split())]
+        return max(found, key=order.__getitem__) if found else None
+
+    @staticmethod
+    def matches(pattern, tokens):
+        if len(tokens) < len(pattern):
+            return False
+        return all(tok in (alt if isinstance(alt, list) else [alt]) for alt, tok in zip(pattern, tokens))
+
+    def test_git_rules_forbid_push_merge_rebase_and_trackers(self):
+        for command in ('git push origin main', 'git push --force', 'git push -u origin x', 'git merge x',
+                        'git rebase main', 'gh pr create', 'gh pr merge 1', 'gh issue create', 'glab mr create'):
+            self.assertEqual(self.decision(command), 'forbidden', command)
+
+    def test_git_rules_prompt_for_commit_and_leave_the_rest(self):
+        self.assertEqual(self.decision('git commit -m x'), 'prompt')
+        for command in ('git status', 'git diff', 'git switch -c x', 'git log --oneline'):
+            self.assertIsNone(self.decision(command), command)
+
+    def test_agents_md_uses_dollar_names_and_agent_dir(self):
+        text = (self.CODEX / 'AGENTS.md').read_text()
+        self.assertIn('$next', text)
+        self.assertIn('.agent/plan.md', text)
+        self.assertIn('.agent/ROADMAP.md', text)
+        self.assertIn('.agent/notes.md', text)
+        self.assertNotIn('.agent-plan.md', text)
+        self.assertNotIn('`/next`', text)
+
+    def test_agents_md_follows_pi_path_and_bounds_next_all_exception(self):
+        text = (self.CODEX / 'AGENTS.md').read_text()
+        self.assertIn('pi', text)
+        self.assertIn('Feature-Branch', text)
+        self.assertIn('kein Push', text)
+        self.assertIn('git commit', text)
+
+
 if __name__ == '__main__':
     unittest.main()
