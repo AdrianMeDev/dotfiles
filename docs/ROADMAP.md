@@ -273,7 +273,7 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
 - **Depends on:** M16
 - **Size:** S, ~3 commits
 
-### M23 [ ] `/vet`: hohe Findings prüfen und beheben
+### M23 [~] `/vet`: hohe Findings prüfen und beheben
 - **Goal:** Eine Review-Runde nach dem Plan meldet nur kritische und hohe Findings mit konkretem Fehlerszenario und behebt sie im selben Lauf.
 - **Includes:** Skill `vet` (Fixpunkt wie `inspect`, Achsen Korrektheit/Spec/Security als frische Subagents, Schwelle, Fix-Regeln aus #26, Bericht in `.agent/reviews/` im Format von `inspect` mit Status), pi-Prompt `vet.md`, `next` §6 schlägt `/vet` vor, `flow`, `agent-config/README.md`, CHEATSHEET
 - **Tests:** `tests/test_agents.py` prüft Rendering von `vet` nach Claude und pi

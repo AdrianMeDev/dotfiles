@@ -419,6 +419,28 @@ class AgentsTests(unittest.TestCase):
         self.assertIn('`inspect` skill', prompt)
         self.assertFalse((self.pi / 'prompts/review.md').exists())
 
+    def test_vet_skill_rendered_for_both_tools(self):
+        self.run_agents()
+        text = (SRC / 'skills/vet/SKILL.md').read_text()
+        self.assertLessEqual(len(text.splitlines()), 80)
+        for name in ('SKILL.md', 'CORRECTNESS.md'):
+            for root in (self.claude, self.pi):
+                self.assertTrue((root / 'skills/vet' / name).is_file(), name)
+        claude = (self.claude / 'skills/vet/SKILL.md').read_text()
+        self.assertIn('model: sonnet', claude)
+        self.assertNotIn('context:', claude)
+        self.assertNotIn('model:', (self.pi / 'skills/vet/SKILL.md').read_text())
+        prompt = (self.pi / 'prompts/vet.md').read_text()
+        self.assertIn('`vet` skill', prompt)
+
+    def test_vet_reports_only_high_findings_with_failure_scenario(self):
+        text = (SRC / 'skills/vet/SKILL.md').read_text()
+        for phrase in ('`critical`', '`important`', 'Failure scenario', '`minor`', 'one message',
+                       'one after another', 'SECURITY.md', 'REPORT-FORMAT.md', '.agent/reviews/',
+                       'CO<n>', 'SP<n>', 'SE<n>'):
+            self.assertIn(phrase, text)
+        self.assertIn('Failure scenario', (SRC / 'skills/vet/CORRECTNESS.md').read_text())
+
     def test_inspect_has_security_axis(self):
         self.run_agents()
         source = SRC / 'skills/inspect'
