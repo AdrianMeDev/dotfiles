@@ -37,6 +37,7 @@ agent-config/
 │   ├── fix/                kleine Korrektur: Test zuerst, ein Commit-Vorschlag, Stopp
 │   ├── diagnose/           schwerer Fehler: rote Feedback-Schleife → Hypothesen → Fix + Regressionstest, Befund in notes.md
 │   ├── blast-radius/       Referenz: Kriterien für Blast Radius und Review-Fokus (kein Befehl)
+│   ├── codebase-design/    Referenz: tiefe Module, Interface, Seam, erst wiederverwenden (kein Befehl; MIT-Hinweis in NOTICE.md)
 │   ├── tdd/                Referenz: rot-grün-refactor, gute/schlechte Tests (kein Befehl; MIT-Hinweis in NOTICE.md)
 │   ├── inspect/            Review auf drei Achsen (Standards, Spec, Security) → .agent/reviews/ (+ STANDARDS.md, REPORT-FORMAT.md)
 │   ├── vet/                Review-Runde mit hoher Schwelle: nur critical/important mit Fehlerszenario → .agent/reviews/ (+ CORRECTNESS.md)
@@ -442,7 +443,7 @@ genauer. Starte zwischen den Schritten mit `/new` neu – `/next` liest alles N�
 
 ## 8. Herkunft & Lizenz
 
-Die Skills `grill`, `tdd`, `diagnose`, `retro` und `writing-for-agents` sind angepasste Übernahmen aus
+Die Skills `grill`, `tdd`, `diagnose`, `retro`, `codebase-design` und `writing-for-agents` sind angepasste Übernahmen aus
 [mattpocock/skills](https://github.com/mattpocock/skills) (Commit 6f7f783, MIT-Lizenz, Copyright (c) 2026 Matt Pocock);
 der jeweilige Lizenztext steht in `skills/<name>/NOTICE.md`. `inspect`, `refine`, `fix` und `flow` sind eigene
 Umsetzungen nach Ideen aus mattpocock/skills, ohne übernommenen Text, daher ohne `NOTICE.md`.

@@ -168,7 +168,7 @@ Anmeldung bei Claude einmalig mit `claude`. Die Befehle aus `agent-config/` gelt
 Ablauf: `/grill` -> `/plan-roadmap` -> `/plan-commits` -> `/next` (prüfen, selbst committen) -> `/vet` -> `/retro`; `/inspect` + `/fix <report>#small` auf Abruf.
 Autonom: `/plan-commits` -> `/next-all` (committet, `/vet`; Claude Code: Push + Draft-PR, außer `/vet` hält an; pi: nur Commits) -> prüfen und selbst pushen/mergen.
 Optional vor dem PR (beide Wege) `/impact <base>`; fremder PR: `/impact <PR-nr>`.
-Referenz-Skills ohne Befehl: `agent-workspace`, `blast-radius`, `tdd`, `writing-for-agents`.
+Referenz-Skills ohne Befehl: `agent-workspace`, `blast-radius`, `codebase-design`, `tdd`, `writing-for-agents`.
 
 
 ## Vim-Grundlagen für Zed und Neovim

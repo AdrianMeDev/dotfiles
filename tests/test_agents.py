@@ -137,6 +137,20 @@ class AgentsTests(unittest.TestCase):
         self.assertIn('user-invocable: false', (self.claude / 'skills/blast-radius/SKILL.md').read_text())
         self.assertNotIn('user-invocable', (self.pi / 'skills/blast-radius/SKILL.md').read_text())
 
+    def test_codebase_design_skill_rendered_for_both_tools(self):
+        self.run_agents()
+        text = (SRC / 'skills/codebase-design/SKILL.md').read_text()
+        self.assertLessEqual(len(text.splitlines()), 80)
+        for phrase in ('Module', 'Interface', 'Depth', 'Seam', 'Adapter', 'reuse'):
+            self.assertIn(phrase, text)
+        self.assertNotIn('Design It Twice', text)
+        self.assertFalse((SRC / 'skills/codebase-design/DESIGN-IT-TWICE.md').exists())
+        for root in (self.claude, self.pi):
+            self.assertTrue((root / 'skills/codebase-design/SKILL.md').is_file())
+            self.assertIn('MIT License', (root / 'skills/codebase-design/NOTICE.md').read_text())
+        self.assertIn('user-invocable: false', (self.claude / 'skills/codebase-design/SKILL.md').read_text())
+        self.assertNotIn('user-invocable', (self.pi / 'skills/codebase-design/SKILL.md').read_text())
+
     def test_plan_commits_template_has_risk_and_blast_radius_pointer(self):
         text = (SRC / 'skills/plan-commits/SKILL.md').read_text()
         for phrase in ('- **Risk:** low|medium|high', '`blast-radius`', 'without a Risk field'):
