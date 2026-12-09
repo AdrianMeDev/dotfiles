@@ -561,12 +561,22 @@ class AgentsTests(unittest.TestCase):
                 self.assertIn('150k', (root / 'skills' / name / 'SKILL.md').read_text(), name)
             self.assertIn('statusline', (root / 'skills/agent-workspace/SKILL.md').read_text())
 
-    def test_next_suggests_inspect_after_last_step(self):
+    def test_next_suggests_vet_after_last_step(self):
         self.run_agents()
         self.assertLessEqual(len((SRC / 'skills/next/SKILL.md').read_text().splitlines()), 80)
         for root in (self.claude, self.pi):
             text = (root / 'skills/next/SKILL.md').read_text()
+            self.assertIn('/vet <base>', text)
             self.assertIn('/inspect <base>', text)
+            self.assertLess(text.index('/vet <base>'), text.index('/inspect <base>'))
+
+    def test_flow_recommends_vet_after_finished_plan(self):
+        self.run_agents()
+        for root in (self.claude, self.pi):
+            text = (root / 'skills/flow/SKILL.md').read_text()
+            row = next(l for l in text.splitlines() if l.startswith('| Finished plan'))
+            self.assertIn('`/vet <base>`', row)
+            self.assertIn('`/inspect <base>`', row)
 
     def test_plan_path_is_agent_dir_except_documented_fallback(self):
         self.run_agents()

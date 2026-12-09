@@ -30,7 +30,7 @@ Take the first row that fits the concern:
 | Small, clear bug or correction | `/refine fix` -> `/fix` (task already precise: `/fix` directly) |
 | Hard or unclear bug, cause unknown | `/diagnose` -> `/fix` |
 | Review code, a diff or a milestone | `/inspect` |
-| Finished plan, high-threshold review before the PR | `/vet <base>` |
+| Finished plan, review before the PR | `/vet <base>` (full review on demand: `/inspect <base>`) |
 | Fix a finding from an inspect report | `Fix: small` -> `/fix <report>#small` (bundle) or `/fix <report>#<id>`; `Fix: plan` -> `/plan-commits` |
 | What a change or colleague's PR touches, where to look first | `/impact <ref\|PR-number>` |
 | Improve skills, checks or control files after a milestone | `/retro` |
