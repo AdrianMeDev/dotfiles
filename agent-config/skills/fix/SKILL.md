@@ -25,10 +25,10 @@ Never touch `.agent/plan.md`.
 
 ## 3. Fix, test first
 
-1. Search the cause (`rg`, symbols), read only the relevant parts. Understand the cause before changing code; no symptom workarounds.
+1. Problem reported on a surface (CLI, UI, API, output file): reproduce it there first and keep the steps and the result (`prove-it`). Then search the cause (`rg`, symbols), read only the relevant parts. Understand the cause before changing code; no symptom workarounds.
 2. Follow the `tdd` skill: write a failing regression test that reproduces the problem and see it fail (keep the output for the report). No test setup possible → say so and name the manual check instead.
 3. Apply the minimal fix, then refactor only within the fix's scope while green. No formatting changes elsewhere, no new dependencies.
-4. Run the test again, then the related tests and lint.
+4. Run the test again, then the related tests and lint, then repeat the reproduction steps from 1 on the real surface.
 5. Still failing after two attempts → stop and report error, diagnosis and options.
 
 Findings that must survive `/clear` go to `.agent/notes.md` (format in `agent-workspace`).
@@ -46,6 +46,7 @@ Report compactly (about 30 lines):
 - **Removed scaffold tests:** each deleted test, or "none"
 - **Self-check:** result, deviations named
 - **Checks:** each command → passed / failed
+- **Proof:** before/after of the reproduction, block and labels per `prove-it`
 - **Review:** `git diff` or Zed `<space> g g`
 - **Commit** (Conventional Commits, English):
   ```

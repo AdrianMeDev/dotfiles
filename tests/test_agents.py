@@ -248,6 +248,20 @@ class AgentsTests(unittest.TestCase):
         self.assertIn('`prove-it`', (SRC / 'skills/plan-roadmap/SKILL.md').read_text())
         self.assertIn('not only "tests pass"', (SRC / 'skills/refine/PROMPT-FORMAT.md').read_text())
 
+    def test_executors_prove_on_the_real_surface(self):
+        self.run_agents()
+        for name in ('next', 'fix', 'diagnose'):
+            for root in (SRC, self.claude, self.pi):
+                self.assertIn('`prove-it`', (root / 'skills' / name / 'SKILL.md').read_text(), f'{root}: {name}')
+        nxt = (SRC / 'skills/next/SKILL.md').read_text()
+        self.assertIn('**Proof:**', nxt)
+        self.assertIn('not provable: <reason>', nxt)
+        self.assertIn('- **Proof:**', (SRC / 'skills/next/REPORT-FORMAT.md').read_text())
+        for name in ('fix', 'diagnose'):
+            text = (SRC / 'skills' / name / 'SKILL.md').read_text()
+            self.assertIn('- **Proof:** before/after', text, name)
+            self.assertIn('real surface', text, name)
+
     def test_next_report_lists_agent_decisions(self):
         report = (SRC / 'skills/next/REPORT-FORMAT.md').read_text()
         self.assertIn('**Decisions:**', report)
