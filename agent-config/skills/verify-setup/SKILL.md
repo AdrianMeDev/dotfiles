@@ -11,6 +11,7 @@ Respond in the user's language. Conventions: see the `agent-workspace` skill. **
 
 - `.agent/verify.md` exists → refresh mode: keep what still works, fix what drifted, say what changed.
 - Production systems: never. An external test system (identity provider, sandbox) only when the user names it in section 2, and only to sign in. Credentials only from environment variables the user sets (section 3, Test login); never read `.env` or secret files, never print a credential.
+- A VM target: control, reset or start only the VM the user names; never create or delete checkpoints.
 
 ## 2. Work it out with the user
 
@@ -20,6 +21,7 @@ Answer from README, package scripts, Makefile, `docker-compose*`, `.zed/tasks.js
 
 - **Stack:** one repo or several (e.g. frontends and a backend in sibling folders)? If several, ask for their paths. Per service: start command, order, port, ready signal. The recipe lives in the repo you work in and points to the others by path; never edit them.
 - **Login:** does the app need one? Find what you can (auth config, login routes, OIDC settings), then ask: which mechanism (none, own form, SSO/OIDC redirect, API token, ...), which test user (seed data, a test system, none yet) and which env var names hold its credentials. No usable test user → login features stay `not provable` under Gotchas.
+- **Target:** where must it run? Usually here. Installers, services, drivers or machine-wide changes (e.g. a WiX MSI) → a disposable VM reset to a clean checkpoint each run: follow `VM.md` (next to this file) and ask its questions.
 - **Surface:** what does a user touch - CLI, web UI, API, desktop app, library? Pick the main one, list the rest.
 - **Launch:** the project's own start command, ports, env vars with safe local defaults, seed data. How you know it is ready (a log line, a prompt, an endpoint that answers with real data).
 - **Drive:** how an agent exercises it - existing e2e harness first (Playwright, Cypress, test client); for a web UI without one, a small Playwright script under `.agent/verify/` run with an already installed Playwright (adding it to the project only after asking); else plain commands, `curl`, or a browser tool the agent has.
@@ -34,7 +36,7 @@ Exclude `.agent/` from git first (snippet in `agent-workspace`). Sections, in th
 
 ```markdown
 # Verify: <project>
-Updated: <YYYY-MM-DD> · Surface: <main> (also: <others>)
+Updated: <YYYY-MM-DD> · Surface: <main> (also: <others>) · Target: <here | VM <name> @ <checkpoint>>
 
 ## Stack
 | Service | Path | Start | Port | Ready when |

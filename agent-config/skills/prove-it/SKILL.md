@@ -22,6 +22,7 @@ Pick the lightest row that covers the claim. A typo is not a reason to start the
 | UI looks | a screenshot of the changed state |
 | UI interaction | the exercised sequence (steps, then the resulting state); one final screenshot is not enough |
 | Performance | before/after measurements on the same setup, run count and spread; name what limits the number |
+| Installer, service, machine-wide change | silent install in a VM reset to a clean checkpoint: exit code, verbose log, the installed state; uninstall/upgrade if they matter (`verify-setup`, `VM.md`) |
 | Bug fix | reproduce it on the reported surface before the fix, repeat the same steps after |
 
 Tests stay under **Verify**; the proof is the extra look at the real surface. Both can be the same command when the surface is the test itself (a library).
