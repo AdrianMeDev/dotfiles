@@ -8,6 +8,7 @@ Kurzfassung für den Alltag. Details und Optionen: `README.md` Abschnitt 4. Unsi
 - **Ein Schritt = ein Commit = ein `/next`.** Kleine Diffs lassen sich prüfen. Große nicht.
 - **Gedächtnis liegt in Dateien, nicht im Chat:** `.agent/plan.md`, `.agent/notes.md`, `.agent/ROADMAP.md`. Darum ist `/clear` zwischen den Schritten gefahrlos und spart Tokens.
 - **Test zuerst:** erst roter Test, dann minimaler Code (`tdd`). Ein Bericht ohne roten Test ist ein Warnsignal.
+- **Beweis statt Behauptung:** grüne Tests sind ein Stellvertreter. Jeder Schritt hat ein Feld **Proof:**; der Agent führt die Änderung über die echte Oberfläche aus und zeigt den Beleg (`prove-it`). Nur `observed` gilt als bewiesen, `reported`/`inferred`/`untested` prüfst du selbst. Kann der Agent die App nicht bedienen: `/verify-setup`.
 - **Gute Prompts sparen Runden:** ein geschärfter Auftrag (`/refine`) ist billiger als drei Korrekturen.
 
 ## 2. Alle Skills auf einen Blick

@@ -291,6 +291,15 @@ class AgentsTests(unittest.TestCase):
         self.assertIn('/verify-setup', (SRC / 'skills/prove-it/SKILL.md').read_text())
         self.assertIn('verify.md', (SRC / 'skills/agent-workspace/SKILL.md').read_text())
 
+    def test_global_instructions_define_done_as_proven(self):
+        for rel, verify in (('claude/CLAUDE.md', '/verify-setup'), ('pi/AGENTS.md', '/verify-setup'),
+                            ('codex/AGENTS.md', '$verify-setup')):
+            text = (SRC / rel).read_text()
+            for phrase in ('echte Oberfläche', '`prove-it`', '`observed`', '.agent/verify.md', verify):
+                self.assertIn(phrase, text, rel)
+        for rel in ('claude/CLAUDE.md', 'codex/AGENTS.md'):
+            self.assertIn('erfinde keine', (SRC / rel).read_text(), rel)
+
     def test_next_report_lists_agent_decisions(self):
         report = (SRC / 'skills/next/REPORT-FORMAT.md').read_text()
         self.assertIn('**Decisions:**', report)

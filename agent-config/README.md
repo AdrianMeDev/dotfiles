@@ -297,6 +297,7 @@ Drei Ebenen, jede mit eigener Datei:
 ```
 
 - **Design, Ticket, Decisions, PR:** `/plan-commits` schreibt einen Abschnitt `## Design` (berührte Module, neue Interfaces, wiederverwendeter Code; Regeln in `skills/codebase-design`) und im Kopf optional `Ticket: <KEY>` (aus dem Prompt oder dem Branch-Namen; `/next` hängt dann `-m "Refs: <KEY>"` an den Commit-Befehl). Der `/next`-Bericht nennt unter **Decisions:** jede Wahl, die der Plan nicht vorgab (gewählt / Alternative / Grund), und Abweichungen vom Design. `/pr` schreibt aus dem fertigen Plan `.agent/pr-body.md` (Ticket, Umsetzung, Tests, Merge Danger) und zeigt den `gh`-Befehl zum Ausführen. Ältere Pläne ohne diese Felder bleiben gültig. Eine Nachricht nicht verstanden: `/wait-what`.
+- **Proof:** Jeder Planschritt hat neben **Verify:** (Tests) ein Feld **Proof:** – Befehl oder Klickpfad auf der echten Oberfläche und die erwartete Beobachtung (Referenz-Skill `prove-it`). `/next` führt ihn aus, `/next-all` führt ihn selbst erneut aus statt dem Subagenten zu glauben, `/vet` meldet ein **Done when** ohne `observed`-Beleg als `important`. Fehlt ein Weg, die App zu bedienen, schreibt `/verify-setup` ein lokales Rezept nach `.agent/verify.md`.
 - **Ein Schritt = ein Commit.** Jeder Schritt ist klein, hat einen Zweck, lässt das Projekt
   baubar mit grünen Tests und bringt seine eigene Commit-Message (Conventional Commits) mit.
 - **Der Plan liegt in `.agent/plan.md`** im Projekt – lesbar und von Hand änderbar.
@@ -361,7 +362,7 @@ Alles, was Agents erzeugen, liegt lokal unter `.agent/` im Projekt (nie im Repo)
 ```
 
 `plan.md`, `ROADMAP.md`, `notes.md` (Befunde aus `/next`, `/fix` und `/diagnose`), `GLOSSARY.md` und `adr/` (aus `/grill`),
-`prompts/` (aus `/refine`), `reviews/` (aus `/inspect`) und `retro/` (aus `/retro`). Die Konventionen stehen einmal im Skill `agent-workspace`.
+`prompts/` (aus `/refine`), `reviews/` (aus `/inspect`), `retro/` (aus `/retro`), `evidence/` (Belege nach `prove-it`) und `verify.md` (aus `/verify-setup`). Die Konventionen stehen einmal im Skill `agent-workspace`.
 
 - **Git gehört dir:** Agents committen, pushen, mergen oder legen PRs/Tickets nie selbst an – sie
   zeigen nur die Befehle. Einzige Ausnahme ist `/next-all` (startet nur der User): Es
