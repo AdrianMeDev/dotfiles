@@ -32,7 +32,17 @@ A finding needs evidence from at least one source. No evidence, no suggestion.
 - **No-ops:** instructions that were ignored without harm or repeat the default behavior.
 - **Information access:** the agent lacked a fact (decision, term, path) that exists somewhere.
 
-## 4. Report
+## 4. Enforce, don't instruct
+
+A rule the agent must remember gets forgotten; a check that fails cannot be ignored. For every mistake that came back, suggest the strongest form that fits, in this order:
+
+1. **Lint rule** (ESLint, ruff, Roslyn analyzer, import boundaries, banned API) whose message tells the agent how to fix the cause.
+2. **Test or check** - a test, a line in `.agent/check.sh`, or a hook.
+3. **Text in CLAUDE.md / AGENTS.md or a skill** - only when 1 and 2 cannot express it; say why in the suggestion.
+
+Existing text rules that a lint rule or check could replace are suggestions too (category automatic checks; remove the text once the check exists).
+
+## 5. Report
 
 Write `.agent/retro/<YYYY-MM-DD>-<slug>.md` in the format of `REPORT-FORMAT.md` (slug from the scope; add a suffix if the file exists). Make sure `.agent/` is excluded from git (snippet in `agent-workspace`).
 - Sort by severity (high, medium, low). At most 10 suggestions; merge related ones.

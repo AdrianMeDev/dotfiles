@@ -11,6 +11,30 @@
     "type": "command",
     "command": "bash ~/.claude/statusline.sh"
   },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|MultiEdit|Write",
+        "hooks": [
+          { "type": "command", "command": "bash ~/.claude/hooks/lint-file.sh", "timeout": 30 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "bash ~/.claude/hooks/stop-check.sh", "timeout": 620 }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "bash ~/.claude/hooks/stop-check.sh", "timeout": 620 }
+        ]
+      }
+    ]
+  },
   "permissions": {
     "defaultMode": "default",
     "allow": [

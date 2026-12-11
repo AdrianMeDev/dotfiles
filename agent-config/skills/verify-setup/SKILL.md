@@ -5,7 +5,7 @@ description: Writes or refreshes .agent/verify.md - the project's recipe to laun
 
 # Verify setup: a proof recipe for this project
 
-Respond in the user's language. Conventions: see the `agent-workspace` skill. **Change no product code, run no git write commands.** You write only `.agent/verify.md`, helper scripts and login state under `.agent/verify/`, and evidence under `.agent/evidence/`. The recipe is read cold by a later agent mid-task: concrete commands, no placeholders. Proof rules: the `prove-it` skill.
+Respond in the user's language. Conventions: see the `agent-workspace` skill. **Change no product code, run no git write commands.** You write only `.agent/verify.md`, `.agent/check.sh`, helper scripts and login state under `.agent/verify/`, and evidence under `.agent/evidence/`. The recipe is read cold by a later agent mid-task: concrete commands, no placeholders. Proof rules: the `prove-it` skill.
 
 ## 1. Gates
 
@@ -61,10 +61,14 @@ Updated: <YYYY-MM-DD> · Surface: <main> (also: <others>)
 
 **Test login rules** (only if the app has a login): the recipe holds variable names, never values. Check they are set with `test -n "$<VAR>"`, never `echo`; unset → ask the user to export them in their shell and skip the login features. Drive the login the way the recipe says, reading credentials from the environment (e.g. `process.env` in Playwright); for a redirect login (SSO/OIDC, e.g. Keycloak) follow the redirect, sign in, wait for the way back and assert a signed-in element. Keep reusable login state (e.g. Playwright `storageState`) in `.agent/verify/`, sign in again when it expires. Screenshot after sign-in, never the filled form. On an external test system only sign in: change no users, roles or settings.
 
+## 3b. Write `.agent/check.sh` (the fast check)
+
+One script with the project's own lint, typecheck and fast unit tests, target under ~60 s; template: `agent-config/templates/check.sh`. Only commands that exist in this repo (package scripts, CI file, README); no app launch, no e2e, no network. `set -euo pipefail`, exit non-zero on any failure. The Claude Code Stop hook runs it before "done", and the git pre-commit hook from `agent-config/templates/pre-commit` runs it before every commit. Run it once: it must pass on a clean checkout, or name the pre-existing failures under Gotchas instead of dropping the command. Exists already → refresh it like the recipe.
+
 ## 4. Run it once
 
 A recipe nobody ran is a draft. Launch, Doctor, drive **one** feature from the table, capture its evidence, Cleanup. Then check the evidence still exists and nothing you started is still running. Fix the recipe and repeat until it holds; clean up after every failed try. A feature that needs something you lack (login, hardware, external service) stays in the table with the prerequisite under Gotchas - never weaken its "Proven when".
 
 ## 5. Report
 
-At most ~15 lines: the recipe path, the surface, the feature you drove with its proof block (`prove-it`), assumptions, and what stays unproven. Remind the user that `.agent/verify.md` is local; copying it into the repo is their call.
+At most ~15 lines: the recipe path, the surface, the feature you drove with its proof block (`prove-it`), assumptions, and what stays unproven. Remind the user that `.agent/verify.md` and `.agent/check.sh` are local; copying them into the repo is their call. If `$(git rev-parse --git-path hooks)/pre-commit` is missing and the project has no hook manager (husky, lefthook, pre-commit), show the two install lines from `agent-config/templates/pre-commit` for the user to run.

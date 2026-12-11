@@ -19,8 +19,10 @@ agent-config/
 │   ├── themes/             tokyo-night.json (Tokyo Night)
 │   └── prompts/            /flow /grill /refine /plan-roadmap /plan-commits /next /next-all /pr /jourfix /fix /diagnose /inspect /vet /impact /retro /explain /explain-project /wait-what /verify-setup /commit
 ├── claude/                 → ~/.claude/
-│   ├── settings.json       Modell, Theme (dark-ansi), Vim, Berechtigungen, Statusline
+│   ├── settings.json       Modell, Theme (dark-ansi), Vim, Berechtigungen, Statusline, Hooks
 │   ├── statusline.sh       Statusline: Modell, Kontext %, Tokens/150k (Bash ohne jq, nur Claude Code)
+│   ├── hooks/lint-file.sh  PostToolUse: lintet jede geänderte Datei mit dem Linter des Projekts (ruff, ESLint, ShellCheck), meldet nur
+│   ├── hooks/stop-check.sh Stop/SubagentStop: führt `.agent/check.sh` vor „fertig“ aus, blockiert einmal bei Rot
 │   └── CLAUDE.md           globale Anweisungen (Arbeit)
 ├── codex/                  → ~/.codex/ (oder $CODEX_HOME; nur wenn Codex vorhanden)
 │   ├── AGENTS.md           globale Anweisungen (`/x` in Skills heißt `$x`, Skills im pi-Pfad ohne Subagents)
@@ -54,6 +56,8 @@ agent-config/
 │   └── explain-project/    ganzes Projekt erklären (Onboarding)
 ├── WORKFLOW.md             Leitfaden: alle Skills, Hauptweg, Arbeitsregeln für gute Ergebnisse
 ├── templates/PROJEKT-ANWEISUNGEN.md   Vorlage für CLAUDE.md / AGENTS.md im Projekt
+├── templates/check.sh      Beispiel für `.agent/check.sh` (Lint, Typecheck, schnelle Tests; schreibt `/verify-setup`)
+├── templates/pre-commit    Git-Hook: `.agent/check.sh` vor jedem Commit, für alle Tools (pro Projekt kopieren)
 └── install.ps1             Windows nativ: Standalone-Wrapper (Gesamtsetup: `bootstrap.ps1` / `windows/dot.ps1 install`)
 ```
 
@@ -111,6 +115,11 @@ okay, wenn alles in Git ist; für fremde Repos pi in einem Container laufen lass
   überschreiben die diese Datei. `/status` zeigt, was aktiv ist.
 - **Pro Projekt:** `templates/PROJEKT-ANWEISUNGEN.md` als `CLAUDE.md` ins Repo legen (oder `/init`
   ausführen und abgleichen). Persönliche Ausnahmen nur in `.claude/settings.local.json`.
+- **Hooks (deterministische Checks):** Regeln im Text vergisst der Agent, ein roter Check blockiert ihn.
+  - `hooks/lint-file.sh` (PostToolUse auf Edit/Write) lintet die geänderte Datei: ruff nur mit Ruff-Konfiguration im Projekt, ESLint nur aus `node_modules/.bin`, ShellCheck für `*.sh`. Er meldet Befunde an Claude zurück und ändert nie die Datei (kein Format-Rauschen im Diff). C# deckt `.agent/check.sh` ab.
+  - `hooks/stop-check.sh` (Stop und SubagentStop, also auch in `/next` und `/fix`) führt `.agent/check.sh` aus, wenn der Arbeitsbaum von `HEAD` abweicht und sich seit dem letzten grünen Lauf geändert hat (`.agent/.check-ok`). Bei Rot blockiert er einmal und gibt die Ausgabe zurück; der zweite Stopp in Folge geht immer durch (keine Endlosschleife). Ohne `.agent/check.sh` passiert nichts.
+  - `.agent/check.sh` schreibt `/verify-setup` aus den Befehlen des Projekts (Vorlage `templates/check.sh`, Ziel unter ~60 s).
+  - **pre-commit für alle Tools:** pi und Codex haben keine Claude-Hooks, darum pro Projekt `templates/pre-commit` nach `.git/hooks/pre-commit` kopieren (Befehle im Kopf der Datei). Er führt `.agent/check.sh` vor jedem Commit aus und ersetzt lokal die CI, solange sie nur manuell läuft. `--no-verify` ist in Claude Code ohnehin gesperrt. Hat das Projekt husky, lefthook oder pre-commit: `.agent/check.sh` dort aufrufen.
 
 ## 4. Workflow: Roadmap → Plan → Schritt → Commit
 

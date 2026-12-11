@@ -13,6 +13,7 @@ Projektspezifische Regeln (CLAUDE.md im Repo, `.editorconfig`, Linter, bestehend
 - Kleine, fokussierte Diffs. Kein Refactoring nebenbei, keine Formatierungsänderungen an unbeteiligten Dateien.
 - Neue Abhängigkeiten nur nach Rückfrage (Lizenz, Wartungszustand, Größe).
 - „Fertig“ heißt: baut, Tests grün, Lint sauber, neue Logik hat Tests **und** die Änderung ist über die echte Oberfläche bewiesen (CLI, API, UI, erzeugte Datei; Skill `prove-it`). Ein Tippfehler braucht nur den Diff. Berichte jeden Check mit Ergebnis und markiere Aussagen als `observed`, `reported`, `inferred` oder `untested`; nur `observed` gilt als bewiesen.
+- Schneller Check: `.agent/check.sh` (Lint, Typecheck, schnelle Tests). Der Stop-Hook führt ihn vor „fertig“ aus, ein Hook lintet jede geänderte Datei. Befunde an der Ursache beheben; Regeln, Tests oder Hooks nie abschalten oder abschwächen.
 - Prüf- und Startbefehle kommen aus dem Projekt (README, Skripte, `.agent/verify.md`); erfinde keine. Fehlt ein Weg, die App zu bedienen: `/verify-setup`.
 - Git-, PR- und Ticket-Aktionen (`commit`, `push`, `merge`, `rebase`, `gh`/`glab` anlegen oder mergen) führe ich aus, du nicht – auch nicht auf Nachfrage. Zeige stattdessen den Befehl (Commits im Conventional-Commits-Format). Einzige Ausnahme: der Skill `/next-all`, den nur ich starte; was er darf und was gesperrt bleibt, steht nur dort.
 - Fehlerursachen erst verstehen, dann beheben – keine Symptom-Workarounds (z. B. Tests abschalten, `any`, `# type: ignore`, `!`-Operator), ohne es zu begründen.
