@@ -240,6 +240,14 @@ class AgentsTests(unittest.TestCase):
                     'next/SKILL.md', 'next/REPORT-FORMAT.md', 'next-all/SKILL.md'):
             self.assertNotIn('atlassian', (SRC / 'skills' / rel).read_text().lower(), rel)
 
+    def test_planners_ask_for_proof_on_the_real_surface(self):
+        plan = (SRC / 'skills/plan-commits/SKILL.md').read_text()
+        self.assertIn('- **Proof:**', plan)
+        self.assertLess(plan.index('- **Verify:** `<command>`'), plan.index('- **Proof:** `<command'))
+        self.assertIn('`prove-it`', plan)
+        self.assertIn('`prove-it`', (SRC / 'skills/plan-roadmap/SKILL.md').read_text())
+        self.assertIn('not only "tests pass"', (SRC / 'skills/refine/PROMPT-FORMAT.md').read_text())
+
     def test_next_report_lists_agent_decisions(self):
         report = (SRC / 'skills/next/REPORT-FORMAT.md').read_text()
         self.assertIn('**Decisions:**', report)

@@ -16,7 +16,7 @@ Ticket: <KEY, e.g. ABC-123> (optional, omit when there is none)
 - Paths: `<file or folder>` - <why it matters>
 
 ## Acceptance criteria
-- [ ] <observable, testable statement>
+- [ ] <observable, testable statement: what a user runs or sees, not only "tests pass">
 
 ## Boundaries
 - Out of scope: <what must not change or be done>

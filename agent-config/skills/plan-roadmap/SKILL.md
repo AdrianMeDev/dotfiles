@@ -38,7 +38,7 @@ Rules for every milestone:
 - **Order by dependency, then risk, then value:** riskiest unknowns early, the core use case before nice-to-haves.
 - **Greenfield app:** start with **M0 – walking skeleton**: project scaffold, lint, format, tests, a trivial end-to-end path (e.g. one page that calls one endpoint), CI, and dev tooling (Zed tasks/debug configs if used). Nothing else.
 - **Large feature in an existing app:** consider a feature flag or a non-wired first slice, and data migrations as their own early milestone.
-- Each milestone has a checkable **Done when** that a person can demo or test.
+- Each milestone has a checkable **Done when** that a person can demo or test: name the demo on the real surface (command, request or click path), not only "tests green" (see `prove-it`).
 - Each milestone names its **Tests:** scope (which keeper tests it adds, per the `tdd` skill, or `none – <manual check>`); `/plan-commits` refines it per step.
 - Plan milestones only to the level the next `/plan-commits` needs. Detailed steps belong in `.agent/plan.md`, not here.
 
