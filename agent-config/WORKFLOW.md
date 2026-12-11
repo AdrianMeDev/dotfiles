@@ -28,6 +28,7 @@ Kurzfassung für den Alltag. Details und Optionen: `README.md` Abschnitt 4. Unsi
 | Korrigieren | `/diagnose` | schwerer oder flaky Fehler | Fix, Regressionstest, Befund in `notes.md` |
 | Prüfen | `/vet` | eine Review-Runde, nur wichtige Befunde, behebt Kleines | `.agent/reviews/` |
 | Prüfen | `/inspect` | volles Review: Standards, Spec, Security | `.agent/reviews/` |
+| Prüfen | `/verify-setup` | Rezept, mit dem der Agent die App startet und bedient, um Änderungen zu beweisen | `.agent/verify.md` |
 | Prüfen | `/impact` | Review-Leitfaden für Diff oder PR, auch fremde | `.agent/reviews/` |
 | Abschließen | `/jourfix` | Kurzfassung für Jour Fixe (Mi allgemein, Do Projekt) und Ticket-Antwort zum Kopieren | `.agent/jourfix/<datum>-<slug>.md` |
 | Abschließen | `/pr` | PR-Beschreibung mit Merge Danger | `.agent/pr-body.md` + `gh`-Befehl |

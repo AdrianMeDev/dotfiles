@@ -162,6 +162,7 @@ Anmeldung bei Claude einmalig mit `claude`. Die Befehle aus `agent-config/` gelt
 | `/vet`            | Review nach dem Plan, nur critical/important mit Fehlerszenario | Bericht unter `.agent/reviews/`; `Fix: small` test-first, > 5 Befunde: nichts ändern, ein Commit-Vorschlag |
 | `/fix <report>#<id>` | Befunde aus `/inspect` beheben (`Fix: small`); `#small` bündelt | Test zuerst, ein Commit (vor dem Push als `--fixup`); `Fix: plan` -> `/plan-commits` |
 | `/jourfix`        | Nach Plan oder Aufgabe: Jour Fixe (Mi allgemein, Do Projekt) | `.agent/jourfix/<datum>-*.md` mit Zusammenfassung und Ticket-Antwort zum Kopieren |
+| `/verify-setup`   | Agent kann die App nicht starten oder bedienen | `.agent/verify.md` (Launch, Doctor, Drive, Evidence, Cleanup, Features), einmal durchgespielt |
 | `/impact`         | Was ein Diff oder PR berührt, wo zuerst lesen | Bericht `.agent/reviews/<datum>-impact-*` |
 | `/retro`          | Nach Meilenstein oder Sitzung               | Verbesserungen unter `.agent/retro/`     |
 | `/explain`        | Code oder letzte Änderung verstehen         | Erklärung im Chat                        |

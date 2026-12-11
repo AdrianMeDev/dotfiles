@@ -28,7 +28,7 @@ Tests stay under **Verify**; the proof is the extra look at the real surface. Bo
 
 ## Rules
 
-- **Use the project's own commands.** Run, setup and test commands come from the repo (README, package scripts, Makefile, `.zed/tasks.json`, `.agent/verify.md`). Never invent one. None found: say so and name the manual check.
+- **Use the project's own commands.** Run, setup and test commands come from the repo (README, package scripts, Makefile, `.zed/tasks.json`, `.agent/verify.md`). Never invent one. None found: say so, name the manual check and suggest `/verify-setup`.
 - **A failed check: suspect the check first.** Wrong directory, stale build, cached output, wrong port. Then suspect the code.
 - **Read the real value,** not a file mtime, a log line that says "ok" or the agent's own summary.
 - **Side effects count:** a file written, a row inserted, a message sent. Check them, not just the screen.

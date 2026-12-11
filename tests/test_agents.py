@@ -273,6 +273,24 @@ class AgentsTests(unittest.TestCase):
         self.assertIn('- Proof:', (SRC / 'skills/pr/SKILL.md').read_text())
         self.assertIn('`observed` proof', (SRC / 'skills/jourfix/SKILL.md').read_text())
 
+    def test_verify_setup_writes_local_recipe_and_is_rendered_everywhere(self):
+        self.codex.mkdir()
+        self.run_agents()
+        text = (SRC / 'skills/verify-setup/SKILL.md').read_text()
+        self.assertLessEqual(len(text.splitlines()), 80)
+        for phrase in ('.agent/verify.md', '## Launch', '## Doctor', '## Drive', '## Evidence', '## Cleanup',
+                       '## Features', 'Run it once', 'never by process name', 'Change no product code', '`prove-it`'):
+            self.assertIn(phrase, text)
+        self.assertIn('MIT', (SRC / 'skills/verify-setup/NOTICE.md').read_text())
+        for root in (self.claude, self.pi, self.codex):
+            self.assertTrue((root / 'skills/verify-setup/SKILL.md').is_file(), root)
+        claude = (self.claude / 'skills/verify-setup/SKILL.md').read_text()
+        self.assertIn('disable-model-invocation: true', claude)
+        self.assertNotIn('disable-model-invocation', (self.pi / 'skills/verify-setup/SKILL.md').read_text())
+        self.assertIn('`verify-setup` skill', (self.pi / 'prompts/verify-setup.md').read_text())
+        self.assertIn('/verify-setup', (SRC / 'skills/prove-it/SKILL.md').read_text())
+        self.assertIn('verify.md', (SRC / 'skills/agent-workspace/SKILL.md').read_text())
+
     def test_next_report_lists_agent_decisions(self):
         report = (SRC / 'skills/next/REPORT-FORMAT.md').read_text()
         self.assertIn('**Decisions:**', report)

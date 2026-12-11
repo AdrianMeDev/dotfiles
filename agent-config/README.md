@@ -5,7 +5,7 @@
 | Einsatz | private Projekte | Arbeit |
 | Modell | lokal über Ollama (nichts verlässt den Rechner) | Claude (`sonnet`, bei Bedarf `/model opus`) |
 | Sicherheit | **fragt nicht vor Befehlen** – Regeln stehen nur als Anweisung in `AGENTS.md` | Berechtigungsregeln: erlauben / nachfragen / verbieten |
-| Befehle (gleich in beiden) | `/flow` `/grill` `/refine` `/plan-roadmap` `/plan-commits` `/next` `/next-all` `/pr` `/jourfix` `/fix` `/diagnose` `/inspect` `/vet` `/impact` `/retro` `/explain` `/explain-project` `/wait-what` | `/flow` `/grill` `/refine` `/plan-roadmap` `/plan-commits` `/next` `/next-all` `/pr` `/jourfix` `/fix` `/diagnose` `/inspect` `/vet` `/impact` `/retro` `/explain` `/explain-project` `/wait-what` |
+| Befehle (gleich in beiden) | `/flow` `/grill` `/refine` `/plan-roadmap` `/plan-commits` `/next` `/next-all` `/pr` `/jourfix` `/fix` `/diagnose` `/inspect` `/vet` `/impact` `/retro` `/explain` `/explain-project` `/wait-what` `/verify-setup` | `/flow` `/grill` `/refine` `/plan-roadmap` `/plan-commits` `/next` `/next-all` `/pr` `/jourfix` `/fix` `/diagnose` `/inspect` `/vet` `/impact` `/retro` `/explain` `/explain-project` `/wait-what` `/verify-setup` |
 | In Zed | `<space> a p` | `<space> a c` |
 
 Codex ist ein drittes Ziel (siehe Abschnitt 1): dieselben Skills, aufgerufen als `$name`.
@@ -17,7 +17,7 @@ agent-config/
 │   ├── models.json         Ollama-Modelle (Kontext, Tokens)
 │   ├── AGENTS.md           globale Anweisungen (privat)
 │   ├── themes/             tokyo-night.json (Tokyo Night)
-│   └── prompts/            /flow /grill /refine /plan-roadmap /plan-commits /next /next-all /pr /jourfix /fix /diagnose /inspect /vet /impact /retro /explain /explain-project /wait-what /commit
+│   └── prompts/            /flow /grill /refine /plan-roadmap /plan-commits /next /next-all /pr /jourfix /fix /diagnose /inspect /vet /impact /retro /explain /explain-project /wait-what /verify-setup /commit
 ├── claude/                 → ~/.claude/
 │   ├── settings.json       Modell, Theme (dark-ansi), Vim, Berechtigungen, Statusline
 │   ├── statusline.sh       Statusline: Modell, Kontext %, Tokens/150k (Bash ohne jq, nur Claude Code)
@@ -45,6 +45,7 @@ agent-config/
 │   ├── prove-it/           Referenz: Beweis über die echte Oberfläche, Belegarten, Labels observed/reported/inferred/untested (kein Befehl; MIT-Hinweis in NOTICE.md)
 │   ├── inspect/            Review auf drei Achsen (Standards, Spec, Security) → .agent/reviews/ (+ STANDARDS.md, REPORT-FORMAT.md)
 │   ├── vet/                Review-Runde mit hoher Schwelle: nur critical/important mit Fehlerszenario → .agent/reviews/ (+ CORRECTNESS.md)
+│   ├── verify-setup/       Prüfrezept für Proofs: Launch, Doctor, Drive, Evidence, Cleanup, Features → .agent/verify.md, einmal durchgespielt (MIT-Hinweis in NOTICE.md)
 │   ├── impact/             Review-Leitfaden für Diff oder PR: Aufrufer, Tests, Review-Fokus, Lesereihenfolge → .agent/reviews/ (nur lesend)
 │   ├── retro/              Retrospektive: priorisierte Verbesserungen mit Zielpfad → .agent/retro/ (+ REPORT-FORMAT.md)
 │   ├── writing-for-agents/ Referenz: Regeln für Skills und CLAUDE.md/AGENTS.md (kein Befehl; MIT-Hinweis in NOTICE.md)
@@ -355,6 +356,7 @@ Alles, was Agents erzeugen, liegt lokal unter `.agent/` im Projekt (nie im Repo)
 ├── prompts/        geschärfte Prompts (/refine)
 ├── reviews/        Review-Berichte (/inspect)
 ├── evidence/       Belege für Proofs: Screenshots, Logs, Messungen (prove-it)
+├── verify.md       Prüfrezept: App starten, prüfen, bedienen, aufräumen (/verify-setup)
 └── retro/          Retro-Berichte (/retro)
 ```
 
@@ -461,4 +463,5 @@ Umsetzungen nach Ideen aus mattpocock/skills, ohne übernommenen Text, daher ohn
 `prove-it` ist in eigenen Worten geschrieben, nach Ideen aus Lauren Tans pstack
 ([backnotprop/pstack](https://github.com/backnotprop/pstack), Spiegel von cursor/plugins/pstack, MIT-Lizenz, Copyright (c) 2026 Lauren Tan)
 und [unicodef1wn/lauren-poteto-rules](https://github.com/unicodef1wn/lauren-poteto-rules) (MIT-Lizenz, Copyright (c) 2026 unicodef1wn); Hinweis in `skills/prove-it/NOTICE.md`.
+`verify-setup` folgt in eigenen Worten der Idee von pstacks `create-verification-skill` und `maintain-verification-skill` (gleiche Lizenz); Hinweis in `skills/verify-setup/NOTICE.md`.
 Die Summary-Visuals von `pr` stammen aus dem Skill `show-me` von Dex Horthy (humanlayer), wie in mattpocock/skills genannt.
