@@ -31,6 +31,7 @@ Tests stay under **Verify**; the proof is the extra look at the real surface. Bo
 - **Use the project's own commands.** Run, setup and test commands come from the repo (README, package scripts, Makefile, `.zed/tasks.json`, `.agent/verify.md`). Never invent one. None found: say so, name the manual check and suggest `/verify-setup`.
 - **A failed check: suspect the check first.** Wrong directory, stale build, cached output, wrong port. Then suspect the code.
 - **Read the real value,** not a file mtime, a log line that says "ok" or the agent's own summary.
+- **Login:** follow the recipe's Test login. Credentials only from environment variables; never print them or write them into reports, logs or evidence. Login state stays under `.agent/verify/`.
 - **Side effects count:** a file written, a row inserted, a message sent. Check them, not just the screen.
 - **Worker output is a claim.** What a subagent reports is `reported`, until you ran its proof yourself.
 - **No proof possible** (missing access, hardware, production-only state): write `not provable: <reason>` and the exact manual check for the user. Never weaken the check to make it pass.

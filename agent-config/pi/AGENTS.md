@@ -24,7 +24,7 @@
 - Einzige Ausnahme: solange ich `/next-all` gestartet habe (endet mit dem Abschlussbericht oder dem Stopp von `/next-all`), darfst du genau `git switch -c` von jedem Branch (neuer Feature-Branch), `git add -- <explizite Dateien>` und `git commit -F .agent/commit-msg.txt` ausführen; Letzteres nur, wenn der aktuelle Branch nicht `main`, `master` oder `develop` ist (Feature-Branch, nur Commits). Weiterhin verboten: `git add -A`, `git add .`, `commit -a`, kein Push, kein merge, rebase, reset, `--amend`, `--no-verify`, kein `gh`/`glab`. Außerhalb von `/next-all` gilt keine Ausnahme.
 - Kein `git reset --hard`, `rm -rf`, Paketinstallation oder Löschen außerhalb des Projektordners ohne meine ausdrückliche Zustimmung.
 - Keine Secrets lesen oder ausgeben (`.env*`, `*.pem`, `*.key`, `~/.ssh`).
-- Keine Netzwerkzugriffe außer Paket-Registries, wenn ich sie freigegeben habe.
+- Keine Netzwerkzugriffe außer Paket-Registries, wenn ich sie freigegeben habe, und einem Testsystem (z. B. Login-Sandbox), das in `.agent/verify.md` steht – dort nur Anmelden mit dem Testnutzer, Zugangsdaten nur aus Umgebungsvariablen, nie ausgeben.
 
 ## Stack-Vorlieben (sofern das Projekt nichts anderes vorgibt)
 - **Angular:** Standalone Components, Signals für Zustand, `inject()`, `@if`/`@for`, strikt typisiert ohne `any`.

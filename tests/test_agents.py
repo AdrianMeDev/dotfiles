@@ -300,6 +300,21 @@ class AgentsTests(unittest.TestCase):
         for rel in ('claude/CLAUDE.md', 'codex/AGENTS.md'):
             self.assertIn('erfinde keine', (SRC / rel).read_text(), rel)
 
+    def test_verify_setup_covers_multi_repo_stack_and_sandbox_login(self):
+        text = (SRC / 'skills/verify-setup/SKILL.md').read_text()
+        self.assertLessEqual(len(text.splitlines()), 80)
+        for phrase in ('## Stack', '## Test login', 'Work it out with the user', 'no default stack or login',
+                       'which mechanism', 'Never ask for credential values', 'E2E_USER', 'never `echo`',
+                       'storageState', '.agent/verify/', 'never the filled form', 'only sign in', 'Production systems: never'):
+            self.assertIn(phrase, text)
+        self.assertEqual(text.count('Keycloak'), 1)  # an example, not the default
+        prove = (SRC / 'skills/prove-it/SKILL.md').read_text()
+        self.assertIn('never print them', prove)
+        self.assertIn('verify/', (SRC / 'skills/agent-workspace/SKILL.md').read_text())
+        for rel in ('claude/CLAUDE.md', 'codex/AGENTS.md', 'pi/AGENTS.md'):
+            self.assertIn('Testsystem', (SRC / rel).read_text(), rel)
+            self.assertNotIn('Keycloak', (SRC / rel).read_text(), rel)
+
     def test_next_report_lists_agent_decisions(self):
         report = (SRC / 'skills/next/REPORT-FORMAT.md').read_text()
         self.assertIn('**Decisions:**', report)

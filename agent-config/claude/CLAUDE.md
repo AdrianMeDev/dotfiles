@@ -35,7 +35,7 @@ Weglassen: Erkundungs-Ausgaben, gelesene Dateiinhalte, erledigte Zwischenschritt
 
 ## Sicherheit & Compliance
 - Keine Secrets, Tokens, Zugangsdaten oder Kundendaten in Code, Logs, Testdaten, Commits oder Prompts. `.env`- und Secret-Dateien nicht lesen.
-- Keine produktiven oder geteilten Systeme ansprechen. Migrations erzeugen ja, gegen geteilte Datenbanken anwenden nein.
+- Keine produktiven oder geteilten Systeme ansprechen. Ausnahme: ein Testsystem (z. B. Login-Sandbox), das in `.agent/verify.md` steht, nur zum Anmelden mit dem Testnutzer; Zugangsdaten nur aus Umgebungsvariablen, nie ausgeben. Migrations erzeugen ja, gegen geteilte Datenbanken anwenden nein.
 - Eingaben validieren, parametrisierte Queries, Autorisierung serverseitig prüfen, keine sensiblen Daten in Fehlermeldungen.
 
 ## Stack-Konventionen (wenn das Projekt nichts anderes festlegt)

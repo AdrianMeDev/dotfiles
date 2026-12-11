@@ -297,7 +297,7 @@ Drei Ebenen, jede mit eigener Datei:
 ```
 
 - **Design, Ticket, Decisions, PR:** `/plan-commits` schreibt einen Abschnitt `## Design` (berührte Module, neue Interfaces, wiederverwendeter Code; Regeln in `skills/codebase-design`) und im Kopf optional `Ticket: <KEY>` (aus dem Prompt oder dem Branch-Namen; `/next` hängt dann `-m "Refs: <KEY>"` an den Commit-Befehl). Der `/next`-Bericht nennt unter **Decisions:** jede Wahl, die der Plan nicht vorgab (gewählt / Alternative / Grund), und Abweichungen vom Design. `/pr` schreibt aus dem fertigen Plan `.agent/pr-body.md` (Ticket, Umsetzung, Tests, Merge Danger) und zeigt den `gh`-Befehl zum Ausführen. Ältere Pläne ohne diese Felder bleiben gültig. Eine Nachricht nicht verstanden: `/wait-what`.
-- **Proof:** Jeder Planschritt hat neben **Verify:** (Tests) ein Feld **Proof:** – Befehl oder Klickpfad auf der echten Oberfläche und die erwartete Beobachtung (Referenz-Skill `prove-it`). `/next` führt ihn aus, `/next-all` führt ihn selbst erneut aus statt dem Subagenten zu glauben, `/vet` meldet ein **Done when** ohne `observed`-Beleg als `important`. Fehlt ein Weg, die App zu bedienen, schreibt `/verify-setup` ein lokales Rezept nach `.agent/verify.md`.
+- **Proof:** Jeder Planschritt hat neben **Verify:** (Tests) ein Feld **Proof:** – Befehl oder Klickpfad auf der echten Oberfläche und die erwartete Beobachtung (Referenz-Skill `prove-it`). `/next` führt ihn aus, `/next-all` führt ihn selbst erneut aus statt dem Subagenten zu glauben, `/vet` meldet ein **Done when** ohne `observed`-Beleg als `important`. Fehlt ein Weg, die App zu bedienen, schreibt `/verify-setup` ein lokales Rezept nach `.agent/verify.md`. Mehrere Repos (z. B. zwei Frontends, ein Backend) stehen im Abschnitt **Stack** mit Pfad, Startbefehl und Port. Stack und Login erarbeitet `/verify-setup` pro Projekt mit dir: Es liest, was das Repo verrät, und fragt den Rest (Auth-Mechanismus, Testnutzer, Variablennamen) in einer Runde mit Empfehlung. Im Rezept stehen nur Variablennamen wie `E2E_USER`/`E2E_PASSWORD`; die Werte exportierst du selbst in der Shell, bevor du den Agent startest (nicht im Repo). Ein Redirect-Login (z. B. Keycloak) läuft per Playwright, der Login-Zustand bleibt unter `.agent/verify/`, auf dem Testsystem ändert der Agent nichts.
 - **Ein Schritt = ein Commit.** Jeder Schritt ist klein, hat einen Zweck, lässt das Projekt
   baubar mit grünen Tests und bringt seine eigene Commit-Message (Conventional Commits) mit.
 - **Der Plan liegt in `.agent/plan.md`** im Projekt – lesbar und von Hand änderbar.
@@ -358,6 +358,7 @@ Alles, was Agents erzeugen, liegt lokal unter `.agent/` im Projekt (nie im Repo)
 ├── reviews/        Review-Berichte (/inspect)
 ├── evidence/       Belege für Proofs: Screenshots, Logs, Messungen (prove-it)
 ├── verify.md       Prüfrezept: App starten, prüfen, bedienen, aufräumen (/verify-setup)
+├── verify/         Hilfsskripte (z. B. Playwright) und Login-Zustand für das Rezept
 └── retro/          Retro-Berichte (/retro)
 ```
 

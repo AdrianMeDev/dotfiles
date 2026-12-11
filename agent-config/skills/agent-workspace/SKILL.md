@@ -22,6 +22,7 @@ All agent-generated files live under `.agent/` in the project root and stay loca
   reviews/       review reports, <YYYY-MM-DD>-<slug>.md (inspect, impact)
   evidence/      proof artifacts (screenshots, logs, measurements), <YYYY-MM-DD>-<slug>/ (prove-it)
   verify.md      how to launch, check and drive this project for proofs (verify-setup)
+  verify/        helper scripts and login state (storageState) for verify.md, never committed
   jourfix/       Jour Fixe recaps and ticket reply drafts, <YYYY-MM-DD>-<slug>.md (jourfix)
   retro/         retrospective reports, <YYYY-MM-DD>-<slug>.md (retro)
 ```
