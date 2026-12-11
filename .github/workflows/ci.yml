@@ -1,9 +1,13 @@
 name: ci
 
+# CI vorerst pausiert (GitHub-Actions-Freiminuten aufgebraucht).
+# Laeuft nur noch manuell: Actions-Tab -> "ci" -> "Run workflow".
+# Zum Reaktivieren die auskommentierten Trigger wieder einkommentieren.
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
+  # push:
+  #   branches: [main]
+  # pull_request:
 
 permissions:
   contents: read
