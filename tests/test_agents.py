@@ -315,6 +315,21 @@ class AgentsTests(unittest.TestCase):
             self.assertIn('Testsystem', (SRC / rel).read_text(), rel)
             self.assertNotIn('Keycloak', (SRC / rel).read_text(), rel)
 
+    def test_verify_setup_has_generic_vm_target_for_installers(self):
+        self.codex.mkdir()
+        self.run_agents()
+        skill = (SRC / 'skills/verify-setup/SKILL.md').read_text()
+        self.assertLessEqual(len(skill.splitlines()), 80)
+        self.assertIn('`VM.md`', skill)
+        self.assertIn('never create or delete checkpoints', skill)
+        vm = (SRC / 'skills/verify-setup/VM.md').read_text()
+        for phrase in ('Restore-VMCheckpoint', 'Invoke-Command -VMName', '/qn', '/l*v', '3010', 'VM_USER',
+                       'Never the values', 'does not click through', 'Touch only the VM named', 'libvirt'):
+            self.assertIn(phrase, vm)
+        for root in (self.claude, self.pi, self.codex):
+            self.assertEqual((root / 'skills/verify-setup/VM.md').read_text(), vm, root)
+        self.assertIn('`VM.md`', (SRC / 'skills/prove-it/SKILL.md').read_text())
+
     def test_next_report_lists_agent_decisions(self):
         report = (SRC / 'skills/next/REPORT-FORMAT.md').read_text()
         self.assertIn('**Decisions:**', report)
