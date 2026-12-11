@@ -20,6 +20,8 @@ All agent-generated files live under `.agent/` in the project root and stay loca
   adr/           architecture decision records, NNNN-<slug>.md (grill)
   prompts/       refined prompts, <slug>.md (refine)
   reviews/       review reports, <YYYY-MM-DD>-<slug>.md (inspect, impact)
+  evidence/      proof artifacts (screenshots, logs, measurements), <YYYY-MM-DD>-<slug>/ (prove-it)
+  verify.md      how to launch, check and drive this project for proofs (verify-setup)
   jourfix/       Jour Fixe recaps and ticket reply drafts, <YYYY-MM-DD>-<slug>.md (jourfix)
   retro/         retrospective reports, <YYYY-MM-DD>-<slug>.md (retro)
 ```

@@ -42,6 +42,7 @@ agent-config/
 │   ├── codebase-design/    Referenz: tiefe Module, Interface, Seam, erst wiederverwenden (kein Befehl; MIT-Hinweis in NOTICE.md)
 │   ├── craft-principles/   Referenz: kleine Funktionen, ETC, DRY, Orthogonalität, Crash early, Tracer Bullets; Lernhinweis im Report (kein Befehl)
 │   ├── tdd/                Referenz: rot-grün-refactor, gute/schlechte Tests (kein Befehl; MIT-Hinweis in NOTICE.md)
+│   ├── prove-it/           Referenz: Beweis über die echte Oberfläche, Belegarten, Labels observed/reported/inferred/untested (kein Befehl; MIT-Hinweis in NOTICE.md)
 │   ├── inspect/            Review auf drei Achsen (Standards, Spec, Security) → .agent/reviews/ (+ STANDARDS.md, REPORT-FORMAT.md)
 │   ├── vet/                Review-Runde mit hoher Schwelle: nur critical/important mit Fehlerszenario → .agent/reviews/ (+ CORRECTNESS.md)
 │   ├── impact/             Review-Leitfaden für Diff oder PR: Aufrufer, Tests, Review-Fokus, Lesereihenfolge → .agent/reviews/ (nur lesend)
@@ -353,6 +354,7 @@ Alles, was Agents erzeugen, liegt lokal unter `.agent/` im Projekt (nie im Repo)
 ├── GLOSSARY.md     Begriffe (/grill)        adr/       Entscheidungen (/grill)
 ├── prompts/        geschärfte Prompts (/refine)
 ├── reviews/        Review-Berichte (/inspect)
+├── evidence/       Belege für Proofs: Screenshots, Logs, Messungen (prove-it)
 └── retro/          Retro-Berichte (/retro)
 ```
 
@@ -456,4 +458,7 @@ Die Skills `grill`, `tdd`, `diagnose`, `retro`, `codebase-design`, `pr`, `wait-w
 [mattpocock/skills](https://github.com/mattpocock/skills) (Commit 6f7f783, MIT-Lizenz, Copyright (c) 2026 Matt Pocock);
 der jeweilige Lizenztext steht in `skills/<name>/NOTICE.md`. `inspect`, `refine`, `fix` und `flow` sind eigene
 Umsetzungen nach Ideen aus mattpocock/skills, ohne übernommenen Text, daher ohne `NOTICE.md`.
+`prove-it` ist in eigenen Worten geschrieben, nach Ideen aus Lauren Tans pstack
+([backnotprop/pstack](https://github.com/backnotprop/pstack), Spiegel von cursor/plugins/pstack, MIT-Lizenz, Copyright (c) 2026 Lauren Tan)
+und [unicodef1wn/lauren-poteto-rules](https://github.com/unicodef1wn/lauren-poteto-rules) (MIT-Lizenz, Copyright (c) 2026 unicodef1wn); Hinweis in `skills/prove-it/NOTICE.md`.
 Die Summary-Visuals von `pr` stammen aus dem Skill `show-me` von Dex Horthy (humanlayer), wie in mattpocock/skills genannt.

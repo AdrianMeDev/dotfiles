@@ -42,6 +42,7 @@ Kurzfassung für den Alltag. Details und Optionen: `README.md` Abschnitt 4. Unsi
 |---|---|---|
 | `agent-workspace` | `.agent/`-Layout, Git-Regel, Kontextbudget | alle Workflow-Skills |
 | `tdd` | rot-grün-refactor, gute und schlechte Tests | `next`, `fix`, `diagnose` |
+| `prove-it` | Beweis über die echte Oberfläche statt Stellvertreter, Belegarten, Labels | `plan-commits`, `next`, `next-all`, `fix`, `diagnose`, `vet`, `pr`, `jourfix` |
 | `codebase-design` | tiefe Module, Interface, Seam, erst wiederverwenden | `plan-commits`, `next`, `inspect`, `vet` |
 | `craft-principles` | ETC, kleine Funktionen, DRY, Orthogonalität, Crash early, Tracer Bullets | `plan-commits`, `plan-roadmap`, `next`, `explain`, `inspect` |
 | `blast-radius` | wie viel bricht bei einem Fehler, wo zuerst prüfen | `plan-commits`, `next`, `fix`, `inspect`, `impact` |

@@ -118,6 +118,23 @@ class AgentsTests(unittest.TestCase):
         self.assertIn('user-invocable: false', (self.claude / 'skills/tdd/SKILL.md').read_text())
         self.assertNotIn('user-invocable', (self.pi / 'skills/tdd/SKILL.md').read_text())
 
+    def test_prove_it_skill_rendered_for_all_tools(self):
+        self.codex.mkdir()
+        self.run_agents()
+        text = (SRC / 'skills/prove-it/SKILL.md').read_text()
+        self.assertLessEqual(len(text.splitlines()), 80)
+        for phrase in ('real surface', 'observed', 'reported', 'inferred', 'untested', 'not provable',
+                       '.agent/evidence/', 'Never invent', 'suspect the check first', '**Proof:**', 'Bug fix'):
+            self.assertIn(phrase, text)
+        self.assertIn('MIT', (SRC / 'skills/prove-it/NOTICE.md').read_text())
+        for root in (self.claude, self.pi, self.codex):
+            for name in ('SKILL.md', 'NOTICE.md'):
+                self.assertTrue((root / 'skills/prove-it' / name).is_file(), f'{root}: {name}')
+        self.assertIn('user-invocable: false', (self.claude / 'skills/prove-it/SKILL.md').read_text())
+        for root in (self.pi, self.codex):
+            self.assertEqual((root / 'skills/prove-it/SKILL.md').read_text(), text)
+        self.assertIn('evidence/', (SRC / 'skills/agent-workspace/SKILL.md').read_text())
+
     def test_next_keeper_tests_wording_does_not_conflict_with_keep_criteria(self):
         self.run_agents()
         for root in (SRC, self.claude, self.pi):
