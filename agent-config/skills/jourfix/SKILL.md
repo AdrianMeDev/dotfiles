@@ -40,7 +40,7 @@ Also read when present: `.agent/pr-body.md`, the newest report in `.agent/review
 - 3-6 sentences, first person ("ich"), plain words, no code, no jargon the ticket author would not know.
 - Order: what was done and what changes for the reader, how it was checked (tests, manual), what is open or needs their action.
 - Mention the branch or PR only when its name is known; never write a URL you were not given.
-- A claim only if verified (a check that ran, a commit that exists). Unverified → "noch zu prüfen: ...".
+- A claim only if verified (a check that ran, a commit that exists, an `observed` proof per `prove-it`). `reported`, `inferred` or `untested` → "noch zu prüfen: ...".
 
 ## 4. Style
 

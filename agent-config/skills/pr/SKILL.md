@@ -37,7 +37,8 @@ Facts only, no marketing, no preamble. Sections in this order:
 ## Tests
 - `<Verify command>` → passed (identical commands once)
 - Red test of the main step: <test name and the failing line it fixed>
-- Manual checks still to do: <from "Done when" and `.agent/notes.md`, or "none">
+- Proof: <per main behavior: command or steps -> result, label per `prove-it`; evidence stays local, describe it, do not link `.agent/`>
+- Manual checks still to do: <from "Done when", `not provable` proofs and `.agent/notes.md`, or "none">
 
 ## Merge Danger
 **Door:** One-way Door | Two-way Door – <one line why; destructive or hard-to-reverse changes (migrations, data, public API, deleted files, config others rely on) are one-way>

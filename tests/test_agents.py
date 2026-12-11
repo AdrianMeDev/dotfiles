@@ -262,6 +262,17 @@ class AgentsTests(unittest.TestCase):
             self.assertIn('- **Proof:** before/after', text, name)
             self.assertIn('real surface', text, name)
 
+    def test_next_all_vet_pr_and_jourfix_check_proof(self):
+        nxt_all = (SRC / 'skills/next-all/SKILL.md').read_text()
+        self.assertIn('rerun the step\'s **Proof:** yourself', nxt_all)
+        self.assertIn('`reported`', nxt_all)
+        self.assertIn('- **Proof:**', nxt_all)
+        vet = (SRC / 'skills/vet/SKILL.md').read_text()
+        self.assertIn('no `observed` proof', vet)
+        self.assertIn('Log line per proof', (SRC / 'skills/next/SKILL.md').read_text())
+        self.assertIn('- Proof:', (SRC / 'skills/pr/SKILL.md').read_text())
+        self.assertIn('`observed` proof', (SRC / 'skills/jourfix/SKILL.md').read_text())
+
     def test_next_report_lists_agent_decisions(self):
         report = (SRC / 'skills/next/REPORT-FORMAT.md').read_text()
         self.assertIn('**Decisions:**', report)
