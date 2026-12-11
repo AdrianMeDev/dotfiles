@@ -9,6 +9,7 @@ Kurzfassung für den Alltag. Details und Optionen: `README.md` Abschnitt 4. Unsi
 - **Gedächtnis liegt in Dateien, nicht im Chat:** `.agent/plan.md`, `.agent/notes.md`, `.agent/ROADMAP.md`. Darum ist `/clear` zwischen den Schritten gefahrlos und spart Tokens.
 - **Test zuerst:** erst roter Test, dann minimaler Code (`tdd`). Ein Bericht ohne roten Test ist ein Warnsignal.
 - **Beweis statt Behauptung:** grüne Tests sind ein Stellvertreter. Jeder Schritt hat ein Feld **Proof:**; der Agent führt die Änderung über die echte Oberfläche aus und zeigt den Beleg (`prove-it`). Nur `observed` gilt als bewiesen, `reported`/`inferred`/`untested` prüfst du selbst. Kann der Agent die App nicht bedienen: `/verify-setup`.
+- **Prüfen statt erinnern:** wiederkehrende Fehler werden zur Lint-Regel oder zum Check, nicht zu mehr Text. Hooks linten jede geänderte Datei und führen `.agent/check.sh` vor „fertig“ und vor jedem Commit aus (README Abschnitt 3).
 - **Gute Prompts sparen Runden:** ein geschärfter Auftrag (`/refine`) ist billiger als drei Korrekturen.
 
 ## 2. Alle Skills auf einen Blick
@@ -29,7 +30,7 @@ Kurzfassung für den Alltag. Details und Optionen: `README.md` Abschnitt 4. Unsi
 | Korrigieren | `/diagnose` | schwerer oder flaky Fehler | Fix, Regressionstest, Befund in `notes.md` |
 | Prüfen | `/vet` | eine Review-Runde, nur wichtige Befunde, behebt Kleines | `.agent/reviews/` |
 | Prüfen | `/inspect` | volles Review: Standards, Spec, Security | `.agent/reviews/` |
-| Prüfen | `/verify-setup` | Rezept, mit dem der Agent die App startet und bedient, um Änderungen zu beweisen | `.agent/verify.md` |
+| Prüfen | `/verify-setup` | Rezept, mit dem der Agent die App startet und bedient, um Änderungen zu beweisen, plus schneller Check | `.agent/verify.md`, `.agent/check.sh` |
 | Prüfen | `/impact` | Review-Leitfaden für Diff oder PR, auch fremde | `.agent/reviews/` |
 | Abschließen | `/jourfix` | Kurzfassung für Jour Fixe (Mi allgemein, Do Projekt) und Ticket-Antwort zum Kopieren | `.agent/jourfix/<datum>-<slug>.md` |
 | Abschließen | `/pr` | PR-Beschreibung mit Merge Danger | `.agent/pr-body.md` + `gh`-Befehl |
@@ -88,7 +89,7 @@ Kleine Aufgabe: `/fix` oder `/plan-commits` → `/next` → committen. Fehler: k
 11. `/vet <base>` immer. `/inspect` bei Risiko oder vor wichtigen Releases. `/impact` vor dem PR oder für fremde PRs.
 12. Befunde nach `Fix: small` mit `/fix <bericht>#small` bündeln, `Fix: plan` mit `/plan-commits`.
 13. `/pr` schreibt die Beschreibung, die Merge-Danger-Einschätzung (Einbahnstraße oder Tür in beide Richtungen) prüfst du selbst.
-14. `/retro`: wiederkehrende Fehler des Agenten werden zur Regel in `CLAUDE.md`/`AGENTS.md`, nicht zur Dauerkorrektur im Chat.
+14. `/retro`: wiederkehrende Fehler des Agenten werden zuerst zur Lint-Regel, dann zum Test oder Check, erst zuletzt zur Regel in `CLAUDE.md`/`AGENTS.md`; nie zur Dauerkorrektur im Chat.
 
 ## 5. Lernen nebenbei (Clean Code, Pragmatic Programmer)
 
@@ -107,7 +108,7 @@ Kleine Aufgabe: `/fix` oder `/plan-commits` → `/next` → committen. Fehler: k
 | Agent rät bei einem Bug | `/diagnose` statt Raten; erst Ursache, dann Fix |
 | Review nur über den Chat | `/vet` bzw. `/inspect` mit gespeichertem Bericht |
 | Auf `/next-all` bei unklarem Plan setzen | erst `/next` einzeln, `/next-all` nur bei gut verstandenem Plan |
-| Gleiche Korrektur wiederholt | `/retro`, Regel in `CLAUDE.md`/`AGENTS.md` |
+| Gleiche Korrektur wiederholt | `/retro`: Lint-Regel oder Check, Text in `CLAUDE.md`/`AGENTS.md` nur als letzte Wahl |
 | Refactoring "nebenbei" | als Notiz in `.agent/notes.md`, eigener Schritt im Plan |
 
 ## 7. Beispiel: neues Feature

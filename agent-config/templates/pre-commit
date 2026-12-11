@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Git pre-commit hook: runs the project's fast check `.agent/check.sh` before every commit,
+# whoever commits (you, Claude Code, pi, Codex). Without that file it does nothing.
+# Install per project (local, not committed):
+#   cp ~/dotfiles/agent-config/templates/pre-commit "$(git rev-parse --git-path hooks)/pre-commit"
+#   chmod +x "$(git rev-parse --git-path hooks)/pre-commit"
+# Projects with husky, lefthook or pre-commit: call `.agent/check.sh` from there instead.
+root=$(git rev-parse --show-toplevel) || exit 1
+check=$root/.agent/check.sh
+[[ -f $check ]] || exit 0
+cd -- "$root" || exit 1
+if ! bash "$check"; then
+    printf 'pre-commit: .agent/check.sh failed - commit stopped. Fix the cause; do not use --no-verify.\n' >&2
+    exit 1
+fi

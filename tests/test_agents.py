@@ -484,6 +484,105 @@ class AgentsTests(unittest.TestCase):
         broken = subprocess.run(['bash', str(script)], input='not json', capture_output=True, text=True, check=False)
         self.assertEqual(broken.returncode, 0)
 
+    def git_repo(self):
+        repo = Path(self.temp.name) / 'project'
+        repo.mkdir()
+        for cmd in (['init', '-q'], ['config', 'user.email', 't@example.com'], ['config', 'user.name', 'T'],
+                    ['commit', '-q', '--allow-empty', '-m', 'init']):
+            subprocess.run(['git', '-C', str(repo), *cmd], check=True, capture_output=True)
+        (repo / '.git/info/exclude').write_text('.agent/\n')
+        (repo / '.agent').mkdir()
+        return repo
+
+    def run_hook(self, script, payload, cwd):
+        env = dict(self.env, CLAUDE_PROJECT_DIR=str(cwd))
+        return subprocess.run(['bash', str(script)], input=payload, cwd=cwd, env=env,
+                              capture_output=True, text=True, check=False)
+
+    def test_claude_hooks_wired_and_rendered_only_for_claude(self):
+        self.run_agents()
+        settings = json.loads((self.claude / 'settings.json').read_text())
+        hooks = settings['hooks']
+        post = hooks['PostToolUse'][0]
+        self.assertEqual(post['matcher'], 'Edit|MultiEdit|Write')
+        self.assertEqual(post['hooks'][0]['command'], 'bash ~/.claude/hooks/lint-file.sh')
+        for event in ('Stop', 'SubagentStop'):
+            self.assertEqual(hooks[event][0]['hooks'][0]['command'], 'bash ~/.claude/hooks/stop-check.sh', event)
+        for name in ('lint-file.sh', 'stop-check.sh'):
+            self.assertTrue((self.claude / 'hooks' / name).is_file(), name)
+        self.assertFalse(list(self.pi.rglob('stop-check.sh')))
+        for path in ('pi/AGENTS.md', 'codex/AGENTS.md', 'claude/CLAUDE.md'):
+            self.assertIn('.agent/check.sh', (SRC / path).read_text(), path)
+        self.assertIn('agent-config/claude/hooks/*.sh', (REPO / 'scripts/check.sh').read_text())
+
+    def test_stop_check_blocks_once_on_red_and_remembers_green(self):
+        repo = self.git_repo()
+        script = SRC / 'claude/hooks/stop-check.sh'
+        check = repo / '.agent/check.sh'
+        self.assertEqual(self.run_hook(script, '{}', repo).returncode, 0)  # no check.sh, clean tree
+        check.write_text('echo ran >> .agent/runs; test ! -f broken || { echo "lint: broken file"; exit 1; }\n')
+        self.assertEqual(self.run_hook(script, '{}', repo).returncode, 0)
+        self.assertFalse((repo / '.agent/runs').exists(), 'clean tree must not run the check')
+        (repo / 'broken').write_text('x')
+        red = self.run_hook(script, '{"stop_hook_active": false}', repo)
+        self.assertEqual(red.returncode, 2)
+        self.assertIn('lint: broken file', red.stderr)
+        self.assertIn('never skip', red.stderr)
+        self.assertEqual(self.run_hook(script, '{"stop_hook_active": true}', repo).returncode, 0)
+        self.assertEqual(self.run_hook(script, '{"agent_type": "Explore"}', repo).returncode, 0)
+        (repo / 'broken').unlink()
+        (repo / 'fixed').write_text('y')
+        self.assertEqual(self.run_hook(script, '{}', repo).returncode, 0)
+        runs = (repo / '.agent/runs').read_text().count('ran')
+        self.assertEqual(self.run_hook(script, '{}', repo).returncode, 0)
+        self.assertEqual((repo / '.agent/runs').read_text().count('ran'), runs, 'unchanged green tree must not rerun')
+        (repo / 'fixed').write_text('z')
+        self.run_hook(script, '{}', repo)
+        self.assertEqual((repo / '.agent/runs').read_text().count('ran'), runs + 1)
+
+    def test_lint_file_reports_findings_and_never_edits(self):
+        repo = self.git_repo()
+        script = SRC / 'claude/hooks/lint-file.sh'
+        bin_dir = repo / 'node_modules/.bin'
+        bin_dir.mkdir(parents=True)
+        eslint = bin_dir / 'eslint'
+        eslint.write_text('#!/bin/sh\ngrep -q bad "$2" && { echo "no-bad: do not write bad"; exit 1; }\nexit 0\n')
+        eslint.chmod(0o755)
+        source = repo / 'app.ts'
+        payload = json.dumps({'tool_input': {'file_path': str(source)}})
+        source.write_text('const ok = 1;\n')
+        self.assertEqual(self.run_hook(script, payload, repo).returncode, 0)
+        source.write_text('const bad = 1;\n')
+        result = self.run_hook(script, payload, repo)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn('no-bad', result.stderr)
+        self.assertEqual(source.read_text(), 'const bad = 1;\n')
+        other = repo / 'notes.txt'
+        other.write_text('bad')
+        self.assertEqual(self.run_hook(script, json.dumps({'tool_input': {'file_path': str(other)}}), repo).returncode, 0)
+        self.assertEqual(self.run_hook(script, 'not json', repo).returncode, 0)
+
+    def test_pre_commit_template_runs_fast_check(self):
+        repo = self.git_repo()
+        hook = SRC / 'templates/pre-commit'
+        self.assertTrue(os.access(hook, os.X_OK))
+        self.assertIn('--no-verify', hook.read_text())
+        run = lambda: subprocess.run(['bash', str(hook)], cwd=repo, capture_output=True, text=True, check=False)
+        self.assertEqual(run().returncode, 0)
+        (repo / '.agent/check.sh').write_text('exit 3\n')
+        self.assertEqual(run().returncode, 1)
+        self.assertIn('.agent/check.sh', (SRC / 'skills/verify-setup/SKILL.md').read_text())
+        self.assertIn('templates/pre-commit', (SRC / 'skills/verify-setup/SKILL.md').read_text())
+        self.assertIn('check.sh', (SRC / 'skills/agent-workspace/SKILL.md').read_text())
+
+    def test_retro_prefers_lint_rule_then_check_then_text(self):
+        text = (SRC / 'skills/retro/SKILL.md').read_text()
+        lint, check, prose = (text.index('1. **Lint rule**'), text.index('2. **Test or check**'),
+                              text.index('3. **Text in CLAUDE.md'))
+        self.assertLess(lint, check)
+        self.assertLess(check, prose)
+        self.assertIn('Lint-Regel', (SRC / 'WORKFLOW.md').read_text())
+
     def test_fix_skill_rendered_for_both_tools(self):
         self.run_agents()
         text = (SRC / 'skills/fix/SKILL.md').read_text()
