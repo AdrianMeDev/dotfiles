@@ -5,7 +5,7 @@
 | Einsatz | private Projekte | Arbeit |
 | Modell | lokal über Ollama (nichts verlässt den Rechner) | Claude (`sonnet`, bei Bedarf `/model opus`) |
 | Sicherheit | **fragt nicht vor Befehlen** – Regeln stehen nur als Anweisung in `AGENTS.md` | Berechtigungsregeln: erlauben / nachfragen / verbieten |
-| Befehle (gleich in beiden) | `/flow` `/grill` `/refine` `/plan-roadmap` `/plan-commits` `/next` `/next-all` `/pr` `/jourfix` `/fix` `/diagnose` `/inspect` `/vet` `/impact` `/retro` `/explain` `/explain-project` `/wait-what` | `/flow` `/grill` `/refine` `/plan-roadmap` `/plan-commits` `/next` `/next-all` `/pr` `/jourfix` `/fix` `/diagnose` `/inspect` `/vet` `/impact` `/retro` `/explain` `/explain-project` `/wait-what` |
+| Befehle (gleich in beiden) | `/flow` `/grill` `/refine` `/plan-roadmap` `/plan-commits` `/next` `/next-all` `/pr` `/jourfix` `/fix` `/diagnose` `/inspect` `/vet` `/impact` `/retro` `/explain` `/explain-project` `/wait-what` `/verify-setup` | `/flow` `/grill` `/refine` `/plan-roadmap` `/plan-commits` `/next` `/next-all` `/pr` `/jourfix` `/fix` `/diagnose` `/inspect` `/vet` `/impact` `/retro` `/explain` `/explain-project` `/wait-what` `/verify-setup` |
 | In Zed | `<space> a p` | `<space> a c` |
 
 Codex ist ein drittes Ziel (siehe Abschnitt 1): dieselben Skills, aufgerufen als `$name`.
@@ -17,7 +17,7 @@ agent-config/
 │   ├── models.json         Ollama-Modelle (Kontext, Tokens)
 │   ├── AGENTS.md           globale Anweisungen (privat)
 │   ├── themes/             tokyo-night.json (Tokyo Night)
-│   └── prompts/            /flow /grill /refine /plan-roadmap /plan-commits /next /next-all /pr /jourfix /fix /diagnose /inspect /vet /impact /retro /explain /explain-project /wait-what /commit
+│   └── prompts/            /flow /grill /refine /plan-roadmap /plan-commits /next /next-all /pr /jourfix /fix /diagnose /inspect /vet /impact /retro /explain /explain-project /wait-what /verify-setup /commit
 ├── claude/                 → ~/.claude/
 │   ├── settings.json       Modell, Theme (dark-ansi), Vim, Berechtigungen, Statusline
 │   ├── statusline.sh       Statusline: Modell, Kontext %, Tokens/150k (Bash ohne jq, nur Claude Code)
@@ -42,8 +42,10 @@ agent-config/
 │   ├── codebase-design/    Referenz: tiefe Module, Interface, Seam, erst wiederverwenden (kein Befehl; MIT-Hinweis in NOTICE.md)
 │   ├── craft-principles/   Referenz: kleine Funktionen, ETC, DRY, Orthogonalität, Crash early, Tracer Bullets; Lernhinweis im Report (kein Befehl)
 │   ├── tdd/                Referenz: rot-grün-refactor, gute/schlechte Tests (kein Befehl; MIT-Hinweis in NOTICE.md)
+│   ├── prove-it/           Referenz: Beweis über die echte Oberfläche, Belegarten, Labels observed/reported/inferred/untested (kein Befehl; MIT-Hinweis in NOTICE.md)
 │   ├── inspect/            Review auf drei Achsen (Standards, Spec, Security) → .agent/reviews/ (+ STANDARDS.md, REPORT-FORMAT.md)
 │   ├── vet/                Review-Runde mit hoher Schwelle: nur critical/important mit Fehlerszenario → .agent/reviews/ (+ CORRECTNESS.md)
+│   ├── verify-setup/       Prüfrezept für Proofs: Launch, Doctor, Drive, Evidence, Cleanup, Features → .agent/verify.md, einmal durchgespielt (MIT-Hinweis in NOTICE.md)
 │   ├── impact/             Review-Leitfaden für Diff oder PR: Aufrufer, Tests, Review-Fokus, Lesereihenfolge → .agent/reviews/ (nur lesend)
 │   ├── retro/              Retrospektive: priorisierte Verbesserungen mit Zielpfad → .agent/retro/ (+ REPORT-FORMAT.md)
 │   ├── writing-for-agents/ Referenz: Regeln für Skills und CLAUDE.md/AGENTS.md (kein Befehl; MIT-Hinweis in NOTICE.md)
@@ -295,6 +297,7 @@ Drei Ebenen, jede mit eigener Datei:
 ```
 
 - **Design, Ticket, Decisions, PR:** `/plan-commits` schreibt einen Abschnitt `## Design` (berührte Module, neue Interfaces, wiederverwendeter Code; Regeln in `skills/codebase-design`) und im Kopf optional `Ticket: <KEY>` (aus dem Prompt oder dem Branch-Namen; `/next` hängt dann `-m "Refs: <KEY>"` an den Commit-Befehl). Der `/next`-Bericht nennt unter **Decisions:** jede Wahl, die der Plan nicht vorgab (gewählt / Alternative / Grund), und Abweichungen vom Design. `/pr` schreibt aus dem fertigen Plan `.agent/pr-body.md` (Ticket, Umsetzung, Tests, Merge Danger) und zeigt den `gh`-Befehl zum Ausführen. Ältere Pläne ohne diese Felder bleiben gültig. Eine Nachricht nicht verstanden: `/wait-what`.
+- **Proof:** Jeder Planschritt hat neben **Verify:** (Tests) ein Feld **Proof:** – Befehl oder Klickpfad auf der echten Oberfläche und die erwartete Beobachtung (Referenz-Skill `prove-it`). `/next` führt ihn aus, `/next-all` führt ihn selbst erneut aus statt dem Subagenten zu glauben, `/vet` meldet ein **Done when** ohne `observed`-Beleg als `important`. Fehlt ein Weg, die App zu bedienen, schreibt `/verify-setup` ein lokales Rezept nach `.agent/verify.md`.
 - **Ein Schritt = ein Commit.** Jeder Schritt ist klein, hat einen Zweck, lässt das Projekt
   baubar mit grünen Tests und bringt seine eigene Commit-Message (Conventional Commits) mit.
 - **Der Plan liegt in `.agent/plan.md`** im Projekt – lesbar und von Hand änderbar.
@@ -353,11 +356,13 @@ Alles, was Agents erzeugen, liegt lokal unter `.agent/` im Projekt (nie im Repo)
 ├── GLOSSARY.md     Begriffe (/grill)        adr/       Entscheidungen (/grill)
 ├── prompts/        geschärfte Prompts (/refine)
 ├── reviews/        Review-Berichte (/inspect)
+├── evidence/       Belege für Proofs: Screenshots, Logs, Messungen (prove-it)
+├── verify.md       Prüfrezept: App starten, prüfen, bedienen, aufräumen (/verify-setup)
 └── retro/          Retro-Berichte (/retro)
 ```
 
 `plan.md`, `ROADMAP.md`, `notes.md` (Befunde aus `/next`, `/fix` und `/diagnose`), `GLOSSARY.md` und `adr/` (aus `/grill`),
-`prompts/` (aus `/refine`), `reviews/` (aus `/inspect`) und `retro/` (aus `/retro`). Die Konventionen stehen einmal im Skill `agent-workspace`.
+`prompts/` (aus `/refine`), `reviews/` (aus `/inspect`), `retro/` (aus `/retro`), `evidence/` (Belege nach `prove-it`) und `verify.md` (aus `/verify-setup`). Die Konventionen stehen einmal im Skill `agent-workspace`.
 
 - **Git gehört dir:** Agents committen, pushen, mergen oder legen PRs/Tickets nie selbst an – sie
   zeigen nur die Befehle. Einzige Ausnahme ist `/next-all` (startet nur der User): Es
@@ -456,4 +461,8 @@ Die Skills `grill`, `tdd`, `diagnose`, `retro`, `codebase-design`, `pr`, `wait-w
 [mattpocock/skills](https://github.com/mattpocock/skills) (Commit 6f7f783, MIT-Lizenz, Copyright (c) 2026 Matt Pocock);
 der jeweilige Lizenztext steht in `skills/<name>/NOTICE.md`. `inspect`, `refine`, `fix` und `flow` sind eigene
 Umsetzungen nach Ideen aus mattpocock/skills, ohne übernommenen Text, daher ohne `NOTICE.md`.
+`prove-it` ist in eigenen Worten geschrieben, nach Ideen aus Lauren Tans pstack
+([backnotprop/pstack](https://github.com/backnotprop/pstack), Spiegel von cursor/plugins/pstack, MIT-Lizenz, Copyright (c) 2026 Lauren Tan)
+und [unicodef1wn/lauren-poteto-rules](https://github.com/unicodef1wn/lauren-poteto-rules) (MIT-Lizenz, Copyright (c) 2026 unicodef1wn); Hinweis in `skills/prove-it/NOTICE.md`.
+`verify-setup` folgt in eigenen Worten der Idee von pstacks `create-verification-skill` und `maintain-verification-skill` (gleiche Lizenz); Hinweis in `skills/verify-setup/NOTICE.md`.
 Die Summary-Visuals von `pr` stammen aus dem Skill `show-me` von Dex Horthy (humanlayer), wie in mattpocock/skills genannt.

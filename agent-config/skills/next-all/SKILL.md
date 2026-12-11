@@ -30,12 +30,13 @@ You run in the main session and only orchestrate. Each step is implemented by a 
 For each `[ ]` step:
 
 1. Announce in one line: **"Step n/N: <commit message>"**.
-2. Start one subagent with the Agent tool (`general-purpose`, model sonnet). Prompt: "Implement step n of `.agent/plan.md` following sections 3, 4 and 5.1 of the `next` skill (test-first per `tdd`, Review first per `blast-radius`). Do not edit `.agent/plan.md`, do not commit, do not start another step. Return: status `done` | `blocked: <reason>` | `plan-wrong: <proposal>`, the changed files, the red test, the checks with results, and the report of the `next` skill's REPORT-FORMAT.md without the Commit and Next lines; scaffold tests are deleted before you report and listed in it."
+2. Start one subagent with the Agent tool (`general-purpose`, model sonnet). Prompt: "Implement step n of `.agent/plan.md` following sections 3, 4 and 5.1 of the `next` skill (test-first per `tdd`, Review first per `blast-radius`). Do not edit `.agent/plan.md`, do not commit, do not start another step. Return: status `done` | `blocked: <reason>` | `plan-wrong: <proposal>`, the changed files, the red test, the checks with results, the proof block per `prove-it`, and the report of the `next` skill's REPORT-FORMAT.md without the Commit and Next lines; scaffold tests are deleted before you report and listed in it."
 3. Status not `done` → section 4.
 4. Check the diff yourself: `git status --porcelain` lists only files that belong to the step's **Changes** (plus its tests). Anything else → section 4.
 5. Run the step's **Verify** command. Fails → one fix round by a new subagent with the error output; still failing → section 4.
+   Then rerun the step's **Proof:** yourself (`prove-it`): the subagent's proof is only `reported` until you saw it. No Proof field → rerun the subagent's proof command. Fails or missing (and no `not provable`) → treated like a failed Verify.
 6. Commit: `git add -- <the step's files>`, write the message to `.agent/commit-msg.txt` (Write tool), then exactly `git commit -F .agent/commit-msg.txt` – no `-m`, no other options. Message: the plan's, in Conventional Commits format (normalize type, scope, imperative, ≤72 chars), then a blank line and `Refs: <KEY>` when the plan has a `Ticket:`, then the commit attribution lines the environment requires. Hook fails → fix the cause once, retry; never `--no-verify`.
-7. Mark the step `[x] – <short hash>`, add a Log line (deviations, notes from the report, the report's **Decisions** so the PR can show them), continue.
+7. Mark the step `[x] – <short hash>`, add a Log line (deviations, notes from the report, the report's **Decisions** so the PR can show them, and the proof with its label so `/vet` can find it), continue.
 
 Small deviations (a file elsewhere, an extra tiny change) are fine: keep the commit self-contained and log it.
 
@@ -44,7 +45,7 @@ Small deviations (a file elsewhere, an extra tiny change) are fine: keep the com
 Stop the whole run, leave the current step's changes **uncommitted**, mark it `[!]`, log the reason and report – no push, no PR – when:
 
 - the subagent is `blocked` or `plan-wrong` and it needs a decision that belongs to the user: product behavior, a new dependency, a destructive or data-changing action, an architecture change, a step much bigger than planned;
-- Verify still fails after the fix round;
+- Verify or the rerun proof still fails after the fix round;
 - the diff touches files outside the step, or secrets would be committed;
 - the context budget (~150k) is near: then stop after the last commit instead and tell the user to `/clear` and run `/next-all` again.
 
@@ -67,6 +68,7 @@ Final report, compact:
 - **Commits:** `git log --oneline <Base>..HEAD`
 - **Vet:** counts per axis and severity, fixed ids and the fix commit, open findings, report path
 - **Checks:** each Verify command → passed / failed
+- **Proof:** per step, the proof you reran (`observed`) apart from what only a subagent reported (`reported`); `not provable` steps with their manual check
 - **Open:** stopped or skipped steps, manual checks from `.agent/notes.md`, risks
 - **Next:** review the draft PR; plan step `Risk: high` → suggest `/impact <Base>`; ask whether to delete the plan file; open roadmap milestone → `/clear`, then `/plan-commits`.
 

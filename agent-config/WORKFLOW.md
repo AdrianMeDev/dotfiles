@@ -8,6 +8,7 @@ Kurzfassung für den Alltag. Details und Optionen: `README.md` Abschnitt 4. Unsi
 - **Ein Schritt = ein Commit = ein `/next`.** Kleine Diffs lassen sich prüfen. Große nicht.
 - **Gedächtnis liegt in Dateien, nicht im Chat:** `.agent/plan.md`, `.agent/notes.md`, `.agent/ROADMAP.md`. Darum ist `/clear` zwischen den Schritten gefahrlos und spart Tokens.
 - **Test zuerst:** erst roter Test, dann minimaler Code (`tdd`). Ein Bericht ohne roten Test ist ein Warnsignal.
+- **Beweis statt Behauptung:** grüne Tests sind ein Stellvertreter. Jeder Schritt hat ein Feld **Proof:**; der Agent führt die Änderung über die echte Oberfläche aus und zeigt den Beleg (`prove-it`). Nur `observed` gilt als bewiesen, `reported`/`inferred`/`untested` prüfst du selbst. Kann der Agent die App nicht bedienen: `/verify-setup`.
 - **Gute Prompts sparen Runden:** ein geschärfter Auftrag (`/refine`) ist billiger als drei Korrekturen.
 
 ## 2. Alle Skills auf einen Blick
@@ -28,6 +29,7 @@ Kurzfassung für den Alltag. Details und Optionen: `README.md` Abschnitt 4. Unsi
 | Korrigieren | `/diagnose` | schwerer oder flaky Fehler | Fix, Regressionstest, Befund in `notes.md` |
 | Prüfen | `/vet` | eine Review-Runde, nur wichtige Befunde, behebt Kleines | `.agent/reviews/` |
 | Prüfen | `/inspect` | volles Review: Standards, Spec, Security | `.agent/reviews/` |
+| Prüfen | `/verify-setup` | Rezept, mit dem der Agent die App startet und bedient, um Änderungen zu beweisen | `.agent/verify.md` |
 | Prüfen | `/impact` | Review-Leitfaden für Diff oder PR, auch fremde | `.agent/reviews/` |
 | Abschließen | `/jourfix` | Kurzfassung für Jour Fixe (Mi allgemein, Do Projekt) und Ticket-Antwort zum Kopieren | `.agent/jourfix/<datum>-<slug>.md` |
 | Abschließen | `/pr` | PR-Beschreibung mit Merge Danger | `.agent/pr-body.md` + `gh`-Befehl |
@@ -42,6 +44,7 @@ Kurzfassung für den Alltag. Details und Optionen: `README.md` Abschnitt 4. Unsi
 |---|---|---|
 | `agent-workspace` | `.agent/`-Layout, Git-Regel, Kontextbudget | alle Workflow-Skills |
 | `tdd` | rot-grün-refactor, gute und schlechte Tests | `next`, `fix`, `diagnose` |
+| `prove-it` | Beweis über die echte Oberfläche statt Stellvertreter, Belegarten, Labels | `plan-commits`, `next`, `next-all`, `fix`, `diagnose`, `vet`, `pr`, `jourfix` |
 | `codebase-design` | tiefe Module, Interface, Seam, erst wiederverwenden | `plan-commits`, `next`, `inspect`, `vet` |
 | `craft-principles` | ETC, kleine Funktionen, DRY, Orthogonalität, Crash early, Tracer Bullets | `plan-commits`, `plan-roadmap`, `next`, `explain`, `inspect` |
 | `blast-radius` | wie viel bricht bei einem Fehler, wo zuerst prüfen | `plan-commits`, `next`, `fix`, `inspect`, `impact` |

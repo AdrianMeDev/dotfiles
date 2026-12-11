@@ -51,6 +51,7 @@ Arguments:
 ## 4. Verify
 
 Run the step's **Verify** command plus quick checks that fit (lint, type check, related tests).
+Then prove the step per the `prove-it` skill: run its **Proof:** (no field: the lightest proof that covers the claim) and look at the result yourself; add one Log line per proof (claim, result, label, evidence path) so `/vet` can find it. A failed proof counts as a failed check. Neither a proof nor `not provable: <reason>` → the step is not done.
 Fix failures that belong to this step. If it still fails after two attempts: stop and report the error, your diagnosis and the options.
 
 ## 5. Self-check, then stop for the commit

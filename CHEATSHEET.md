@@ -162,6 +162,7 @@ Anmeldung bei Claude einmalig mit `claude`. Die Befehle aus `agent-config/` gelt
 | `/vet`            | Review nach dem Plan, nur critical/important mit Fehlerszenario | Bericht unter `.agent/reviews/`; `Fix: small` test-first, > 5 Befunde: nichts ändern, ein Commit-Vorschlag |
 | `/fix <report>#<id>` | Befunde aus `/inspect` beheben (`Fix: small`); `#small` bündelt | Test zuerst, ein Commit (vor dem Push als `--fixup`); `Fix: plan` -> `/plan-commits` |
 | `/jourfix`        | Nach Plan oder Aufgabe: Jour Fixe (Mi allgemein, Do Projekt) | `.agent/jourfix/<datum>-*.md` mit Zusammenfassung und Ticket-Antwort zum Kopieren |
+| `/verify-setup`   | Agent kann die App nicht starten oder bedienen | `.agent/verify.md` (Launch, Doctor, Drive, Evidence, Cleanup, Features), einmal durchgespielt |
 | `/impact`         | Was ein Diff oder PR berührt, wo zuerst lesen | Bericht `.agent/reviews/<datum>-impact-*` |
 | `/retro`          | Nach Meilenstein oder Sitzung               | Verbesserungen unter `.agent/retro/`     |
 | `/explain`        | Code oder letzte Änderung verstehen         | Erklärung im Chat                        |
@@ -171,7 +172,7 @@ Anmeldung bei Claude einmalig mit `claude`. Die Befehle aus `agent-config/` gelt
 Ablauf: `/grill` -> `/plan-roadmap` -> `/plan-commits` -> `/next` (prüfen, selbst committen) -> `/vet` -> `/retro`; `/inspect` + `/fix <report>#small` auf Abruf.
 Autonom: `/plan-commits` -> `/next-all` (committet, `/vet`; Claude Code: Push + Draft-PR, außer `/vet` hält an; pi: nur Commits) -> prüfen und selbst pushen/mergen.
 Optional vor dem PR (beide Wege) `/impact <base>`; fremder PR: `/impact <PR-nr>`.
-Referenz-Skills ohne Befehl: `agent-workspace`, `blast-radius`, `codebase-design`, `craft-principles`, `tdd`, `writing-for-agents`.
+Referenz-Skills ohne Befehl: `agent-workspace`, `blast-radius`, `codebase-design`, `craft-principles`, `prove-it`, `tdd`, `writing-for-agents`.
 
 
 ## Vim-Grundlagen für Zed und Neovim

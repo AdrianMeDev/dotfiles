@@ -47,7 +47,8 @@ Every step must:
 - keep refactorings separate from behaviour changes;
 - have a concrete, checkable "done when" and a command that verifies it;
 - name its **Risk** (`low|medium|high – <reason>`): ask "what happens if this step is wrong?" per the `blast-radius` skill; the reason names the place that carries the risk;
-- name its **Tests:** the keeper tests to commit, chosen by the keep criteria of the `tdd` skill, or `none – <manual check>`. Decide it here, not during implementation.
+- name its **Tests:** the keeper tests to commit, chosen by the keep criteria of the `tdd` skill, or `none – <manual check>`. Decide it here, not during implementation;
+- name its **Proof:** how the change is shown on the real surface, per the `prove-it` skill: the command, request or click path and the result to observe. Use the project's own commands; a pure docs or refactor step may say `diff – <what to look at>`. **Verify** stays the test command.
 
 Typically 3–8 steps. More than ~8 steps → the work is too big for one plan: for a milestone, propose splitting it in the roadmap (change the roadmap only after the user agrees); for a free task, suggest `/plan-roadmap`.
 
@@ -87,6 +88,7 @@ Milestone: <M2 – name (<roadmap path>, tracked|local)> or "none"
 - **Changes:** `<path>` – <what>; `<path>` – <what>
 - **Done when:** <checkable criteria>
 - **Verify:** `<command>`
+- **Proof:** `<command or steps on the real surface>` -> <expected observation> (see `prove-it`)
 
 ### 2. [ ] <commit message>
 ...
@@ -94,7 +96,7 @@ Milestone: <M2 – name (<roadmap path>, tracked|local)> or "none"
 ## Log
 ```
 
-`next` only reads the Risk field when present; plans without a Risk field stay valid. The same holds for **Tests:** – plans without a Tests field stay valid, and for `## Design` – plans without a Design section stay valid. Every line of the Design section may say `none – <reason>`.
+`next` only reads the Risk field when present; plans without a Risk field stay valid. The same holds for **Tests:** and **Proof:** – plans without a Tests field stay valid, and for `## Design` – plans without a Design section stay valid. Every line of the Design section may say `none – <reason>`.
 
 **Ticket:** take the key from the prompt file's `Ticket:` header; else from the branch name (pattern `[A-Z][A-Z0-9]+-\d+`); else leave the line out and do not guess. With a key, every commit gets the footer `Refs: <KEY>` (`next` adds it as a second `-m`). Never write a ticket URL.
 
@@ -102,7 +104,7 @@ Status markers: `[ ]` open · `[c]` coach mode, the user is implementing · `[~]
 
 ## 6. Present and stop
 
-Show the plan compactly: milestone (if any) and goal, then one line per step (number, commit message, risk, verify command), then assumptions and risks.
+Show the plan compactly: milestone (if any) and goal, then one line per step (number, commit message, risk, verify command, proof), then assumptions and risks.
 
 End with: **"Change the plan if needed, or run `/next` to implement step 1."** and, on a separate line: "Tip: once the plan is approved, `/clear` (Claude Code) or `/new` (pi) is safe – everything needed is in `.agent/plan.md`."
 

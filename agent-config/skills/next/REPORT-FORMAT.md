@@ -11,6 +11,7 @@ Compact, about 30 lines, in the user's language. Terms per `.agent/GLOSSARY.md`.
 - **Removed scaffold tests:** tests deleted before this suggestion per the `tdd` skill (name each, one line why); none → "none". Kept doubtful tests: say so.
 - **Self-check:** result of the diff vs. **Done when** comparison; name deviations.
 - **Checks:** each command -> passed / failed
+- **Proof:** the block from the `prove-it` skill: claim, command or steps, result, label (`observed` | `reported` | `inferred` | `untested`), evidence path. Only `observed` counts as proven.
 - **Review:** `git diff` or Zed `<space> g g`
 - **Commit:**
   ```

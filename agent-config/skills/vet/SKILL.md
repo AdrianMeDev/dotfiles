@@ -30,7 +30,7 @@ Each axis gets **only** its own sources, the fixpoint and the diff command, neve
 
 - **Claude Code:** start three subagents with the Agent tool (`general-purpose`, model sonnet) in **one message**, so they run in parallel and fresh.
 - **pi (no subagents):** run the axes one after another (Correctness, Spec, Security); before each further axis, read the diff and its own sources again and do not carry over earlier findings.
-- Spec axis: what the spec demands but the diff lacks (missing, partial), and whether the "Done when" criteria are met. Scope creep only if it is `important`.
+- Spec axis: what the spec demands but the diff lacks (missing, partial), and whether the "Done when" criteria are met. A "Done when" whose behavior has no `observed` proof in the plan Log, the step report or `.agent/evidence/` (see `prove-it`) is `important`; the failure scenario is the unproven behavior. Not for docs-only criteria. Scope creep only if it is `important`.
 - Security axis: the checklist in `SECURITY.md`, with severity as defined there.
 
 ## 4. Report

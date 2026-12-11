@@ -1,5 +1,5 @@
  Roadmap: Dotfiles – eine Dev-Umgebung für Linux und Windows 11
-Updated: 2026-12-09
+Updated: 2026-12-11
 
 ## Vision
 Mit einem Befehl entsteht auf einem frischen CachyOS/Arch, Fedora, Debian/Ubuntu oder Windows 11 (+ WSL2 Arch)
@@ -26,6 +26,8 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
     auch in pi, Codex als drittes Agent-Ziel neben Claude Code und pi
 - **Agent-Workflow v4 (M26):** Design-Disziplin und Übernahme der Arbeit – Pläne nennen berührte Module und Wiederverwendung,
     `inspect` kennt die volle Smell-Liste, `/pr` schreibt PR-Texte mit Ticket und Merge Danger, `/wait-what` erklärt Entscheidungen
+- **Agent-Workflow v5 (M27):** Beweis statt Behauptung nach Lauren Tans Prinzip „prove it works“ (pstack, MIT) – Feld **Proof:** je Schritt,
+    Referenz-Skill `prove-it`, `next-all` prüft Belege selbst, `/vet` meldet unbewiesene Kriterien, `/verify-setup` schreibt ein lokales Prüfrezept
 - **Later:** Codex CLI selbst installieren, Skill zum Ausdünnen bestehender Testsuiten, Secrets/SSH-Keys über einen Passwortmanager, Visual Studio/Rider-Settings, macOS, Fedora Atomic, VS Code-Extensions auf der Remote-WSL-Seite (ungeprüft, siehe `vscode-config/README.md`)
 - **Not planned:** Desktop auf Debian, KDE-/Treiber-/Monitor-Einstellungen verwalten, bitidentische Builds
 
@@ -93,6 +95,9 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
 | 27 | `next-all` löscht Gerüsttests je Schritt, ruft am Ende `/vet` statt `/inspect`, committet dessen Fixes als eigenen Commit und pusht nicht, wenn `/vet` anhält. Wird auch nach pi und Codex ausgeliefert: dort Commits auf dem Feature-Branch, **kein Push, kein PR** (pi: Ausnahme nur für `git switch -c`/`git commit` in `pi/AGENTS.md`, nur per Text; Codex: `git commit` = `prompt`). Löst `CLAUDE_ONLY_SKILLS` aus #24 ab | ganzer Plan am Stück in allen drei Agents; Push/PR bleiben dort, wo `allowed-tools`/`deny` sie hart begrenzen | `next-all` nur Claude; voller Umfang überall nur per Text |
 | 28 | **Codex** als drittes Ziel von `agents.py`/`install.ps1` (Linux + Windows): rendert `AGENTS.md`, `skills/` und `rules/` aus `agent-config/` nach `~/.codex/`, nur wenn `~/.codex` oder `codex` im PATH existiert; `config.toml`, Auth und Sitzungen werden nicht verwaltet (wie #7). `rules/`: Push, Force-Push, merge, rebase, `gh pr\|issue`, `glab` = `forbidden`, `git commit` = `prompt` | eine Quelle für alle Agents, die von Hand gepflegte `~/.codex/` ist veraltet (`.agent-plan.md`, `docs/ROADMAP.md`) | `~/.codex/` weiter von Hand; Codex auch installieren |
 | 29 | Skill-Texte behalten `/x`; das Codex-`AGENTS.md` sagt einmal, dass `/x` in Skills `$x` bedeutet | kein Umschreiben beim Rendern (fehleranfällig bei Pfaden wie `/usr/bin`) | `/x` → `$x` beim Rendern ersetzen |
+| 30 | **Beweis statt Behauptung:** „Fertig“ heißt zusätzlich, die Änderung ist über die echte Oberfläche (CLI, API, UI, erzeugte Datei) bewiesen; Belegart passt zur Behauptung, Tippfehler brauchen nur den Diff. Regeln im Referenz-Skill `prove-it` (eigene Worte nach pstack/lauren-poteto-rules, MIT), Labels `observed`/`reported`/`inferred`/`untested`, nur `observed` gilt | grüne Tests und Builds sind Stellvertreter; die offenen manuellen Abnahmen in M22–M25 zeigen, dass Belege fehlen | nur `tdd` und **Verify** wie bisher; Stop-Hook in Claude Code |
+| 31 | Feld **Proof:** je Planschritt neben **Verify:**; `next` loggt den Beweis im Plan, `next-all` führt ihn selbst erneut aus (Subagent-Beweis = `reported`), `/vet` meldet ein **Done when** ohne `observed`-Beleg als `important` | Worker-Meldungen allein sind kein Beleg; `/vet` braucht eine Quelle im Plan | Beweis nur im Bericht; `/vet` ohne Beleg-Prüfung |
+| 32 | `/verify-setup` schreibt das Prüfrezept (Launch, Doctor, Drive, Evidence, Cleanup, Features) **lokal** nach `.agent/verify.md` und spielt es einmal durch; Belege unter `.agent/evidence/` | gleiche Ablage wie Plan und Roadmap (#11); Übernahme ins Repo bleibt Entscheidung des Nutzers | Projekt-Skill `verify-<app>` im Repo committen |
 
 ## Risks & unknowns
 | Risk | Impact | Mitigation |
@@ -307,6 +312,14 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
 - **Depends on:** M25
 - **Size:** M, ~8 commits
 
+### M27 [~] Agent-Workflow v5: Beweis statt Behauptung
+- **Goal:** Kein Agent meldet „fertig“ ohne Beleg von der echten Oberfläche; Vermutungen sind als solche markiert.
+- **Includes:** Referenz-Skill `prove-it` (+ NOTICE), `agent-workspace` mit `evidence/` und `verify.md`, Feld **Proof:** in `plan-commits`/`plan-roadmap`/`refine`, Beweis in `next`/`fix`/`diagnose`, `next-all` führt Beweise selbst aus, `/vet`-Spec-Achse, `pr`/`jourfix`, Skill `verify-setup` + pi-Prompt, „Fertig heißt“ in `CLAUDE.md`, `pi/AGENTS.md`, `codex/AGENTS.md`, README/CHEATSHEET/WORKFLOW/`flow`
+- **Tests:** `tests/test_agents.py` prüft Rendering von `prove-it` und `verify-setup` nach Claude, pi und Codex, Feld **Proof:**, Verweise in den Ausführern und die Regel in allen drei Anweisungsdateien
+- **Done when:** `/next` an einem Beispielschritt mit CLI-Verhalten liefert einen **Proof:**-Block mit ausgeführtem Befehl und Ausgabe (`observed`); ein Tippfehler-Schritt startet nichts und belegt per Diff; `/verify-setup` auf diesem Repo schreibt `.agent/verify.md` und spielt es einmal durch; `bash scripts/check.sh` grün (bis auf die bekannten Windows-Fehler)
+- **Depends on:** M26
+- **Size:** M, ~6 commits
+
 ## Definition of done (every milestone)
 - `bash scripts/check.sh` grün (ShellCheck, Syntax, Secret-Scan, Python-Tests; Pester, falls pwsh vorhanden)
 - Container-Matrix grün für betroffene Distros; `--dry-run` schreibt nichts
@@ -353,3 +366,4 @@ alles wird in der neuesten Version installiert und mit `dot update` aktualisiert
 - 2026-12-09: M25 Codex als drittes Agent-Ziel umgesetzt (`agents.py` rendert `~/.codex`/`$CODEX_HOME` nur wenn Codex vorhanden, `git.rules` nach #28, `install.ps1 -Only codex`, `dot update` ruft `codex update`, README/CHEATSHEET); manuelle Abnahme offen: `dot install --only agents --backup` gegen das echte `~/.codex` (Checksummen `config.toml`/`auth.json`), `$next`/`$vet` in Codex, `git push` abgelehnt, `git commit` fragt; Container-Matrix rot wegen veralteter Deny-Regel-Prüfung in `scripts/container-entry.sh:112` (vorbestehend, Codex-Block dort noch nicht belegt); Pester für `-Only codex` noch nicht ausgeführt (kein pwsh lokal), Windows-CI muss bestätigen; bleibt `[~]`
 - 2026-12-09: M26 Agent-Workflow v4 abgeschlossen (Sync mit mattpocock/skills `1fffdf0`, `codebase-design`, `## Design` in Plänen, Fowler-Smell-Basis in `inspect`, `Ticket:` mit Commit-Footer, **Decisions:** im `next`-Bericht, Skill `pr` statt `next-all/PR-FORMAT.md`, Skill `wait-what`, README/CHEATSHEET/`flow`)
 - 2026-12-09: M25 Nachtrag: Container-Prüfung vergleicht `~/.claude/settings.json` mit dem Repo statt veralteter Deny-Liste, Pester-Parsefehler (`r[''codex'']`) behoben; Windows-CI muss `-Only codex` bestätigen; M25 bleibt `[~]`
+- 2026-12-11: M27 Agent-Workflow v5 umgesetzt (Entscheidungen #30–#32: `prove-it`, Feld **Proof:**, `next-all` prüft Belege selbst, `/vet` meldet unbewiesene Kriterien, `/verify-setup` mit lokalem `.agent/verify.md`, „Fertig heißt“ in allen drei Anweisungsdateien); manuelle Abnahme offen: `/next` mit Proof-Block, Tippfehler-Schritt, `/verify-setup` auf diesem Repo; bleibt `[~]`

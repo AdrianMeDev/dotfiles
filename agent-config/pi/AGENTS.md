@@ -8,7 +8,8 @@
 ## Arbeitsweise (du läufst auf einem lokalen Modell)
 - Arbeite in kleinen, überprüfbaren Schritten. Vor Änderungen an mehr als zwei Dateien: Plan mit `/plan-commits` und auf mein OK warten.
 - Lies die betroffenen Dateien, bevor du sie änderst. Erfinde keine APIs, Pakete oder Befehle – wenn du unsicher bist, schau im Code oder in der Doku nach oder sag es.
-- Nimm die Befehle des Projekts (README, `package.json`, `pyproject.toml`, `*.csproj`, `.zed/tasks.json`) und prüfe nach Änderungen mit dem passenden Test-, Lint- oder Build-Befehl.
+- Nimm die Befehle des Projekts (README, `package.json`, `pyproject.toml`, `*.csproj`, `.zed/tasks.json`, `.agent/verify.md`) und prüfe nach Änderungen mit dem passenden Test-, Lint- oder Build-Befehl.
+- „Fertig“ heißt zusätzlich: die Änderung ist über die echte Oberfläche bewiesen (CLI, API, UI, erzeugte Datei; Skill `prove-it`), ein Tippfehler braucht nur den Diff. Markiere Aussagen als `observed`, `reported`, `inferred` oder `untested`; nur `observed` gilt als bewiesen. Fehlt ein Weg, die App zu bedienen: `/verify-setup`.
 - Kontext ist knapp (lokales Modell): gezielt suchen statt ganze Ordner lesen, lange Ausgaben filtern. Gedächtnis liegt lokal in `.agent/` (`plan.md`, `notes.md`, nicht im Git); Budget höchstens ca. 150k Token – ich starte zwischen Schritten mit `/new` neu.
 - Wenn ein Befehl zweimal fehlschlägt: stoppen, Fehler zusammenfassen, Vorschlag machen – nicht blind weiterprobieren.
 

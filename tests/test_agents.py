@@ -118,6 +118,23 @@ class AgentsTests(unittest.TestCase):
         self.assertIn('user-invocable: false', (self.claude / 'skills/tdd/SKILL.md').read_text())
         self.assertNotIn('user-invocable', (self.pi / 'skills/tdd/SKILL.md').read_text())
 
+    def test_prove_it_skill_rendered_for_all_tools(self):
+        self.codex.mkdir()
+        self.run_agents()
+        text = (SRC / 'skills/prove-it/SKILL.md').read_text()
+        self.assertLessEqual(len(text.splitlines()), 80)
+        for phrase in ('real surface', 'observed', 'reported', 'inferred', 'untested', 'not provable',
+                       '.agent/evidence/', 'Never invent', 'suspect the check first', '**Proof:**', 'Bug fix'):
+            self.assertIn(phrase, text)
+        self.assertIn('MIT', (SRC / 'skills/prove-it/NOTICE.md').read_text())
+        for root in (self.claude, self.pi, self.codex):
+            for name in ('SKILL.md', 'NOTICE.md'):
+                self.assertTrue((root / 'skills/prove-it' / name).is_file(), f'{root}: {name}')
+        self.assertIn('user-invocable: false', (self.claude / 'skills/prove-it/SKILL.md').read_text())
+        for root in (self.pi, self.codex):
+            self.assertEqual((root / 'skills/prove-it/SKILL.md').read_text(), text)
+        self.assertIn('evidence/', (SRC / 'skills/agent-workspace/SKILL.md').read_text())
+
     def test_next_keeper_tests_wording_does_not_conflict_with_keep_criteria(self):
         self.run_agents()
         for root in (SRC, self.claude, self.pi):
@@ -222,6 +239,66 @@ class AgentsTests(unittest.TestCase):
         for rel in ('refine/PROMPT-FORMAT.md', 'refine/SKILL.md', 'plan-commits/SKILL.md',
                     'next/SKILL.md', 'next/REPORT-FORMAT.md', 'next-all/SKILL.md'):
             self.assertNotIn('atlassian', (SRC / 'skills' / rel).read_text().lower(), rel)
+
+    def test_planners_ask_for_proof_on_the_real_surface(self):
+        plan = (SRC / 'skills/plan-commits/SKILL.md').read_text()
+        self.assertIn('- **Proof:**', plan)
+        self.assertLess(plan.index('- **Verify:** `<command>`'), plan.index('- **Proof:** `<command'))
+        self.assertIn('`prove-it`', plan)
+        self.assertIn('`prove-it`', (SRC / 'skills/plan-roadmap/SKILL.md').read_text())
+        self.assertIn('not only "tests pass"', (SRC / 'skills/refine/PROMPT-FORMAT.md').read_text())
+
+    def test_executors_prove_on_the_real_surface(self):
+        self.run_agents()
+        for name in ('next', 'fix', 'diagnose'):
+            for root in (SRC, self.claude, self.pi):
+                self.assertIn('`prove-it`', (root / 'skills' / name / 'SKILL.md').read_text(), f'{root}: {name}')
+        nxt = (SRC / 'skills/next/SKILL.md').read_text()
+        self.assertIn('**Proof:**', nxt)
+        self.assertIn('not provable: <reason>', nxt)
+        self.assertIn('- **Proof:**', (SRC / 'skills/next/REPORT-FORMAT.md').read_text())
+        for name in ('fix', 'diagnose'):
+            text = (SRC / 'skills' / name / 'SKILL.md').read_text()
+            self.assertIn('- **Proof:** before/after', text, name)
+            self.assertIn('real surface', text, name)
+
+    def test_next_all_vet_pr_and_jourfix_check_proof(self):
+        nxt_all = (SRC / 'skills/next-all/SKILL.md').read_text()
+        self.assertIn('rerun the step\'s **Proof:** yourself', nxt_all)
+        self.assertIn('`reported`', nxt_all)
+        self.assertIn('- **Proof:**', nxt_all)
+        vet = (SRC / 'skills/vet/SKILL.md').read_text()
+        self.assertIn('no `observed` proof', vet)
+        self.assertIn('Log line per proof', (SRC / 'skills/next/SKILL.md').read_text())
+        self.assertIn('- Proof:', (SRC / 'skills/pr/SKILL.md').read_text())
+        self.assertIn('`observed` proof', (SRC / 'skills/jourfix/SKILL.md').read_text())
+
+    def test_verify_setup_writes_local_recipe_and_is_rendered_everywhere(self):
+        self.codex.mkdir()
+        self.run_agents()
+        text = (SRC / 'skills/verify-setup/SKILL.md').read_text()
+        self.assertLessEqual(len(text.splitlines()), 80)
+        for phrase in ('.agent/verify.md', '## Launch', '## Doctor', '## Drive', '## Evidence', '## Cleanup',
+                       '## Features', 'Run it once', 'never by process name', 'Change no product code', '`prove-it`'):
+            self.assertIn(phrase, text)
+        self.assertIn('MIT', (SRC / 'skills/verify-setup/NOTICE.md').read_text())
+        for root in (self.claude, self.pi, self.codex):
+            self.assertTrue((root / 'skills/verify-setup/SKILL.md').is_file(), root)
+        claude = (self.claude / 'skills/verify-setup/SKILL.md').read_text()
+        self.assertIn('disable-model-invocation: true', claude)
+        self.assertNotIn('disable-model-invocation', (self.pi / 'skills/verify-setup/SKILL.md').read_text())
+        self.assertIn('`verify-setup` skill', (self.pi / 'prompts/verify-setup.md').read_text())
+        self.assertIn('/verify-setup', (SRC / 'skills/prove-it/SKILL.md').read_text())
+        self.assertIn('verify.md', (SRC / 'skills/agent-workspace/SKILL.md').read_text())
+
+    def test_global_instructions_define_done_as_proven(self):
+        for rel, verify in (('claude/CLAUDE.md', '/verify-setup'), ('pi/AGENTS.md', '/verify-setup'),
+                            ('codex/AGENTS.md', '$verify-setup')):
+            text = (SRC / rel).read_text()
+            for phrase in ('echte Oberfläche', '`prove-it`', '`observed`', '.agent/verify.md', verify):
+                self.assertIn(phrase, text, rel)
+        for rel in ('claude/CLAUDE.md', 'codex/AGENTS.md'):
+            self.assertIn('erfinde keine', (SRC / rel).read_text(), rel)
 
     def test_next_report_lists_agent_decisions(self):
         report = (SRC / 'skills/next/REPORT-FORMAT.md').read_text()
