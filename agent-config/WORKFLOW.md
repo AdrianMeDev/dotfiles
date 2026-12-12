@@ -109,6 +109,7 @@ Kleine Aufgabe: `/fix` oder `/plan-commits` → `/next` → committen. Fehler: k
 | Review nur über den Chat | `/vet` bzw. `/inspect` mit gespeichertem Bericht |
 | Auf `/next-all` bei unklarem Plan setzen | erst `/next` einzeln, `/next-all` nur bei gut verstandenem Plan |
 | Gleiche Korrektur wiederholt | `/retro`: Lint-Regel oder Check, Text in `CLAUDE.md`/`AGENTS.md` nur als letzte Wahl |
+| Alte Roadmap ohne Proof-Felder | `/verify-setup`, dann `/plan-roadmap` (Update-Modus bringt offene Meilensteine aufs neue Format), dann `/plan-commits` |
 | Refactoring "nebenbei" | als Notiz in `.agent/notes.md`, eigener Schritt im Plan |
 
 ## 7. Beispiel: neues Feature
