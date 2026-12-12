@@ -18,6 +18,7 @@ Three planning levels work together:
 ## 1. Understand the goal
 
 **Roadmap already exists?** Then update it instead of starting over: show the milestone status, ask what should change (new milestones, new order, revised decisions, a milestone to split), keep done milestones untouched, and add a Changelog line.
+Also bring every open milestone up to the rules of section 3, and show the changes before writing them: a **Done when** without a demo on the real surface gets one (`prove-it`), a missing **Tests:** field is added, and a milestone over ~8 commits is offered as a split. Done milestones are not retrofitted: their missing proofs are not findings; suggest `/verify-setup` so their features land in its feature table.
 
 0. **Prompt file as input?** An argument that is an existing file (typically `.agent/prompts/<slug>.md` from `refine`) is the vision and scope: Goal is the vision, Acceptance criteria the outcomes, Boundaries the non-goals. `Target:` is not `roadmap` → hint and continue only after confirmation. Ask only what the file leaves open.
 1. Read what exists: README, `docs/`, `CLAUDE.md`/`AGENTS.md`, manifests, folder structure, `git log --oneline -15`. For an empty repo, note that it is a greenfield project.
