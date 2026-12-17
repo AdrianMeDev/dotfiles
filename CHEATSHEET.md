@@ -30,14 +30,14 @@
 | Datei in Zed/Neovim suchen       | `Space Space`                                              |
 | Text im Projekt suchen           | `Space /`                                                  |
 | Explorer umschalten              | `Space e`                                                  |
-| Speichern                        | `Ctrl-S` (Zed) / `Space w` (Neovim)                        |
+| Speichern                        | `Ctrl-S`                                                   |
 | Code-Action / Rename / Format    | `Space c a` / `Space c r` / `Space c f`                    |
-| Diagnosen                        | `Space c d` (Zed) / `Space x n` / `Space x p` (Neovim)     |
+| Diagnosen                        | `Space c d` (Neovim auch `Space x n` / `Space x p`)        |
 | Terminal umschalten / neu        | `Space t t` / `Space t n`                                  |
-| Split navigieren                 | `Ctrl-h/j/k/l` (Zed, VS Code) / `Ctrl-W h/j/k/l` (Neovim)  |
+| Split navigieren                 | `Ctrl-h/j/k/l`                                             |
 | Fenster / Workspace wechseln     | `Alt+h/j/k/l` / `Alt+1..9`                                 |
 | Dotfiles aktualisieren / prüfen  | `dot update` / `dot doctor`                                |
-| Agent in Zed                     | `Space a c` (Claude Code) / `Space a p` (pi)               |
+| Claude Code im Editor            | `Space a c` (Zed: auch `Space a p` für pi)                 |
 | Git-Überblick                    | `gs`, dann `gd` und `gds`                                  |
 | Interaktiv stagen                | `git add -p`                                               |
 | Commit erstellen                 | `gc -m "Nachricht"`                                        |
@@ -221,28 +221,37 @@ Die Leader-Kürzel sind absichtlich fast identisch zu Zed.
 
 ### Eigene Kürzel
 
-| Kürzel                     | Aktion                                       |
-| -------------------------- | -------------------------------------------- |
-| `Space Space`, `Space f f` | Datei mit fzf-lua suchen                     |
-| `Space f g`, `Space /`     | Text im Arbeitsverzeichnis suchen            |
-| `Space f s` / `Space f o`  | Projekt- / Dateisymbole                      |
-| `Space f b`                | Offene Buffer auswählen                      |
-| `Space e` / `Space f e`    | Explorer umschalten / Datei zeigen           |
-| `Space b b`                | Vorige Datei                                 |
-| `Space b n/p/d`            | Nächster / voriger / Buffer schließen        |
-| `Space c a/r/f/u`          | Code-Action / Rename / Format / Verwendungen |
-| `gd`                       | Zur Definition                               |
-| `Space j`                  | Zu sichtbarem Wort springen                  |
-| `Space x x/f`              | Workspace- / Datei-Diagnosen                 |
-| `Space x n/p/i`            | Nächste / vorige / Inline-Diagnosen          |
-| `Space s h/j/k/l`          | Split links/unten/oben/rechts                |
-| `Ctrl-W h/j/k/l`           | Split fokussieren                            |
-| `Ctrl-W Q` oder `Ctrl-W C` | Split schließen                              |
-| `Space u n/i`              | relative Zeilen / Inlay-Hints umschalten     |
-| `Space t t/n`              | Letztes Terminal umschalten / neues Terminal |
-| `Esc Esc` im Terminal      | Terminal-Normalmodus                         |
-| `Space w` / `Space p`      | Speichern / Befehle suchen                   |
-| `Esc` im Normalmodus       | Suchmarkierung löschen                       |
+| Kürzel                          | Aktion                                         |
+| ------------------------------- | ---------------------------------------------- |
+| `Space Space`, `Space f f`      | Datei mit fzf-lua suchen                       |
+| `Space f g`, `Space /`          | Text im Arbeitsverzeichnis suchen              |
+| `Space f s` / `f S` / `Space o` | Datei- / Projektsymbole / Gliederung           |
+| `Space f b`, `Space ,`          | Offene Buffer auswählen                        |
+| `Space f c`, `Space p r`        | Befehle / zuletzt geöffnete Dateien            |
+| `Space e` / `Space E`, `-`      | Explorer umschalten / Datei zeigen             |
+| `Shift-H` / `Shift-L`           | Voriger / nächster Buffer                      |
+| `Space q` / `Space Q`           | Buffer schließen / alle anderen                |
+| `Space c a/r/f/u`               | Code-Action / Rename / Format / Verwendungen   |
+| `Space c i/t/d/h/l`             | Impl. / Typ / Diagnosen / Inlay-Hints / LSP neu |
+| `gd`, `g w`                     | Zur Definition / zu sichtbarem Wort springen   |
+| `Space x x/f`                   | Workspace- / Datei-Diagnosen                   |
+| `Space x n/p/i`                 | Nächste / vorige / Inline-Diagnosen            |
+| `Space w v/s/q/o`               | Split rechts / unten / schließen / andere zu   |
+| `Ctrl-h/j/k/l`                  | Split fokussieren (Terminal: `Ctrl-Alt-h/j/k/l`) |
+| `Space g g` / `Space g l`       | lazygit                                        |
+| `Space g b/B/d`                 | Inline-Blame / Blame / Diff                    |
+| `Space g s/h/r`, `]c` / `[c`    | Hunk stagen / zeigen / verwerfen, springen     |
+| `Space g o/c`                   | Branch wechseln / Commits                      |
+| `Space a c` / `a a`             | Claude Code umschalten / fokussieren           |
+| `Space a C` / `a r` / `a m`     | Fortsetzen / Session wählen / Modell           |
+| `Space a b`, Visual `Space a s` | Datei / Auswahl an Claude                      |
+| `Space a y` / `Space a n`       | Claude-Diff annehmen / ablehnen                |
+| `ys` / `cs` / `ds`, Visual `S`  | Surround hinzufügen / ändern / entfernen       |
+| `Space u n`                     | relative Zeilen umschalten                     |
+| `Space t t/n`                   | Letztes Terminal umschalten / neues Terminal   |
+| `Esc Esc` im Terminal           | Terminal-Normalmodus                           |
+| `Ctrl-s`, `jk`                  | Speichern / Normalmodus                        |
+| `Esc` im Normalmodus            | Suchmarkierung löschen                         |
 
 ### Completion und Wartung
 
@@ -639,7 +648,7 @@ Alle Vertrags-Bindings (siehe oben) sind über Layer 3 erreichbar.
 
 Nicht alles gleichzeitig lernen. Eine sinnvolle Reihenfolge:
 
-1. Eine Woche nur `Space Space`, `Space /`, `Space e`, `Space w` und
+1. Eine Woche nur `Space Space`, `Space /`, `Space e`, `Ctrl-s` und
    `Space c a/r/f` verwenden.
 2. Danach Vim-Bewegungen und `Operator + Bewegung` bewusst ohne Pfeiltasten üben.
 3. Dann `tp`, `Prefix -`, `Prefix \` und tmux-Pane-Navigation ergänzen.

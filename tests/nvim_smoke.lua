@@ -2,7 +2,8 @@
 -- Only trusted cached sources are loaded; no downloads, parser builds or LSP processes.
 local plugins = assert(os.getenv 'DOTFILES_NVIM_PLUGINS')
 local config = assert(os.getenv 'DOTFILES_NVIM_CONFIG')
-local names = { 'tokyonight.nvim', 'fzf-lua', 'nvim-tree.lua', 'which-key.nvim', 'flash.nvim', 'nvim-lspconfig', 'mason.nvim', 'mason-lspconfig.nvim', 'nvim-treesitter' }
+local names = { 'tokyonight.nvim', 'fzf-lua', 'nvim-tree.lua', 'which-key.nvim', 'flash.nvim', 'nvim-lspconfig', 'mason.nvim', 'mason-lspconfig.nvim', 'nvim-treesitter',
+  'gitsigns.nvim', 'nvim-surround', 'claudecode.nvim' }
 for _, name in ipairs(names) do
   local path = vim.fs.joinpath(plugins, name)
   assert(vim.fn.isdirectory(path) == 1, 'Missing cached plugin: ' .. name)
@@ -46,6 +47,17 @@ local function run()
   assert(vim.fn.maparg('  ', 'n', false, true).callback == require('fzf-lua').files)
   assert(vim.fn.maparg(' /', 'n', false, true).callback == require('fzf-lua').live_grep)
   assert(vim.fn.maparg(' e', 'n'):find('NvimTreeToggle', 1, true))
+  -- Zed-nahe Tasten und Claude Code.
+  for lhs, rhs in pairs { [' ac'] = 'ClaudeCode<CR>', [' aa'] = 'ClaudeCodeFocus', [' ay'] = 'ClaudeCodeDiffAccept',
+    [' an'] = 'ClaudeCodeDiffDeny', [' wv'] = 'vsplit', [' ws'] = 'split', ['-'] = 'NvimTreeFindFile' } do
+    assert(vim.fn.maparg(lhs, 'n'):find(rhs, 1, true), 'Missing mapping: ' .. lhs)
+  end
+  assert(vim.fn.maparg(' as', 'v'):find('ClaudeCodeSend', 1, true), 'Missing visual send')
+  assert(vim.fn.maparg(' gs', 'n', false, true).callback == require('gitsigns').stage_hunk)
+  assert(vim.fn.maparg('jk', 'i') ~= '', 'Missing jk')
+  assert(vim.fn.exists ':ClaudeCode' == 2, 'claudecode.nvim not loaded')
+  assert(vim.fn.exists ':Gitsigns' == 2, 'gitsigns not loaded')
+  assert(vim.diagnostic.config().virtual_text, 'Inline diagnostics should default on')
 
   local dir = vim.fn.tempname()
   vim.fn.mkdir(dir, 'p')
