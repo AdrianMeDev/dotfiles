@@ -401,6 +401,22 @@ class AgentsTests(unittest.TestCase):
         self.assertIn('retrospective reports', (SRC / 'skills/agent-workspace/SKILL.md').read_text())
         self.assertNotIn('reserved', (SRC / 'skills/agent-workspace/SKILL.md').read_text())
 
+    def test_model_recommendation_in_next_fix_and_next_all(self):
+        self.run_agents()
+        workspace = (SRC / 'skills/agent-workspace/SKILL.md').read_text()
+        for phrase in ('## Model recommendation', '**Model for next:**', 'Haiku', 'Sonnet', 'Opus', '/clear, /model'):
+            self.assertIn(phrase, workspace)
+        for rel in ('next/REPORT-FORMAT.md', 'fix/SKILL.md', 'next-all/SKILL.md'):
+            self.assertIn('**Model for next:**', (SRC / 'skills' / rel).read_text(), rel)
+        plan = (SRC / 'skills/plan-commits/SKILL.md').read_text()
+        self.assertIn('- **Size:** S|M|L', plan)
+        self.assertLess(plan.index('- **Size:** S|M|L'), plan.index('- **Risk:** low|medium|high'))
+        for name in ('next', 'fix'):
+            claude = (self.claude / 'skills' / name / 'SKILL.md').read_text()
+            self.assertIn('model: inherit', claude, name)
+            self.assertNotIn('model: sonnet', claude, name)
+            self.assertNotIn('model:', (self.pi / 'skills' / name / 'SKILL.md').read_text(), name)
+
     def test_flow_skill_rendered_for_both_tools(self):
         self.run_agents()
         text = (SRC / 'skills/flow/SKILL.md').read_text()

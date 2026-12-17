@@ -307,6 +307,11 @@ Drei Ebenen, jede mit eigener Datei:
 
 - **Design, Ticket, Decisions, PR:** `/plan-commits` schreibt einen Abschnitt `## Design` (berührte Module, neue Interfaces, wiederverwendeter Code; Regeln in `skills/codebase-design`) und im Kopf optional `Ticket: <KEY>` (aus dem Prompt oder dem Branch-Namen; `/next` hängt dann `-m "Refs: <KEY>"` an den Commit-Befehl). Der `/next`-Bericht nennt unter **Decisions:** jede Wahl, die der Plan nicht vorgab (gewählt / Alternative / Grund), und Abweichungen vom Design. `/pr` schreibt aus dem fertigen Plan `.agent/pr-body.md` (Ticket, Umsetzung, Tests, Merge Danger) und zeigt den `gh`-Befehl zum Ausführen. Ältere Pläne ohne diese Felder bleiben gültig. Eine Nachricht nicht verstanden: `/wait-what`.
 - **Proof:** Jeder Planschritt hat neben **Verify:** (Tests) ein Feld **Proof:** – Befehl oder Klickpfad auf der echten Oberfläche und die erwartete Beobachtung (Referenz-Skill `prove-it`). `/next` führt ihn aus, `/next-all` führt ihn selbst erneut aus statt dem Subagenten zu glauben, `/vet` meldet ein **Done when** ohne `observed`-Beleg als `important`. Fehlt ein Weg, die App zu bedienen, schreibt `/verify-setup` ein lokales Rezept nach `.agent/verify.md`. Mehrere Repos (z. B. zwei Frontends, ein Backend) stehen im Abschnitt **Stack** mit Pfad, Startbefehl und Port. Stack und Login erarbeitet `/verify-setup` pro Projekt mit dir: Es liest, was das Repo verrät, und fragt den Rest (Auth-Mechanismus, Testnutzer, Variablennamen) in einer Runde mit Empfehlung. Im Rezept stehen nur Variablennamen wie `E2E_USER`/`E2E_PASSWORD`; die Werte exportierst du selbst in der Shell, bevor du den Agent startest (nicht im Repo). Ein Redirect-Login (z. B. Keycloak) läuft per Playwright, der Login-Zustand bleibt unter `.agent/verify/`, auf dem Testsystem ändert der Agent nichts. Installer, Dienste oder systemweite Änderungen (z. B. ein WiX-MSI) prüft der Agent in einer Wegwerf-VM (`skills/verify-setup/VM.md`, Beispiel Hyper-V): Checkpoint zurücksetzen, VM starten, MSI per PowerShell Direct kopieren, `msiexec /qn /l*v` ausführen, Exit-Code, Log und installierten Zustand als Beleg sichern, zurück auf den Checkpoint. VM-Name, Checkpoint und die Variablennamen der Gast-Zugangsdaten legst du pro Projekt mit dem Agent fest; der Agent muss auf dem Windows-Host mit Hyper-V-Rechten laufen.
+- **Modellempfehlung:** Jeder Planschritt hat ein Feld **Size:** (`S|M|L`). Am Ende des Berichts nennen `/next`, `/fix` und
+  `/next-all` eine Zeile **Model for next:** für den nächsten Schritt bzw. Fix: Haiku (`S` und Risk `low`), Sonnet (Standard),
+  Opus (`L`, Risk `high` oder Designentscheidung). Ein Skill kann das Modell der laufenden Session nicht wechseln, also wechselst
+  du selbst: `/clear`, `/model <name>`, dann den genannten Befehl. `/next` und `/fix` laufen mit `model: inherit`, damit der
+  Subagent dein gewähltes Modell nutzt. Ältere Pläne ohne Size bleiben gültig; dann schätzt der Agent aus **Changes** und **Risk**.
 - **Ein Schritt = ein Commit.** Jeder Schritt ist klein, hat einen Zweck, lässt das Projekt
   baubar mit grünen Tests und bringt seine eigene Commit-Message (Conventional Commits) mit.
 - **Der Plan liegt in `.agent/plan.md`** im Projekt – lesbar und von Hand änderbar.
@@ -427,8 +432,8 @@ nur ein kleiner Teil. Deshalb setzt diese Konfiguration am Kontext an:
 
 | Maßnahme | Wirkung |
 |---|---|
-| `/next` läuft in einem **frischen Subagenten** (`context: fork`, Sonnet, Effort `medium`) | Wie ein automatisches `/clear` pro Schritt: Dateien, Testausgaben und Fehlversuche bleiben im Subagenten, deine Session behält nur den kurzen Bericht |
-| `/fix` läuft wie `/next` im **frischen Subagenten** (`context: fork`, Sonnet, Effort `medium`) | Reproduktion und Testläufe belasten deine Session nicht |
+| `/next` läuft in einem **frischen Subagenten** (`context: fork`, Modell der Session per `model: inherit`, Effort `medium`) | Wie ein automatisches `/clear` pro Schritt: Dateien, Testausgaben und Fehlversuche bleiben im Subagenten, deine Session behält nur den kurzen Bericht |
+| `/fix` läuft wie `/next` im **frischen Subagenten** (`context: fork`, Modell der Session, Effort `medium`) | Reproduktion und Testläufe belasten deine Session nicht |
 | `/diagnose` läuft im **frischen Subagenten** (`context: fork`, Sonnet, Effort `high`) | Logs und Fehlversuche der Fehlersuche belasten deine Session nicht |
 | `/retro` läuft im **frischen Subagenten** (`context: fork`, Sonnet, Effort `medium`) | Große Session-Logs werden nur gefiltert im Subagenten gelesen |
 | `/explain-project` läuft im **read-only Explore-Subagenten** | Die ganze Projekt-Erkundung belastet deine Session nicht |
@@ -437,6 +442,7 @@ nur ein kleiner Teil. Deshalb setzt diese Konfiguration am Kontext an:
 | Kein `Explanatory`-Stil, Knapp-Regel in `CLAUDE.md` | Weniger Text pro Antwort, ohne die Lesbarkeit zu verlieren |
 | `Compact instructions` in `CLAUDE.md` | Wenn komprimiert wird, bleibt das Richtige erhalten |
 | Standardmodell `sonnet` | Opus nur gezielt mit `/model opus` |
+| **Modellempfehlung** am Ende von `/next`, `/fix` und `/next-all` (Regel in `skills/agent-workspace`) | Haiku für kleine, klare Schritte, Sonnet als Standard, Opus für große oder riskante – du wechselst selbst mit `/clear` und `/model` |
 
 **Empfohlener Ablauf in Claude Code:**
 ```
