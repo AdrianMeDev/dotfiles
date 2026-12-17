@@ -31,10 +31,11 @@ opt.updatetime = 250
 opt.timeoutlen = 400
 opt.completeopt = 'menuone,noselect,popup'
 opt.laststatus = 3
-opt.statusline = '%f %m%r%=%y  %l:%c  %p%%'
+opt.statusline = '%f %m%r%=%{get(b:,"gitsigns_head","")}  %y  %l:%c  %p%%'
 opt.showtabline = 0 -- Buffer wechseln per Tastatur, keine zusätzliche Tab-Leiste.
 
 opt.background = 'dark'
+opt.autoread = true -- Von Claude Code geänderte Dateien ohne Rückfrage neu laden.
 
 local group = vim.api.nvim_create_augroup('MeineConfig', { clear = true })
 vim.api.nvim_create_autocmd('FileType', {
@@ -48,6 +49,24 @@ vim.api.nvim_create_autocmd('FileType', {
 vim.api.nvim_create_autocmd('TextYankPost', {
   group = group,
   callback = function() vim.hl.on_yank() end,
+})
+-- Claude Code schreibt Dateien außerhalb von Neovim: beim Zurückkehren prüfen.
+vim.api.nvim_create_autocmd({ 'FocusGained', 'BufEnter', 'CursorHold', 'TermLeave' }, {
+  group = group,
+  callback = function()
+    if vim.fn.mode() ~= 'c' and vim.fn.getcmdwintype() == '' then vim.cmd 'silent! checktime' end
+  end,
+})
+-- Wie Zed (autosave = on_focus_change): geänderte Dateien beim Verlassen speichern.
+vim.api.nvim_create_autocmd({ 'FocusLost', 'BufLeave' }, {
+  group = group,
+  callback = function(event)
+    local buf = event.buf
+    if vim.bo[buf].modified and vim.bo[buf].buftype == '' and vim.bo[buf].modifiable
+        and vim.api.nvim_buf_get_name(buf) ~= '' then
+      vim.api.nvim_buf_call(buf, function() vim.cmd 'silent! update' end)
+    end
+  end,
 })
 
 -- 2. Plugins -----------------------------------------------------------------
@@ -65,6 +84,9 @@ vim.pack.add {
   'https://github.com/mason-org/mason.nvim',
   'https://github.com/mason-org/mason-lspconfig.nvim',
   { src = 'https://github.com/nvim-treesitter/nvim-treesitter', version = 'main' },
+  'https://github.com/lewis6991/gitsigns.nvim',
+  'https://github.com/kylechui/nvim-surround',
+  'https://github.com/coder/claudecode.nvim',
 }
 
 require('tokyonight').setup {
@@ -141,12 +163,28 @@ require('nvim-tree').setup {
 require('which-key').setup { delay = 300, icons = { mappings = false } }
 require('which-key').add {
   { '<leader>f', group = 'Dateien / Suche' },
+  { '<leader>p', group = 'Projekt' },
   { '<leader>b', group = 'Buffer' },
   { '<leader>c', group = 'Code' },
   { '<leader>x', group = 'Diagnosen' },
-  { '<leader>s', group = 'Splits' },
+  { '<leader>w', group = 'Fenster' },
+  { '<leader>g', group = 'Git' },
+  { '<leader>a', group = 'Claude Code' },
   { '<leader>t', group = 'Terminal' },
   { '<leader>u', group = 'Ansicht' },
+}
+-- Git im Gutter wie in Zed: geänderte Zeilen, Inline-Blame, Hunks stagen/verwerfen.
+require('gitsigns').setup {
+  current_line_blame = true,
+  current_line_blame_opts = { delay = 600 },
+}
+-- Surround wie in Zed: ys{motion}{zeichen}, cs{alt}{neu}, ds{zeichen}, Visual S.
+require('nvim-surround').setup {}
+-- Claude Code mit IDE-Protokoll (wie die VS-Code-Erweiterung): Claude sieht Auswahl
+-- und offene Datei, Änderungen erscheinen hier als Diff zum Annehmen/Ablehnen.
+-- Läuft Claude in einem anderen Terminal (tmux/WezTerm), dort /ide eingeben.
+require('claudecode').setup {
+  terminal = { provider = 'native', split_side = 'right', split_width_percentage = 0.4 },
 }
 
 -- Parser liefern Syntaxfarben; LSP liefert Codeverständnis. Das ist unabhängig.
@@ -212,6 +250,10 @@ vim.api.nvim_create_autocmd('LspAttach', {
     if client and client:supports_method 'textDocument/completion' then
       vim.lsp.completion.enable(true, client.id,
         event.buf, { autotrigger = true })
+    end
+    -- Inlay-Hints standardmäßig an wie in Zed; Space c h schaltet um.
+    if client and client:supports_method 'textDocument/inlayHint' then
+      vim.lsp.inlay_hint.enable(true, { bufnr = event.buf })
     end
   end,
 })
@@ -292,26 +334,64 @@ vim.api.nvim_create_autocmd('BufWritePre', {
 -- desc erscheint in Which-Key; Space kurz halten zeigt die vorhandenen Gruppen.
 local map = vim.keymap.set
 local fzf = require 'fzf-lua'
+local gs = require 'gitsigns'
 map('n', '<Esc>', '<cmd>nohlsearch<CR>', { desc = 'Suchmarkierung löschen' })
+map({ 'n', 'i', 'v' }, '<C-s>', '<cmd>write<CR><Esc>', { desc = 'Speichern' })
+map('i', 'jk', '<Esc>', { desc = 'Normalmodus' })
+
+-- f – Finden (wie Zed)
 map('n', '<leader><leader>', fzf.files, { desc = 'Datei suchen' })
 map('n', '<leader>ff', fzf.files, { desc = 'Datei suchen' })
 map('n', '<leader>fg', fzf.live_grep, { desc = 'Projekt durchsuchen' })
 map('n', '<leader>/', fzf.live_grep, { desc = 'Projekt durchsuchen' })
-map('n', '<leader>fs', fzf.lsp_live_workspace_symbols, { desc = 'Projektsymbole' })
-map('n', '<leader>fo', fzf.lsp_document_symbols, { desc = 'Dateisymbole' })
+map('n', '<leader>fb', fzf.buffers, { desc = 'Buffer auswählen' })
+map('n', '<leader>,', fzf.buffers, { desc = 'Buffer auswählen' })
+map('n', '<leader>fs', fzf.lsp_document_symbols, { desc = 'Dateisymbole' })
+map('n', '<leader>fS', fzf.lsp_live_workspace_symbols, { desc = 'Projektsymbole' })
+map('n', '<leader>o', fzf.lsp_document_symbols, { desc = 'Gliederung' })
+map('n', '<leader>fc', fzf.commands, { desc = 'Befehle' })
+
+-- p – Projekt
+map('n', '<leader>pr', fzf.oldfiles, { desc = 'Zuletzt geöffnete Dateien' })
+map('n', '<leader>ps', function() vim.cmd.edit(vim.fn.stdpath 'config' .. '/init.lua') end,
+  { desc = 'Neovim-Config öffnen' })
+
+-- Explorer und Buffer
 map('n', '<leader>e', '<cmd>NvimTreeToggle<CR>', { desc = 'Explorer umschalten' })
-map('n', '<leader>fe', '<cmd>NvimTreeFindFile<CR>', { desc = 'Datei im Explorer zeigen' })
+map('n', '<leader>E', '<cmd>NvimTreeFindFile<CR>', { desc = 'Datei im Explorer zeigen' })
+map('n', '-', '<cmd>NvimTreeFindFile<CR>', { desc = 'Datei im Explorer zeigen' })
+map('n', '<S-h>', '<cmd>bprevious<CR>', { desc = 'Vorheriger Buffer' })
+map('n', '<S-l>', '<cmd>bnext<CR>', { desc = 'Nächster Buffer' })
+map('n', '<leader>q', '<cmd>bdelete<CR>', { desc = 'Buffer schließen' })
+map('n', '<leader>Q', '<cmd>%bdelete|edit#|bdelete#<CR>', { desc = 'Andere Buffer schließen' })
 map('n', '<leader>bb', '<C-^>', { desc = 'Vorherige Datei' })
 map('n', '<leader>bn', '<cmd>bnext<CR>', { desc = 'Nächster Buffer' })
 map('n', '<leader>bp', '<cmd>bprevious<CR>', { desc = 'Vorheriger Buffer' })
 map('n', '<leader>bd', '<cmd>bdelete<CR>', { desc = 'Buffer schließen' })
-map('n', '<leader>fb', fzf.buffers, { desc = 'Buffer auswählen' })
+
+-- Springen und Bearbeiten
+map('n', 'gw', goto_word, { desc = 'Zu Wort springen' }) -- Wie Zed; ersetzt Vims gw (Umbrechen).
+map('v', 'J', ":m '>+1<CR>gv=gv", { desc = 'Zeilen nach unten', silent = true })
+map('v', 'K', ":m '<-2<CR>gv=gv", { desc = 'Zeilen nach oben', silent = true })
+
+-- c – Code / LSP
 map('n', '<leader>ca', vim.lsp.buf.code_action, { desc = 'Code-Action' })
 map('n', '<leader>cr', vim.lsp.buf.rename, { desc = 'Symbol umbenennen' })
-map('n', '<leader>j', goto_word, { desc = 'Zu Wort springen' })
 map('n', '<leader>cf', function() format_buffer(vim.api.nvim_get_current_buf()) end, { desc = 'Datei formatieren' })
 map('n', '<leader>cu', fzf.lsp_references, { desc = 'Verwendungen' })
+map('n', '<leader>ci', fzf.lsp_implementations, { desc = 'Implementierungen' })
+map('n', '<leader>ct', fzf.lsp_typedefs, { desc = 'Typdefinition' })
+map('n', '<leader>cd', fzf.diagnostics_workspace, { desc = 'Alle bekannten Diagnosen' })
+map(
+  'n',
+  '<leader>ch',
+  function() vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = 0 }, { bufnr = 0 }) end,
+  { desc = 'Inlay-Hints umschalten' }
+)
+map('n', '<leader>cl', '<cmd>LspRestart<CR>', { desc = 'Sprachserver neu starten' })
 map('n', 'gd', vim.lsp.buf.definition, { desc = 'Zur Definition' })
+
+-- x – Diagnosen
 map('n', '<leader>xx', fzf.diagnostics_workspace, { desc = 'Alle bekannten Diagnosen' })
 map('n', '<leader>xf', fzf.diagnostics_document, { desc = 'Diagnosen dieser Datei' })
 map('n', '<leader>xn', function() vim.diagnostic.jump { count = 1, float = true } end, { desc = 'Nächste Diagnose' })
@@ -322,21 +402,55 @@ map(
   function() vim.diagnostic.config { virtual_text = not vim.diagnostic.config().virtual_text } end,
   { desc = 'Inline-Diagnosen umschalten' }
 )
-vim.diagnostic.config { virtual_text = false, severity_sort = true, float = { border = 'rounded' } }
-map('n', '<leader>sl', '<cmd>rightbelow vsplit<CR>', { desc = 'Split rechts' })
-map('n', '<leader>sh', '<cmd>leftabove vsplit<CR>', { desc = 'Split links' })
-map('n', '<leader>sj', '<cmd>rightbelow split<CR>', { desc = 'Split unten' })
-map('n', '<leader>sk', '<cmd>leftabove split<CR>', { desc = 'Split oben' })
+-- Inline-Diagnosen standardmäßig an wie in Zed; Space x i schaltet um.
+vim.diagnostic.config { virtual_text = true, severity_sort = true, float = { border = 'rounded' } }
+
+-- w – Fenster (wie Zed); Ctrl-h/j/k/l wechselt Fenster
+map('n', '<leader>wv', '<cmd>rightbelow vsplit<CR>', { desc = 'Split rechts' })
+map('n', '<leader>ws', '<cmd>rightbelow split<CR>', { desc = 'Split unten' })
+map('n', '<leader>wq', '<C-w>q', { desc = 'Fenster schließen' })
+map('n', '<leader>wo', '<C-w>o', { desc = 'Andere Fenster schließen' })
+map('n', '<leader>w=', '<C-w>=', { desc = 'Fenster angleichen' })
+for _, key in ipairs { 'h', 'j', 'k', 'l' } do
+  map('n', '<C-' .. key .. '>', '<C-w>' .. key, { desc = 'Fenster ' .. key })
+end
+
+-- g – Git (gitsigns; lazygit für Commit/Push/Branches)
+map('n', ']c', function()
+  if vim.wo.diff then vim.cmd.normal { ']c', bang = true } else gs.nav_hunk 'next' end
+end, { desc = 'Nächster Git-Hunk' })
+map('n', '[c', function()
+  if vim.wo.diff then vim.cmd.normal { '[c', bang = true } else gs.nav_hunk 'prev' end
+end, { desc = 'Vorheriger Git-Hunk' })
+map('n', '<leader>gb', gs.toggle_current_line_blame, { desc = 'Inline-Blame umschalten' })
+map('n', '<leader>gB', gs.blame, { desc = 'Blame der Datei' })
+map('n', '<leader>gd', gs.diffthis, { desc = 'Diff zur letzten Version' })
+map('n', '<leader>gs', gs.stage_hunk, { desc = 'Hunk stagen/unstagen' })
+map('n', '<leader>gh', gs.preview_hunk_inline, { desc = 'Hunk anzeigen' })
+map('n', '<leader>gr', gs.reset_hunk, { desc = 'Hunk verwerfen' })
+map('n', '<leader>go', fzf.git_branches, { desc = 'Branch wechseln' })
+map('n', '<leader>gc', fzf.git_commits, { desc = 'Commits durchsuchen' })
+
+-- a – Claude Code (claudecode.nvim)
+map('n', '<leader>ac', '<cmd>ClaudeCode<CR>', { desc = 'Claude umschalten' })
+map('n', '<leader>aa', '<cmd>ClaudeCodeFocus<CR>', { desc = 'Claude fokussieren' })
+map('n', '<leader>aC', '<cmd>ClaudeCode --continue<CR>', { desc = 'Letzte Session fortsetzen' })
+map('n', '<leader>ar', '<cmd>ClaudeCode --resume<CR>', { desc = 'Session auswählen' })
+map('n', '<leader>am', '<cmd>ClaudeCodeSelectModel<CR>', { desc = 'Modell wählen' })
+map('n', '<leader>ab', '<cmd>ClaudeCodeAdd %<CR>', { desc = 'Datei zum Kontext' })
+map('v', '<leader>as', '<cmd>ClaudeCodeSend<CR>', { desc = 'Auswahl an Claude' })
+map('n', '<leader>ay', '<cmd>ClaudeCodeDiffAccept<CR>', { desc = 'Diff annehmen' })
+map('n', '<leader>an', '<cmd>ClaudeCodeDiffDeny<CR>', { desc = 'Diff ablehnen' })
+vim.api.nvim_create_autocmd('FileType', {
+  group = group,
+  pattern = 'NvimTree',
+  callback = function(event)
+    map('n', '<leader>as', '<cmd>ClaudeCodeTreeAdd<CR>', { buffer = event.buf, desc = 'Datei zum Kontext' })
+  end,
+})
+
 map('n', '<leader>un', function() vim.wo.relativenumber = not vim.wo.relativenumber end,
   { desc = 'Relative Zeilennummern' })
-map(
-  'n',
-  '<leader>ui',
-  function() vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = 0 }, { bufnr = 0 }) end,
-  { desc = 'Inlay-Hints umschalten' }
-)
-map('n', '<leader>w', '<cmd>write<CR>', { desc = 'Speichern' })
-map('n', '<leader>p', fzf.commands, { desc = 'Befehle' })
 
 -- Ein wiederverwendbares Terminal unten; Schließen des Fensters erhält die Shell.
 -- Space tn erstellt bewusst eine neue Shell; Space tt merkt sich die zuletzt erstellte.
@@ -361,7 +475,30 @@ end
 map('n', '<leader>tt', function() terminal(false) end, { desc = 'Terminal umschalten' })
 map('n', '<leader>tn', function() terminal(true) end, { desc = 'Neues Terminal' })
 map('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Terminal-Normalmodus' })
+-- lazygit als eigener Tab; schließt sich beim Beenden selbst.
+local function lazygit()
+  if vim.fn.executable 'lazygit' == 0 then
+    vim.notify('lazygit ist nicht installiert.', vim.log.levels.WARN)
+    return
+  end
+  vim.cmd 'tabnew'
+  local buf = vim.api.nvim_get_current_buf()
+  vim.fn.jobstart({ 'lazygit' }, {
+    term = true,
+    on_exit = vim.schedule_wrap(function()
+      if vim.api.nvim_buf_is_valid(buf) then vim.api.nvim_buf_delete(buf, { force = true }) end
+      vim.cmd 'silent! checktime'
+    end),
+  })
+  vim.cmd 'startinsert'
+end
+map('n', '<leader>gg', lazygit, { desc = 'lazygit' })
+map('n', '<leader>gl', lazygit, { desc = 'lazygit' })
 -- Auch direkt aus der laufenden Shell mit den gewohnten Ctrl-w-Tasten navigieren.
 for _, key in ipairs { 'h', 'j', 'k', 'l', 'q', 'c' } do
   map('t', '<C-w>' .. key, '<C-\\><C-n><C-w>' .. key, { desc = 'Terminalfenster: ' .. key })
+end
+-- Wie Zed: Ctrl-Alt-h/j/k/l aus dem Terminal (Ctrl-h/l braucht die Shell).
+for _, key in ipairs { 'h', 'j', 'k', 'l' } do
+  map('t', '<C-A-' .. key .. '>', '<C-\\><C-n><C-w>' .. key, { desc = 'Fenster ' .. key })
 end

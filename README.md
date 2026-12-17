@@ -377,8 +377,17 @@ Details: [`agent-config/README.md`](agent-config/README.md).
 **Neovim:** eigenständige, deutsch kommentierte
 [`init.lua`](nvim/.config/nvim/init.lua), konzeptionell an
 [nvim-lite](https://github.com/radleylewis/nvim-lite) angelehnt, mit Zed-nahen Kürzeln und Tokyo Night.
-Neun Plugins über `vim.pack`: Tokyo Night, fzf-lua, nvim-tree, Which-Key, Flash,
-nvim-lspconfig, Mason, mason-lspconfig und nvim-treesitter. Completion, Statuszeile und Formatierung sind nativ.
+Zwölf Plugins über `vim.pack`: Tokyo Night, fzf-lua, nvim-tree, Which-Key, Flash,
+nvim-lspconfig, Mason, mason-lspconfig, nvim-treesitter, gitsigns, nvim-surround und
+[claudecode.nvim](https://github.com/coder/claudecode.nvim). Completion, Statuszeile und Formatierung sind nativ.
+
+**Claude Code in Neovim:** claudecode.nvim spricht dasselbe IDE-Protokoll wie die offizielle
+VS-Code-Erweiterung. `Space a c` öffnet Claude rechts im Split; Claude sieht die aktuelle Datei
+und Auswahl, `Space a s` schickt die Visual-Auswahl (im Explorer: die Datei) als Kontext,
+vorgeschlagene Änderungen öffnen sich als Diff (`Space a y` annehmen, `Space a n` ablehnen).
+Läuft Claude in einem eigenen tmux-/WezTerm-Pane, verbindet `/ide` dort mit dem laufenden Neovim.
+Von Claude geänderte Dateien lädt Neovim beim Fokuswechsel neu; eigene Änderungen werden wie in
+Zed beim Verlassen eines Buffers bzw. des Fensters gespeichert.
 Neovim >= 0.12, Git, fzf, ripgrep und fd werden vorausgesetzt. Für Parser kommen C-Compiler
 und die native tree-sitter CLI hinzu; das Development-Modul installiert Letztere.
 
@@ -402,28 +411,41 @@ JS/TS/HTML/Lua zwei Leerzeichen; Projekt-/Dateityp-Einstellungen können das anp
 | --- | --- |
 | `Space Space`, `Space f f` | Dateien suchen |
 | `Space f g`, `Space /` | Text im aktuellen Arbeitsverzeichnis suchen |
-| `Space f s`, `Space f o` | Projekt-/Dateisymbole |
-| `Space e`, `Space f e` | Explorer umschalten / aktuelle Datei zeigen |
+| `Space f s`, `Space f S`, `Space o` | Datei-/Projektsymbole / Gliederung |
+| `Space f b`, `Space ,` | Offene Buffer auswählen |
+| `Space f c`, `Space p r`, `Space p s` | Befehle / zuletzt geöffnete Dateien / diese Config |
+| `Space e`, `Space E`, `-` | Explorer umschalten / aktuelle Datei zeigen |
+| `Shift-H`, `Shift-L` | Vorheriger / nächster Buffer |
+| `Space q`, `Space Q` | Buffer schließen / alle anderen schließen |
 | `Space b b`, `b n`, `b p`, `b d` | Vorherige Datei / nächster / vorheriger / Buffer schließen |
-| `Space f b` | Offene Buffer auswählen |
 | `Space c a`, `c r`, `c f`, `c u` | Code-Action / Umbenennen / Formatieren / Verwendungen |
-| `gd`, `K` | Definition / LSP-Dokumentation |
+| `Space c i`, `c t`, `c d`, `c h`, `c l` | Implementierung / Typ / Diagnosen / Inlay-Hints / LSP neu starten |
+| `gd`, `K`, `g w` | Definition / LSP-Dokumentation / zu sichtbarem Wort springen |
 | `Space x x`, `Space x f` | Bekannte Diagnosen / Diagnosen der aktuellen Datei |
 | `Space x n`, `x p`, `x i` | Nächste / vorherige / Inline-Diagnosen umschalten |
-| `Space s h/j/k/l` | Split links/unten/oben/rechts |
+| `Space w v`, `w s`, `w q`, `w o` | Split rechts / unten / Fenster schließen / andere schließen |
+| `Ctrl-h/j/k/l` | Fenster wechseln (im Terminal `Ctrl-Alt-h/j/k/l` oder `Ctrl-w h/j/k/l`) |
+| `Space g g`, `Space g l` | lazygit im eigenen Tab |
+| `Space g b`, `g B`, `g d` | Inline-Blame umschalten / Blame der Datei / Diff |
+| `Space g s`, `g h`, `g r` | Hunk stagen / anzeigen / verwerfen; `]c`/`[c` springen |
+| `Space g o`, `Space g c` | Branch wechseln / Commits durchsuchen |
+| `Space a c`, `a a` | Claude Code umschalten / fokussieren |
+| `Space a C`, `a r`, `a m` | Letzte Session fortsetzen / Session wählen / Modell wählen |
+| `Space a b`, `a s` | Datei / Auswahl als Kontext an Claude |
+| `Space a y`, `a n` | Claude-Diff annehmen / ablehnen |
+| `ys`, `cs`, `ds`, Visual `S` | Surround hinzufügen / ändern / entfernen |
 | `Space t t`, `Space t n` | Letztes Terminal umschalten / neues Terminal |
 | `Esc Esc` im Terminal | Terminal-Normalmodus |
-| `Ctrl-w h/j/k/l`, `Ctrl-w q` | Fenster wechseln / schließen, auch aus dem Terminal |
-| `Space u n`, `Space u i` | Relative Zeilennummern / Inlay-Hints umschalten |
-| `Space w`, `Space p` | Speichern / Befehle suchen |
+| `Space u n` | Relative Zeilennummern umschalten |
+| `Ctrl-s`, `jk`, Visual `J`/`K` | Speichern / Normalmodus / Zeilen verschieben |
 | `Ctrl-Space`, `Ctrl-n/p`, `Ctrl-y` im Insert-Modus | Completion anfordern / wählen / übernehmen |
 
 Bei verkürzten Tabellenangaben gehört `Space` jeweils dazu. Which-Key zeigt nach 300 ms
 die verfügbaren Folgetasten. Suche arbeitet ab `:pwd`; Neovim im Projektverzeichnis starten
 oder `:cd PFAD` verwenden. Diagnosen enthalten nur die von Sprachservern bereits gemeldeten
-Befunde. Zed-spezifische Agent-, Task-, Dock- und Git-Panel-Funktionen sind nicht nachgebaut.
-`Space e` öffnet jetzt den Explorer und `Space Space` die Dateisuche; die alten Kickstart-
-Suchkürzel unter `Space s` entfallen zugunsten der Zed-Splits.
+Befunde. Inline-Diagnosen, Inlay-Hints und Inline-Blame sind wie in Zed standardmäßig an.
+Nicht nachgebaut sind Zeds Tasks (`Space r`), Debugger (`Space d`), Ollama-Agent und
+Ghost-Text sowie die Session-Wiederherstellung.
 
 Zum Erweitern direkt in der `init.lua`:
 
