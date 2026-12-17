@@ -20,3 +20,4 @@ Compact, about 30 lines, in the user's language. Terms per `.agent/GLOSSARY.md`.
   ```
   With `Ticket:` in the plan header: add `-m "Refs: <KEY>"` as a second message.
 - **Next:** "After committing, run `/next` for step n+1: `<next commit message>`." Statusline or footer near or over ~150k tokens -> add: run `/clear` first.
+- **Model for next:** the line from `agent-workspace` (Model recommendation) for step n+1, from its **Size:** and **Risk:**. Last step done → leave it out.

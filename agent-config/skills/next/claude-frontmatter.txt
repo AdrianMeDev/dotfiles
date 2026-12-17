@@ -1,5 +1,5 @@
 context: fork
 agent: general-purpose
 background: false
-model: sonnet
+model: inherit
 effort: medium

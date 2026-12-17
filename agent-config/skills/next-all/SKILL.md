@@ -70,6 +70,7 @@ Final report, compact:
 - **Checks:** each Verify command → passed / failed
 - **Proof:** per step, the proof you reran (`observed`) apart from what only a subagent reported (`reported`); `not provable` steps with their manual check
 - **Open:** stopped or skipped steps, manual checks from `.agent/notes.md`, risks
+- **Model for next:** the line from `agent-workspace` (Model recommendation) for the follow-up: the stopped `[!]` or next open step (command `/next`), else the first open `/vet` finding (command `/fix <report>#<id>`). Nothing open → leave it out.
 - **Next:** review the draft PR; plan step `Risk: high` → suggest `/impact <Base>`; ask whether to delete the plan file; open roadmap milestone → `/clear`, then `/plan-commits`.
 
 **Never** mark the PR ready, merge it, or push again after the PR without the user.

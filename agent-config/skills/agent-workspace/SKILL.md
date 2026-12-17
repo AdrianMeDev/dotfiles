@@ -68,6 +68,20 @@ Agents never run git write actions or tracker commands: no `git commit`, `push`,
 
 Only exception: the `next-all` skill, which only the user starts. Its `SKILL.md` lists exactly which commands it may run per agent and which stay forbidden.
 
+## Model recommendation
+
+A skill cannot switch the running session's model. So `next`, `fix` and `next-all` end their report with one line for the **next** piece of work, and the user switches by hand:
+
+`**Model for next:** Haiku|Sonnet|Opus – <reason, one short clause>. Switch: /clear, /model <haiku|sonnet|opus>, then <command>.`
+
+Pick from the step's **Size:** and **Risk:** (see `plan-commits`); without them, estimate from **Changes** or the finding:
+
+- **Haiku:** Size `S` and Risk `low` – one file, a clear recipe (docs, config, rename, a copied pattern).
+- **Sonnet:** the default – Size `M`, or `S` with Risk `medium`.
+- **Opus:** Size `L` or Risk `high`, or the work needs a design choice, crosses modules, or the cause is still unclear (security, migration, concurrency).
+
+Unsure between two → the larger one. Same model as now → "keep <model>" and leave out the switch. Nothing left to do → leave out the line. pi (local models): leave out the line.
+
 ## Context budget
 
 Stay below ~150k tokens per agent. Persist state in `.agent/plan.md` and `.agent/notes.md` instead of the conversation, read files in parts, filter long command output, and suggest `/clear` between steps. Check usage in the Claude Code statusline (context %, tokens/150k) or the pi footer.

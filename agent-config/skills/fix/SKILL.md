@@ -58,4 +58,6 @@ Report compactly (about 30 lines):
   - Several origins, none found or already pushed → only the normal `fix(...)` commit.
   - Suggest `<hash>` only if it matches `^[0-9a-f]{7,40}$`.
 
+- **Model for next:** the line from `agent-workspace` (Model recommendation) for what comes next: the first open step of `.agent/plan.md` (command `/next`), else the next open finding of the same report (command `/fix <report>#<id>`). Neither → leave it out.
+
 **Never run `git commit` or `git push` yourself** unless the user explicitly asks for it in this turn. **Stop.**
